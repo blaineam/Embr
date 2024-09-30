@@ -8,7 +8,7 @@
 import SwiftUI
 
 @main
-struct EmbrApp: App {
+struct EmbrApp: App {    
     var body: some Scene {
         WindowGroup {
             ContentView()

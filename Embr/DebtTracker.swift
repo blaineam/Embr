@@ -1,0 +1,269 @@
+//
+//  DebtTracker.swift
+//  Embr
+//
+//  Created by Blaine Miller on 9/27/24.
+//
+
+import Foundation
+
+struct PredictionDataPoints {
+    var chartData: [ChartPoint] = []
+    var minimumDebts: [Debt] = []
+    var extraDebts: [Debt] = []
+}
+
+class DebtTracker: ObservableObject {
+    @Published  var debts: [Debt]
+    @Published  var extraPayment: Double = NSUbiquitousKeyValueStore.default.double(forKey: "EmbrMonthlyExtraPayment")
+    init(_ sampleDebts: [Debt] = []) {
+        NSUbiquitousKeyValueStore.default.synchronize()
+        UserDefaults.standard.synchronize()
+        if let data = NSUbiquitousKeyValueStore.default.data(forKey: "EmbrDebts") {
+            do {
+                debts = try PropertyListDecoder().decode([Debt].self, from: data)
+            } catch {
+                print(error)
+                debts = sampleDebts
+            }
+        } else if let data = UserDefaults.standard.data(forKey: "EmbrDebts") {
+            do {
+                debts = try PropertyListDecoder().decode([Debt].self, from: data)
+                NSUbiquitousKeyValueStore.default.set(data, forKey: "EmbrDebts")
+                NSUbiquitousKeyValueStore.default.synchronize()
+            } catch {
+                print(error)
+                debts = sampleDebts
+            }
+        } else {
+            debts = sampleDebts
+        }
+        
+        NotificationCenter.default.addObserver(self, selector: #selector(notificationFromCloud(notification:)), name: NSUbiquitousKeyValueStore.didChangeExternallyNotification, object: nil)
+    }
+    
+    @objc internal func notificationFromCloud(notification: NSNotification) {
+        if let data = NSUbiquitousKeyValueStore.default.data(forKey: "EmbrDebts") {
+            do {
+                debts = try PropertyListDecoder().decode([Debt].self, from: data)
+            } catch {
+                print(error)
+            }
+        }
+        extraPayment = NSUbiquitousKeyValueStore.default.double(forKey: "EmbrMonthlyExtraPayment")
+        self.objectWillChange.send()
+    }
+    
+    public func save(_ debt: Debt) {
+        
+        var validatedDebt = debt
+        if debt.name.isEmpty {
+            validatedDebt.name = "Unnamed Debt"
+        }
+        
+        if debt.startingBalance < debt.balance {
+            validatedDebt.startingBalance = debt.balance
+        }
+        
+        let existing = debts.firstIndex(where: { $0.id == debt.id })
+        if let index = existing {
+            debts[index] = validatedDebt
+        }
+        else {
+            debts.append(validatedDebt)
+        }
+        if let data = try? PropertyListEncoder().encode(debts) {
+            NSUbiquitousKeyValueStore.default.set(data, forKey: "EmbrDebts")
+            NSUbiquitousKeyValueStore.default.synchronize()
+            self.objectWillChange.send()
+        }
+    }
+    
+    public func delete(_ debt: Debt) {
+        let existing = debts.firstIndex(where: { $0.id == debt.id })
+        if let index = existing {
+            self.debts.remove(at: index)
+        }
+        if let data = try? PropertyListEncoder().encode(debts) {
+            NSUbiquitousKeyValueStore.default.set(data, forKey: "EmbrDebts")
+            NSUbiquitousKeyValueStore.default.synchronize()
+            self.objectWillChange.send()
+        }
+    }
+    
+    public func move(fromOffsets: IndexSet, toOffset: Int) {
+        debts.move(fromOffsets: fromOffsets, toOffset: toOffset)
+        if let data = try? PropertyListEncoder().encode(debts) {
+            NSUbiquitousKeyValueStore.default.set(data, forKey: "EmbrDebts")
+            NSUbiquitousKeyValueStore.default.synchronize()
+            self.objectWillChange.send()
+        }
+    }
+    
+    public func updateExtraPayment(_ extraPayment: Double) {
+        NSUbiquitousKeyValueStore.default.set(extraPayment, forKey: "EmbrMonthlyExtraPayment")
+        NSUbiquitousKeyValueStore.default.synchronize()
+        self.objectWillChange.send()
+    }
+    
+    public func getExtraPayment() -> Double {
+        return NSUbiquitousKeyValueStore.default.double(forKey: "EmbrMonthlyExtraPayment")
+    }
+    
+    public func getDebts() -> [Debt] {
+        return debts
+    }
+    
+    public func getDebt(_ id: UUID) -> Debt? {
+        return debts.first(where: {$0.id == id})
+    }
+    
+    public func calculatePayOffDate(_ debt: Debt, _ useMinimums: Bool = false) -> Date? {
+        return calculatePayOffDateWithDataset(useMinimums ? (generateChartData().minimumDebts.first(where: {$0.id == debt.id}) ?? debt) : (generateChartData().extraDebts.first(where: {$0.id == debt.id}) ?? debt))
+    }
+    
+    private func calculatePayOffDateWithDataset(_ dataset: Debt) -> Date? {
+        let chartdata = dataset.isolatedChartData
+        if chartdata.count >= 2 && chartdata.last?.amount == chartdata[chartdata.index(before: (chartdata.count) - 1)].amount {
+            return Date(timeIntervalSinceNow: TimeInterval(60*60*24*365*100))
+        }
+        return dataset.payoffDate
+    }
+    
+    public func calculateNextPaymentAmount(_ debt: Debt) -> Double? {
+        return generateChartData().extraDebts.first(where: {$0.id == debt.id})?.nextMonthlyPayment
+    }
+    
+    public func calculatePayOffImprovement() -> String {
+        let dataset = generateChartData()
+        let extraDebts = dataset.extraDebts.map({
+            var updatedDebt = $0
+            updatedDebt.payoffDate = calculatePayOffDate($0)
+            return updatedDebt
+        })
+        let minimumDebts = dataset.minimumDebts.map({
+            var updatedDebt = $0
+            updatedDebt.payoffDate = calculatePayOffDate($0, true)
+            return updatedDebt
+        })
+        let earliestDate = max(extraDebts.max(by: {($0.payoffDate ?? Date()) < ($1.payoffDate ?? Date())})?.payoffDate ?? Date(), dataset.chartData.last(where: {$0.category == .payingExtra && $0.amount <= 0})?.month ?? Date())
+        let latestDate = max(minimumDebts.max(by: {($0.payoffDate ?? Date()) < ($1.payoffDate ?? Date())})?.payoffDate ?? Date(), dataset.chartData.last(where: {$0.category == .payingMinimums && $0.amount <= 0})?.month ?? Date())
+        print([earliestDate, latestDate])
+        let formatter = RelativeDateTimeFormatter()
+        formatter.unitsStyle = .full
+        return formatter.localizedString(for: latestDate  , relativeTo: earliestDate).replacingOccurrences(of: " ago", with: "").replacingOccurrences(of: "in ", with: "")
+    }
+    public func calculatePayOffDate() -> Date {
+        let extraDebts = generateChartData().extraDebts.map({
+            var updatedDebt = $0
+            updatedDebt.payoffDate = calculatePayOffDate($0)
+            return updatedDebt
+        })
+        
+        return extraDebts.max(by: {($0.payoffDate ?? Date()) < ($1.payoffDate ?? Date())})?.payoffDate ?? Date()
+    }
+    
+    public func getDebtChartData(_ debt: Debt) -> [ChartPoint] {
+        let datasets = generateChartData()
+        return (datasets.extraDebts.first(where: {$0.id == debt.id})?.isolatedChartData ?? []) + (datasets.minimumDebts.first(where: {$0.id == debt.id})?.isolatedChartData ?? [])
+    }
+    
+    public func generateChartData() -> PredictionDataPoints {
+        NSUbiquitousKeyValueStore.default.synchronize()
+        let extraPayment: Double = NSUbiquitousKeyValueStore.default.double(forKey: "EmbrMonthlyExtraPayment")
+        var results: PredictionDataPoints = PredictionDataPoints()
+        results.minimumDebts = debts.map({var cleaned = $0; cleaned.payoffDate = nil; cleaned.isolatedChartData = [ChartPoint(category: .payingMinimums, month: Date().getStartofMonthWithOffset(0), amount: $0.balance)]; cleaned.nextMonthlyPayment = nil; return cleaned})
+        results.extraDebts = debts.map({var cleaned = $0; cleaned.payoffDate = nil; cleaned.isolatedChartData = [ChartPoint(category: .payingExtra, month: Date().getStartofMonthWithOffset(0), amount: $0.balance)]; cleaned.nextMonthlyPayment = nil; return cleaned})
+        let startingBalance: Double = debts.reduce(0) { $0 + $1.balance }
+        results.chartData = [ChartPoint(category: .payingExtra, month: Date().getStartofMonthWithOffset(0), amount: startingBalance), ChartPoint(category: .payingMinimums, month: Date().getStartofMonthWithOffset(0), amount: startingBalance)]
+        var currentMonthOffset: Int = 1
+        var previousMinimumPaymentBalance: Double = 0
+        while true {
+            let currentMonth: Date = Date().getStartofMonthWithOffset(currentMonthOffset)
+            var monthlyMinimums: Double = 0
+            var updatedMinimumBalances: Double = 0
+            for idx in results.minimumDebts.indices {
+                let addChartPoint: Bool = results.minimumDebts[idx].balance > 0
+                if !addChartPoint {
+                   continue
+                }
+                monthlyMinimums += results.minimumDebts[idx].monthlyPayment
+                let monthlyInterest = ((results.minimumDebts[idx].interestRate / 100) / 12) * results.minimumDebts[idx].balance
+                results.minimumDebts[idx].balance = min(max((results.minimumDebts[idx].balance + monthlyInterest) - results.minimumDebts[idx].monthlyPayment, 0), results.minimumDebts[idx].balance)
+                if results.minimumDebts[idx].balance <= 0 {
+                    results.minimumDebts[idx].payoffDate = currentMonth
+                } else {
+                    updatedMinimumBalances += results.minimumDebts[idx].balance
+                }
+                
+                
+                if results.minimumDebts[idx].balance <= 0 && results.minimumDebts[idx].payoffDate == nil {
+                    results.minimumDebts[idx].payoffDate = currentMonth
+                }
+                
+                if currentMonthOffset == 1 && results.minimumDebts[idx].nextMonthlyPayment == nil {
+                    results.minimumDebts[idx].nextMonthlyPayment = results.minimumDebts[idx].monthlyPayment
+                }
+                
+                if addChartPoint {
+                    results.minimumDebts[idx].isolatedChartData.append(ChartPoint(category: .payingMinimums, month: currentMonth, amount: results.minimumDebts[idx].balance))
+                }
+            }
+            var currentMonthExtraPayment: Double = extraPayment
+            var updatedExtraBalances: Double = 0
+            var monthlyExtras: Double = 0
+            for idx in results.extraDebts.indices {
+                let addChartPoint: Bool = results.extraDebts[idx].balance > 0
+                if !addChartPoint {
+                    currentMonthExtraPayment += results.extraDebts[idx].monthlyPayment
+                   continue
+                }
+                monthlyExtras += results.extraDebts[idx].monthlyPayment
+                var thisMonthsExtra = results.extraDebts[idx].monthlyPayment
+                let monthlyInterest = ((results.extraDebts[idx].interestRate / 100) / 12) * results.extraDebts[idx].balance
+                results.extraDebts[idx].balance = min(max((results.extraDebts[idx].balance + monthlyInterest) - results.extraDebts[idx].monthlyPayment, 0), results.extraDebts[idx].balance)
+                
+                
+                if results.extraDebts[idx].balance <= currentMonthExtraPayment {
+                    currentMonthExtraPayment -= results.extraDebts[idx].balance
+                    monthlyExtras += results.extraDebts[idx].balance
+                    thisMonthsExtra += results.extraDebts[idx].balance
+                    results.extraDebts[idx].balance  = 0
+                } else {
+                    monthlyExtras += currentMonthExtraPayment
+                    thisMonthsExtra += currentMonthExtraPayment
+                    results.extraDebts[idx].balance -= currentMonthExtraPayment
+                    currentMonthExtraPayment = 0
+                }
+                
+                if results.extraDebts[idx].balance == 0 && results.extraDebts[idx].payoffDate == nil {
+                    results.extraDebts[idx].payoffDate = currentMonth
+                }
+                
+                if currentMonthOffset == 1 && results.extraDebts[idx].nextMonthlyPayment == nil {
+                    results.extraDebts[idx].nextMonthlyPayment = thisMonthsExtra
+                }
+                
+                
+                if addChartPoint {
+                    results.extraDebts[idx].isolatedChartData.append(ChartPoint(category: .payingExtra, month: currentMonth, amount: results.extraDebts[idx].balance))
+                }
+                
+                updatedExtraBalances += results.extraDebts[idx].balance
+            }
+            
+            if updatedExtraBalances > 0 {
+                let extraPaymentBalance = max(updatedExtraBalances - monthlyExtras, 0)
+                results.chartData.append(ChartPoint(category: .payingExtra, month: currentMonth, amount: extraPaymentBalance))
+            }
+            let minimumPaymentBalance = max(updatedMinimumBalances - monthlyMinimums, 0)
+            results.chartData.append(ChartPoint(category: .payingMinimums, month: currentMonth, amount: minimumPaymentBalance))
+            currentMonthOffset += 1
+            if currentMonthOffset > 45 * 12 || minimumPaymentBalance == 0  || previousMinimumPaymentBalance == minimumPaymentBalance {
+                break;
+            }
+            previousMinimumPaymentBalance = minimumPaymentBalance
+        }
+        return results
+    }
+}
