@@ -118,6 +118,23 @@ class DebtTracker: ObservableObject {
         return debts.first(where: {$0.id == id})
     }
     
+    public func calculateCurrentBalance() -> Double {
+        return debts.reduce(0) { $0 + $1.balance }
+    }
+    
+    public func calculateStartingBalance() -> Double {
+        return debts.reduce(0) { $0 + $1.startingBalance }
+    }
+    
+    
+    public func calculateMonthlyPayments(_ includeExtraPayment: Bool = false) -> Double {
+        return debts.reduce(0) { $0 + $1.monthlyPayment } + ( includeExtraPayment ? getExtraPayment() : 0 )
+    }
+    
+    public func calculateAmountPaid() -> Double {
+        return calculateStartingBalance() - calculateCurrentBalance()
+    }
+    
     public func calculatePayOffDate(_ debt: Debt, _ useMinimums: Bool = false) -> Date? {
         return calculatePayOffDateWithDataset(useMinimums ? (generateChartData().minimumDebts.first(where: {$0.id == debt.id}) ?? debt) : (generateChartData().extraDebts.first(where: {$0.id == debt.id}) ?? debt))
     }
