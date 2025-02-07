@@ -20,7 +20,7 @@ struct ContentView: View {
     @State private var presentPayDebt = false
     @State private var presentDeleteConfirmation = false
     
-    @State private var debtPayment: Double = 0
+    @State private var debtPayment: String = ""
     @Environment(\.horizontalSizeClass) private var sizeClass
     let currency: String = Locale.current.currencySymbol ?? "$"
     var body: some View {
@@ -180,23 +180,29 @@ struct ContentView: View {
                     
                 }
             }.alert("Update Balance for \(paymentDebt?.name ?? "Debt")", isPresented: $presentPayDebt, actions: {
-                TextField("New balance", value: $debtPayment, format: .number)
+                TextField("New balance", text: $debtPayment)
                     .keyboardType(.decimalPad)
                 
                 Button("Save", action: {
                     guard var debt = paymentDebt else { return }
-                    debt.balance = min(debt.startingBalance, max(0, debtPayment))
+                    debt.balance = min(debt.startingBalance, max(0, Double(debtPayment) ?? 0))
                     debtTracker.save(debt)
-                    debtPayment = 0
+                    debtPayment = String(format: "%.2f", 0)
                     
                 })
                 Button("Cancel", role: .cancel, action: {
-                    debtPayment = 0
+                    debtPayment = String(format: "%.2f", 0)
                     
                 })
             }, message: {
                 Text("Enter the updated balance for this debt.")
-            }).alert("Delete Debt?", isPresented: $presentDeleteConfirmation, actions: {
+            }).onChange(of: debtPayment) { _, newValue in
+                let workingValue = newValue.filter("0123456789.".contains)
+                debtPayment = workingValue
+                if Double(workingValue) == 0 {
+                    debtPayment = ""
+                }
+            }.alert("Delete Debt?", isPresented: $presentDeleteConfirmation, actions: {
                 Button("Delete", action: {
                     guard let debt = deleteDebt else { return }
                     debtTracker.delete(debt)

@@ -14,7 +14,7 @@ struct DebtDetailView: View {
     @StateObject var debtTracker: DebtTracker
     @State var focusedDebt: Debt?
     @State private var presentPayDebt = false
-    @State private var debtPayment: Double = 0
+    @State private var debtPayment: String = ""
     @State private var presentDeleteConfirmation = false
     let currency: String = Locale.current.currencySymbol ?? "$"
     var body: some View {
@@ -82,23 +82,29 @@ struct DebtDetailView: View {
                 }.padding()
             }.padding()
         }.alert("Update Balance for \(debtTracker.getDebt(debt.id)?.name ?? debt.name)", isPresented: $presentPayDebt, actions: {
-            TextField("New balance", value: $debtPayment, format: .number)
+            TextField("New balance", text: $debtPayment)
                 .keyboardType(.decimalPad)
             
             Button("Save", action: {
                 var workingDebt = debtTracker.getDebt(debt.id) ?? debt
-                workingDebt.balance = min(workingDebt.startingBalance, max(0, debtPayment))
+                workingDebt.balance = min(workingDebt.startingBalance, max(0, Double(debtPayment) ?? 0))
                 debtTracker.save(workingDebt)
-                debtPayment = 0
+                debtPayment = String(format: "%.2f", 0)
                 
             })
             Button("Cancel", role: .cancel, action: {
-                debtPayment = 0
+                debtPayment = String(format: "%.2f", 0)
                 
             })
         }, message: {
             Text("Enter the updated balance for this debt.")
-        }).alert("Delete Debt?", isPresented: $presentDeleteConfirmation, actions: {
+        }).onChange(of: debtPayment) { _, newValue in
+            let workingValue = newValue.filter("0123456789.".contains)
+            debtPayment = workingValue
+            if Double(workingValue) == 0 {
+                debtPayment = ""
+            }
+        }.alert("Delete Debt?", isPresented: $presentDeleteConfirmation, actions: {
             Button("Delete", action: {
                 debtTracker.delete(debt)
                 dismiss()

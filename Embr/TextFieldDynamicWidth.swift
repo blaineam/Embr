@@ -9,15 +9,15 @@ import SwiftUI
 
 struct TextFieldDynamicWidth: View {
     let title: String
-    @Binding var value: Double
+    @Binding var text: String
     
     @State private var textRect = CGRect()
     
     var body: some View {
         ZStack {
-            Text(value == 0 ? title : String(value)).background(GlobalGeometryGetter(rect: $textRect)).layoutPriority(1).opacity(0)
+            Text(text == "" ? title : text).background(GlobalGeometryGetter(rect: $textRect)).layoutPriority(1).opacity(0)
             HStack {
-                TextField(title, value: $value, format: .number)
+                TextField(title, text: $text)
                 .frame(width: textRect.width)
             }
         }
