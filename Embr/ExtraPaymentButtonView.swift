@@ -10,7 +10,7 @@ import SwiftUI
 struct ExtraPaymentButtonView: View {
     @ObservedObject var debtTracker: DebtTracker
     @State private var presentExtraPayment = false
-    @State private var extraPayment: Double = NSUbiquitousKeyValueStore.default.double(forKey: "EmbrMonthlyExtraPayment")
+    @State private var extraPayment: String = String(format: "%.2f", NSUbiquitousKeyValueStore.default.double(forKey: "EmbrMonthlyExtraPayment"))
     let currency: String = Locale.current.currencySymbol ?? "$"
     var body: some View {
         Button {
@@ -25,19 +25,25 @@ struct ExtraPaymentButtonView: View {
         }
         .frame(maxWidth: .infinity).padding().background(Color(uiColor: .secondarySystemBackground)).cornerRadius(10)
         .listRowSeparator(.hidden).alert("Update Extra Payment", isPresented: $presentExtraPayment, actions: {
-            TextField("Amount", value: $extraPayment, format: .number)
+            TextField("Amount", text: $extraPayment)
                 .keyboardType(.decimalPad)
             
             Button("Save", action: {
-                debtTracker.updateExtraPayment(extraPayment)
+                debtTracker.updateExtraPayment(Double(extraPayment) ?? 0)
                 
             })
             Button("Cancel", role: .cancel, action: {
-                extraPayment = debtTracker.getExtraPayment()
+                extraPayment = String(format: "%.2f", debtTracker.getExtraPayment())
                 
             })
         }, message: {
             Text("Enter an amount you can make each month on top of your minimum payments.")
-        })
+        }).onChange(of: extraPayment) { _, newValue in
+            let workingValue = newValue.filter("0123456789.".contains)
+            extraPayment = workingValue
+            if Double(workingValue) == 0 {
+                extraPayment = ""
+            }
+        }
     }
 }

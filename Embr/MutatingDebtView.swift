@@ -12,6 +12,10 @@ struct MutatingDebtView: View {
     let currency: String = Locale.current.currencySymbol ?? "$"
 
     @State var debt: Debt
+    @State var currentBalance: String = ""
+    @State var startingBalance: String = ""
+    @State var monthlyPayment: String = ""
+    @State var interestRate: String = ""
     @StateObject var debtTracker: DebtTracker
     var body: some View {
         VStack {
@@ -45,27 +49,27 @@ struct MutatingDebtView: View {
                         Section("Current Balance:") {
                             HStack {
                                 Text(currency)
-                                TextField("0", value: $debt.balance, format: .number)
+                                TextField("0", text: $currentBalance)
                                     .keyboardType(.decimalPad)
                             }
                         }
                         Section("Starting Balance:") {
                             HStack {
                                 Text(currency)
-                                TextField("0", value: $debt.startingBalance, format: .number)
+                                TextField("0", text: $startingBalance)
                                     .keyboardType(.decimalPad)
                             }
                         }
                         Section("Monthly Payment:") {
                             HStack {
                                 Text(currency)
-                                TextField("0", value: $debt.monthlyPayment, format: .number)
+                                TextField("0", text: $monthlyPayment)
                                     .keyboardType(.decimalPad)
                             }
                         }
                     Section("Interest Rate:") {
                         HStack {
-                            TextFieldDynamicWidth(title:"0", value: $debt.interestRate).keyboardType(
+                            TextFieldDynamicWidth(title:"0", text: $interestRate).keyboardType(
                                 .decimalPad)
                             Text("%")
                         }
@@ -84,6 +88,39 @@ struct MutatingDebtView: View {
 //                            }
 //                        }
                 }.padding()
+            }.onAppear() {
+                self.currentBalance = String(format: "%.2f", self.debt.balance)
+                self.startingBalance = String(format: "%.2f", self.debt.startingBalance)
+                self.monthlyPayment = String(format: "%.2f", self.debt.monthlyPayment)
+                self.interestRate = String(format: "%.2f", self.debt.interestRate)
+            }.onChange(of: self.currentBalance) { _, newValue in
+                let workingValue = newValue.filter("0123456789.".contains)
+                currentBalance = workingValue
+                if Double(workingValue) == 0 {
+                    currentBalance = ""
+                }
+                self.debt.balance = Double(workingValue) ?? 0
+            }.onChange(of: self.startingBalance) { _, newValue in
+                let workingValue = newValue.filter("0123456789.".contains)
+                startingBalance = workingValue
+                if Double(workingValue) == 0 {
+                    startingBalance = ""
+                }
+                self.debt.startingBalance = Double(workingValue) ?? 0
+            }.onChange(of: self.monthlyPayment) { _, newValue in
+                let workingValue = newValue.filter("0123456789.".contains)
+                monthlyPayment = workingValue
+                if Double(workingValue) == 0 {
+                    monthlyPayment = ""
+                }
+                self.debt.monthlyPayment = Double(workingValue) ?? 0
+            }.onChange(of: self.interestRate) { _, newValue in
+                let workingValue = newValue.filter("0123456789.".contains)
+                interestRate = workingValue
+                if Double(workingValue) == 0 {
+                    interestRate = ""
+                }
+                self.debt.interestRate = Double(workingValue) ?? 0
             }
         }
     }
