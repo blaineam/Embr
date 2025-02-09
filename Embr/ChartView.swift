@@ -66,30 +66,45 @@ struct ChartView: View {
         }
         .chartXScale(domain: (dataCollection.data.map {$0.month}.min() ?? Date().getStartofMonthWithOffset(0))...(dataCollection.data.map{$0.month}.max() ?? Date().getStartofMonthWithOffset(3)))
 
-        .chartOverlay { (chartProxy: ChartProxy) in
+        .chartGesture { (chartProxy: ChartProxy) in
+            SpatialTapGesture().onEnded { value in
+                print("tapped at \(value.location)")
+                if let index = chartProxy.value(atX: value.location.x, as: Date.self) {
+                   selectedMonth = index
+                } else {
+                    selectedMonth = nil
+                }
+            }
             
-            GeometryReader { geometry in
-                            Rectangle()
-                                .fill(Color.clear)
-                                .contentShape(Rectangle())
-                                .gesture(
-                                    DragGesture()
-                                        .onChanged { value in
-                                            let currentX = value.location.x - geometry[chartProxy.plotFrame!].origin.x
-                                            guard currentX >= 0, currentX < chartProxy.plotSize.width else {
-                                                return
-                                            }
-                                            
-                                            guard let index = chartProxy.value(atX: currentX, as: Date.self) else {
-                                                return
-                                            }
-                                            selectedMonth = index
-                                        }
-                                        .onEnded { _ in
-                                            selectedMonth = nil
-                                        }
-                                )
-                        }
+//            GeometryReader { geometry in
+//                            Rectangle()
+//                                .fill(Color.clear)
+//                                .contentShape(Rectangle())
+//                                .gesture(
+//                                    DragGesture()
+//                                        .onChanged { value in
+//                                            let currentX = value.location.x - geometry[chartProxy.plotFrame!].origin.x
+//                                            guard currentX >= 0, currentX < chartProxy.plotSize.width else {
+//                                                return
+//                                            }
+//                                            
+//                                            guard let index = chartProxy.value(atX: currentX, as: Date.self) else {
+//                                                return
+//                                            }
+//                                            selectedMonth = index
+//                                        }
+//                                        .onEnded { _ in
+//                                            selectedMonth = nil
+//                                        }
+//                                )
+//                        }
+        }
+        .chartOverlay(alignment: .bottom) { _ in
+            if let selectedMonth {
+//                Rectangle()
+//               .fill(Color.clear)
+//               .contentShape(Rectangle())
+            }
         }.padding()
     }
 }

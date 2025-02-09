@@ -185,6 +185,13 @@ class DebtTracker: ObservableObject {
         return (datasets.extraDebts.first(where: {$0.id == debt.id})?.isolatedChartData ?? []) + (datasets.minimumDebts.first(where: {$0.id == debt.id})?.isolatedChartData ?? [])
     }
     
+    public func shouldDebtPaymentOccurThisMonth(_ debt: Debt) -> Bool {
+        let currentDate = Date()
+        let calendar = Calendar.current
+        let day = calendar.component(.day, from: currentDate)
+        return debt.dueDate > day
+    }
+    
     public func generateChartData() -> PredictionDataPoints {
         NSUbiquitousKeyValueStore.default.synchronize()
         let extraPayment: Double = NSUbiquitousKeyValueStore.default.double(forKey: "EmbrMonthlyExtraPayment")
