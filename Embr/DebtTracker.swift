@@ -196,10 +196,50 @@ class DebtTracker: ObservableObject {
         NSUbiquitousKeyValueStore.default.synchronize()
         let extraPayment: Double = NSUbiquitousKeyValueStore.default.double(forKey: "EmbrMonthlyExtraPayment")
         var results: PredictionDataPoints = PredictionDataPoints()
-        results.minimumDebts = debts.map({var cleaned = $0; cleaned.payoffDate = nil; cleaned.isolatedChartData = [ChartPoint(category: .payingMinimums, month: Date().getStartofMonthWithOffset(0), amount: $0.balance)]; cleaned.nextMonthlyPayment = nil; return cleaned})
-        results.extraDebts = debts.map({var cleaned = $0; cleaned.payoffDate = nil; cleaned.isolatedChartData = [ChartPoint(category: .payingExtra, month: Date().getStartofMonthWithOffset(0), amount: $0.balance)]; cleaned.nextMonthlyPayment = nil; return cleaned})
-        let startingBalance: Double = debts.reduce(0) { $0 + $1.balance }
-        results.chartData = [ChartPoint(category: .payingExtra, month: Date().getStartofMonthWithOffset(0), amount: startingBalance), ChartPoint(category: .payingMinimums, month: Date().getStartofMonthWithOffset(0), amount: startingBalance)]
+        
+        // Initialize debt arrays and adjust current month balance based on payment due date
+        results.minimumDebts = debts.map({ debt in
+            var cleaned = debt
+            cleaned.payoffDate = nil
+            cleaned.nextMonthlyPayment = nil
+            
+            // If payment should occur this month (due date hasn't passed), apply the payment now
+            if shouldDebtPaymentOccurThisMonth(debt) {
+                let monthlyInterest = ((debt.interestRate / 100) / 12) * debt.balance
+                cleaned.balance = max((debt.balance + monthlyInterest) - debt.monthlyPayment, 0)
+            }
+            
+            cleaned.isolatedChartData = [ChartPoint(category: .payingMinimums, month: Date().getStartofMonthWithOffset(0), amount: cleaned.balance)]
+            return cleaned
+        })
+        
+        // Apply extra payments to current month if payment should occur
+        var currentMonthExtraPayment = extraPayment
+        results.extraDebts = debts.map({ debt in
+            var cleaned = debt
+            cleaned.payoffDate = nil
+            cleaned.nextMonthlyPayment = nil
+            
+            // If payment should occur this month (due date hasn't passed), apply the payment now
+            if shouldDebtPaymentOccurThisMonth(debt) {
+                let monthlyInterest = ((debt.interestRate / 100) / 12) * debt.balance
+                cleaned.balance = max((debt.balance + monthlyInterest) - debt.monthlyPayment, 0)
+                
+                // Apply extra payment to this debt if balance remains
+                if cleaned.balance > 0 && currentMonthExtraPayment > 0 {
+                    let extraApplied = min(cleaned.balance, currentMonthExtraPayment)
+                    cleaned.balance -= extraApplied
+                    currentMonthExtraPayment -= extraApplied
+                }
+            }
+            
+            cleaned.isolatedChartData = [ChartPoint(category: .payingExtra, month: Date().getStartofMonthWithOffset(0), amount: cleaned.balance)]
+            return cleaned
+        })
+        
+        let startingBalanceMinimum: Double = results.minimumDebts.reduce(0) { $0 + $1.balance }
+        let startingBalanceExtra: Double = results.extraDebts.reduce(0) { $0 + $1.balance }
+        results.chartData = [ChartPoint(category: .payingExtra, month: Date().getStartofMonthWithOffset(0), amount: startingBalanceExtra), ChartPoint(category: .payingMinimums, month: Date().getStartofMonthWithOffset(0), amount: startingBalanceMinimum)]
         var currentMonthOffset: Int = 1
         var previousMinimumPaymentBalance: Double = 0
         while true {
