@@ -81,7 +81,7 @@ struct MutatingDebtView: View {
                                     .keyboardType(.decimalPad)
                             }
                         }
-                        Section("Monthly Payment:") {
+                        Section("\(debt.paymentSchedule.rawValue) Payment:") {
                             HStack {
                                 Text(currency)
                                 TextField("0", text: $monthlyPayment)
