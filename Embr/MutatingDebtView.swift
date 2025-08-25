@@ -35,12 +35,19 @@ struct MutatingDebtView: View {
                     // Ensure all fields have valid values before saving
                     if !currentBalance.isEmpty, let balance = Double(currentBalance) {
                         debt.balance = balance
+                        // If balance is zero, automatically set monthly payment to zero
+                        if balance == 0 {
+                            debt.monthlyPayment = 0
+                        }
                     }
                     if !startingBalance.isEmpty, let starting = Double(startingBalance) {
                         debt.startingBalance = starting
                     }
                     if !monthlyPayment.isEmpty, let payment = Double(monthlyPayment) {
-                        debt.monthlyPayment = payment
+                        // Only update monthly payment if balance is not zero
+                        if debt.balance != 0 {
+                            debt.monthlyPayment = payment
+                        }
                     }
                     if !interestRate.isEmpty, let rate = Double(interestRate) {
                         debt.interestRate = rate
@@ -113,6 +120,12 @@ struct MutatingDebtView: View {
                 // Only update debt.balance if we have a valid non-empty value
                 if !workingValue.isEmpty, let parsedValue = Double(workingValue) {
                     self.debt.balance = parsedValue
+                    
+                    // If balance is zero, automatically set monthly payment to zero
+                    if parsedValue == 0 {
+                        self.debt.monthlyPayment = 0
+                        self.monthlyPayment = "0"
+                    }
                 } else if workingValue.isEmpty {
                     // Allow empty string but don't change the balance until save
                     // self.debt.balance remains unchanged
