@@ -7,6 +7,7 @@
 
 import Foundation
 
+// Legacy enum kept for backward compatibility with existing extra payment settings
 enum ExtraPaymentSchedule: String, CaseIterable, Codable {
     case monthly = "Monthly"
     case biweekly = "Bi-weekly"
@@ -237,7 +238,8 @@ class DebtTracker: ObservableObject {
             // If payment should occur this month (due date hasn't passed), apply the payment now
             if shouldDebtPaymentOccurThisMonth(debt) {
                 let monthlyInterest = ((debt.interestRate / 100) / 12) * debt.balance
-                cleaned.balance = max((debt.balance + monthlyInterest) - debt.monthlyPayment, 0)
+                let effectiveMonthlyPayment = debt.monthlyPayment * debt.paymentSchedule.monthlyMultiplier
+                cleaned.balance = max((debt.balance + monthlyInterest) - effectiveMonthlyPayment, 0)
             }
             
             cleaned.isolatedChartData = [ChartPoint(category: .payingMinimums, month: Date().getStartofMonthWithOffset(0), amount: cleaned.balance)]
@@ -254,7 +256,8 @@ class DebtTracker: ObservableObject {
             // If payment should occur this month (due date hasn't passed), apply the payment now
             if shouldDebtPaymentOccurThisMonth(debt) {
                 let monthlyInterest = ((debt.interestRate / 100) / 12) * debt.balance
-                cleaned.balance = max((debt.balance + monthlyInterest) - debt.monthlyPayment, 0)
+                let effectiveMonthlyPayment = debt.monthlyPayment * debt.paymentSchedule.monthlyMultiplier
+                cleaned.balance = max((debt.balance + monthlyInterest) - effectiveMonthlyPayment, 0)
                 
                 // Apply extra payment to this debt if balance remains
                 if cleaned.balance > 0 && currentMonthExtraPayment > 0 {
@@ -282,9 +285,10 @@ class DebtTracker: ObservableObject {
                 if !addChartPoint {
                    continue
                 }
-                monthlyMinimums += results.minimumDebts[idx].monthlyPayment
+                let effectiveMonthlyPayment = results.minimumDebts[idx].monthlyPayment * results.minimumDebts[idx].paymentSchedule.monthlyMultiplier
+                monthlyMinimums += effectiveMonthlyPayment
                 let monthlyInterest = ((results.minimumDebts[idx].interestRate / 100) / 12) * results.minimumDebts[idx].balance
-                results.minimumDebts[idx].balance = min(max((results.minimumDebts[idx].balance + monthlyInterest) - results.minimumDebts[idx].monthlyPayment, 0), results.minimumDebts[idx].balance)
+                results.minimumDebts[idx].balance = min(max((results.minimumDebts[idx].balance + monthlyInterest) - effectiveMonthlyPayment, 0), results.minimumDebts[idx].balance)
                 if results.minimumDebts[idx].balance <= 0 {
                     results.minimumDebts[idx].payoffDate = currentMonth
                 } else {
@@ -298,12 +302,12 @@ class DebtTracker: ObservableObject {
                 
                 if currentMonthOffset == 1 && results.minimumDebts[idx].nextMonthlyPayment == nil {
                     // If the original debt's payment should occur this month, next payment is normal monthly payment
-                    // Otherwise, use the current debt's monthly payment
+                    // Otherwise, use the current debt's monthly payment with schedule multiplier
                     let originalDebt = debts.first { $0.id == results.minimumDebts[idx].id }
                     if let original = originalDebt, shouldDebtPaymentOccurThisMonth(original) {
-                        results.minimumDebts[idx].nextMonthlyPayment = original.monthlyPayment
+                        results.minimumDebts[idx].nextMonthlyPayment = original.monthlyPayment * original.paymentSchedule.monthlyMultiplier
                     } else {
-                        results.minimumDebts[idx].nextMonthlyPayment = results.minimumDebts[idx].monthlyPayment
+                        results.minimumDebts[idx].nextMonthlyPayment = results.minimumDebts[idx].monthlyPayment * results.minimumDebts[idx].paymentSchedule.monthlyMultiplier
                     }
                 }
                 
@@ -316,14 +320,15 @@ class DebtTracker: ObservableObject {
             var monthlyExtras: Double = 0
             for idx in results.extraDebts.indices {
                 let addChartPoint: Bool = results.extraDebts[idx].balance > 0
+                let effectiveMonthlyPayment = results.extraDebts[idx].monthlyPayment * results.extraDebts[idx].paymentSchedule.monthlyMultiplier
                 if !addChartPoint {
-                    currentMonthExtraPayment += results.extraDebts[idx].monthlyPayment
+                    currentMonthExtraPayment += effectiveMonthlyPayment
                    continue
                 }
-                monthlyExtras += results.extraDebts[idx].monthlyPayment
-                var thisMonthsExtra = results.extraDebts[idx].monthlyPayment
+                monthlyExtras += effectiveMonthlyPayment
+                var thisMonthsExtra = effectiveMonthlyPayment
                 let monthlyInterest = ((results.extraDebts[idx].interestRate / 100) / 12) * results.extraDebts[idx].balance
-                results.extraDebts[idx].balance = min(max((results.extraDebts[idx].balance + monthlyInterest) - results.extraDebts[idx].monthlyPayment, 0), results.extraDebts[idx].balance)
+                results.extraDebts[idx].balance = min(max((results.extraDebts[idx].balance + monthlyInterest) - effectiveMonthlyPayment, 0), results.extraDebts[idx].balance)
                 
                 
                 if results.extraDebts[idx].balance <= currentMonthExtraPayment {
@@ -343,11 +348,11 @@ class DebtTracker: ObservableObject {
                 }
                 
                 if currentMonthOffset == 1 && results.extraDebts[idx].nextMonthlyPayment == nil {
-                    // If the original debt's payment should occur this month, next payment is normal monthly payment
+                    // If the original debt's payment should occur this month, next payment is monthly payment with schedule
                     // Otherwise, this month's calculated extra amount is the next payment
                     let originalDebt = debts.first { $0.id == results.extraDebts[idx].id }
                     if let original = originalDebt, shouldDebtPaymentOccurThisMonth(original) {
-                        results.extraDebts[idx].nextMonthlyPayment = original.monthlyPayment
+                        results.extraDebts[idx].nextMonthlyPayment = original.monthlyPayment * original.paymentSchedule.monthlyMultiplier
                     } else {
                         results.extraDebts[idx].nextMonthlyPayment = thisMonthsExtra
                     }
