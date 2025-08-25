@@ -103,6 +103,14 @@ struct MutatingDebtView: View {
                                 }
                             }.pickerStyle(.automatic)
                         }
+                        Section("Payment Schedule:") {
+                            Picker("Payment Schedule", selection: $debt.paymentSchedule) {
+                                ForEach(PaymentSchedule.allCases, id: \.self) { schedule in
+                                    Text(schedule.rawValue).tag(schedule)
+                                }
+                            }
+                            .pickerStyle(SegmentedPickerStyle())
+                        }
 //                        Section {
 //                            Toggle(isOn: $debt.reminder) {
 //                                Text("Reminder")

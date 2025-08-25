@@ -7,6 +7,22 @@
 
 import Foundation
 
+enum PaymentSchedule: String, CaseIterable, Codable {
+    case monthly = "Monthly"
+    case biweekly = "Bi-weekly"
+    case quarterly = "Quarterly"
+    case annually = "Annually"
+    
+    var monthlyMultiplier: Double {
+        switch self {
+        case .monthly: return 1.0
+        case .biweekly: return 26.0 / 12.0 // 26 bi-weekly periods per year / 12 months
+        case .quarterly: return 1.0 / 3.0 // 4 quarters per year / 12 months
+        case .annually: return 1.0 / 12.0 // 1 payment per year / 12 months
+        }
+    }
+}
+
 struct Debt: Codable, Identifiable {
     var id = UUID()
     var name: String = ""
@@ -16,6 +32,7 @@ struct Debt: Codable, Identifiable {
     var dueDate: Int = 1
     var reminder: Bool = false
     var startingBalance: Double = 0
+    var paymentSchedule: PaymentSchedule = .monthly
     var payoffDate: Date?
     var isolatedChartData: [ChartPoint] = []
     var nextMonthlyPayment: Double?
@@ -24,7 +41,7 @@ struct Debt: Codable, Identifiable {
         
     }
     
-    init(name: String = "", balance: Double = 0, interestRate: Double = 0, monthlyPayment: Double = 0, startingBalance: Double = 0, dueDate: Int = 1, reminder: Bool = false, payoffDate: Date? = nil, isolatedChartData: [ChartPoint] = [], nextMonthlyPayment: Double? = nil) {
+    init(name: String = "", balance: Double = 0, interestRate: Double = 0, monthlyPayment: Double = 0, startingBalance: Double = 0, dueDate: Int = 1, reminder: Bool = false, paymentSchedule: PaymentSchedule = .monthly, payoffDate: Date? = nil, isolatedChartData: [ChartPoint] = [], nextMonthlyPayment: Double? = nil) {
         self.name = name
         self.balance = balance
         self.interestRate = interestRate
@@ -32,6 +49,7 @@ struct Debt: Codable, Identifiable {
         self.startingBalance = startingBalance
         self.dueDate = dueDate
         self.reminder = reminder
+        self.paymentSchedule = paymentSchedule
         self.payoffDate = payoffDate
         self.isolatedChartData = isolatedChartData
         self.nextMonthlyPayment = nextMonthlyPayment
@@ -47,6 +65,7 @@ struct Debt: Codable, Identifiable {
         startingBalance = try container.decodeIfPresent(Double.self, forKey: .startingBalance) ?? balance
         dueDate = try container.decode(Int.self, forKey: .dueDate)
         reminder = try container.decode(Bool.self, forKey: .reminder)
+        paymentSchedule = try container.decodeIfPresent(PaymentSchedule.self, forKey: .paymentSchedule) ?? .monthly
         payoffDate = try container.decodeIfPresent(Date.self, forKey: .payoffDate)
         isolatedChartData = try container.decodeIfPresent([ChartPoint].self, forKey: .isolatedChartData) ?? []
         nextMonthlyPayment = try container.decodeIfPresent(Double.self, forKey: .nextMonthlyPayment)
