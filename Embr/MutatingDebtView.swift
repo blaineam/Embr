@@ -32,6 +32,20 @@ struct MutatingDebtView: View {
                 Spacer()
                 Button {
                     print("Save")
+                    // Ensure all fields have valid values before saving
+                    if !currentBalance.isEmpty, let balance = Double(currentBalance) {
+                        debt.balance = balance
+                    }
+                    if !startingBalance.isEmpty, let starting = Double(startingBalance) {
+                        debt.startingBalance = starting
+                    }
+                    if !monthlyPayment.isEmpty, let payment = Double(monthlyPayment) {
+                        debt.monthlyPayment = payment
+                    }
+                    if !interestRate.isEmpty, let rate = Double(interestRate) {
+                        debt.interestRate = rate
+                    }
+                    
                     debtTracker.save(debt)
                     dismiss()
                 } label: {
@@ -96,31 +110,43 @@ struct MutatingDebtView: View {
             }.onChange(of: self.currentBalance) { _, newValue in
                 let workingValue = newValue.filter("0123456789.".contains)
                 currentBalance = workingValue
-                if Double(workingValue) == 0 {
-                    currentBalance = ""
+                // Only update debt.balance if we have a valid non-empty value
+                if !workingValue.isEmpty, let parsedValue = Double(workingValue) {
+                    self.debt.balance = parsedValue
+                } else if workingValue.isEmpty {
+                    // Allow empty string but don't change the balance until save
+                    // self.debt.balance remains unchanged
                 }
-                self.debt.balance = Double(workingValue) ?? 0
             }.onChange(of: self.startingBalance) { _, newValue in
                 let workingValue = newValue.filter("0123456789.".contains)
                 startingBalance = workingValue
-                if Double(workingValue) == 0 {
-                    startingBalance = ""
+                // Only update debt.startingBalance if we have a valid non-empty value
+                if !workingValue.isEmpty, let parsedValue = Double(workingValue) {
+                    self.debt.startingBalance = parsedValue
+                } else if workingValue.isEmpty {
+                    // Allow empty string but don't change the balance until save
+                    // self.debt.startingBalance remains unchanged
                 }
-                self.debt.startingBalance = Double(workingValue) ?? 0
             }.onChange(of: self.monthlyPayment) { _, newValue in
                 let workingValue = newValue.filter("0123456789.".contains)
                 monthlyPayment = workingValue
-                if Double(workingValue) == 0 {
-                    monthlyPayment = ""
+                // Only update debt.monthlyPayment if we have a valid non-empty value
+                if !workingValue.isEmpty, let parsedValue = Double(workingValue) {
+                    self.debt.monthlyPayment = parsedValue
+                } else if workingValue.isEmpty {
+                    // Allow empty string but don't change the payment until save
+                    // self.debt.monthlyPayment remains unchanged
                 }
-                self.debt.monthlyPayment = Double(workingValue) ?? 0
             }.onChange(of: self.interestRate) { _, newValue in
                 let workingValue = newValue.filter("0123456789.".contains)
                 interestRate = workingValue
-                if Double(workingValue) == 0 {
-                    interestRate = ""
+                // Only update debt.interestRate if we have a valid non-empty value
+                if !workingValue.isEmpty, let parsedValue = Double(workingValue) {
+                    self.debt.interestRate = parsedValue
+                } else if workingValue.isEmpty {
+                    // Allow empty string but don't change the rate until save
+                    // self.debt.interestRate remains unchanged
                 }
-                self.debt.interestRate = Double(workingValue) ?? 0
             }
         }
     }
