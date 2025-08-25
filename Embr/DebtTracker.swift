@@ -7,6 +7,22 @@
 
 import Foundation
 
+enum ExtraPaymentSchedule: String, CaseIterable, Codable {
+    case monthly = "Monthly"
+    case biweekly = "Bi-weekly"
+    case quarterly = "Quarterly"
+    case annually = "Annually"
+    
+    var monthlyMultiplier: Double {
+        switch self {
+        case .monthly: return 1.0
+        case .biweekly: return 26.0 / 12.0 // 26 bi-weekly periods per year / 12 months
+        case .quarterly: return 1.0 / 3.0 // 4 quarters per year / 12 months
+        case .annually: return 1.0 / 12.0 // 1 payment per year / 12 months
+        }
+    }
+}
+
 struct PredictionDataPoints {
     var chartData: [ChartPoint] = []
     var minimumDebts: [Debt] = []
@@ -16,6 +32,10 @@ struct PredictionDataPoints {
 class DebtTracker: ObservableObject {
     @Published  var debts: [Debt]
     @Published  var extraPayment: Double = NSUbiquitousKeyValueStore.default.double(forKey: "EmbrMonthlyExtraPayment")
+    @Published  var extraPaymentSchedule: ExtraPaymentSchedule = {
+        let scheduleString = NSUbiquitousKeyValueStore.default.string(forKey: "EmbrExtraPaymentSchedule") ?? ""
+        return ExtraPaymentSchedule(rawValue: scheduleString) ?? .monthly
+    }()
     init(_ sampleDebts: [Debt] = []) {
         NSUbiquitousKeyValueStore.default.synchronize()
         UserDefaults.standard.synchronize()
@@ -51,6 +71,8 @@ class DebtTracker: ObservableObject {
             }
         }
         extraPayment = NSUbiquitousKeyValueStore.default.double(forKey: "EmbrMonthlyExtraPayment")
+        let scheduleString = NSUbiquitousKeyValueStore.default.string(forKey: "EmbrExtraPaymentSchedule") ?? ""
+        extraPaymentSchedule = ExtraPaymentSchedule(rawValue: scheduleString) ?? .monthly
         self.objectWillChange.send()
     }
     
@@ -102,6 +124,12 @@ class DebtTracker: ObservableObject {
     
     public func updateExtraPayment(_ extraPayment: Double) {
         NSUbiquitousKeyValueStore.default.set(extraPayment, forKey: "EmbrMonthlyExtraPayment")
+        NSUbiquitousKeyValueStore.default.synchronize()
+        self.objectWillChange.send()
+    }
+    
+    public func updateExtraPaymentSchedule(_ schedule: ExtraPaymentSchedule) {
+        NSUbiquitousKeyValueStore.default.set(schedule.rawValue, forKey: "EmbrExtraPaymentSchedule")
         NSUbiquitousKeyValueStore.default.synchronize()
         self.objectWillChange.send()
     }
@@ -194,7 +222,10 @@ class DebtTracker: ObservableObject {
     
     public func generateChartData() -> PredictionDataPoints {
         NSUbiquitousKeyValueStore.default.synchronize()
-        let extraPayment: Double = NSUbiquitousKeyValueStore.default.double(forKey: "EmbrMonthlyExtraPayment")
+        let baseExtraPayment: Double = NSUbiquitousKeyValueStore.default.double(forKey: "EmbrMonthlyExtraPayment")
+        let scheduleString = NSUbiquitousKeyValueStore.default.string(forKey: "EmbrExtraPaymentSchedule") ?? ""
+        let schedule = ExtraPaymentSchedule(rawValue: scheduleString) ?? .monthly
+        let monthlyExtraPayment: Double = baseExtraPayment * schedule.monthlyMultiplier
         var results: PredictionDataPoints = PredictionDataPoints()
         
         // Initialize debt arrays and adjust current month balance based on payment due date
@@ -214,7 +245,7 @@ class DebtTracker: ObservableObject {
         })
         
         // Apply extra payments to current month if payment should occur
-        var currentMonthExtraPayment = extraPayment
+        var currentMonthExtraPayment = monthlyExtraPayment
         results.extraDebts = debts.map({ debt in
             var cleaned = debt
             cleaned.payoffDate = nil
@@ -280,7 +311,7 @@ class DebtTracker: ObservableObject {
                     results.minimumDebts[idx].isolatedChartData.append(ChartPoint(category: .payingMinimums, month: currentMonth, amount: results.minimumDebts[idx].balance))
                 }
             }
-            var currentMonthExtraPayment: Double = extraPayment
+            var currentMonthExtraPayment: Double = monthlyExtraPayment
             var updatedExtraBalances: Double = 0
             var monthlyExtras: Double = 0
             for idx in results.extraDebts.indices {

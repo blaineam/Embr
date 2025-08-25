@@ -11,6 +11,10 @@ struct ExtraPaymentButtonView: View {
     @ObservedObject var debtTracker: DebtTracker
     @State private var presentExtraPayment = false
     @State private var extraPayment: String = String(format: "%.2f", NSUbiquitousKeyValueStore.default.double(forKey: "EmbrMonthlyExtraPayment"))
+    @State private var selectedSchedule: ExtraPaymentSchedule = {
+        let scheduleString = NSUbiquitousKeyValueStore.default.string(forKey: "EmbrExtraPaymentSchedule") ?? ""
+        return ExtraPaymentSchedule(rawValue: scheduleString) ?? .monthly
+    }()
     let currency: String = Locale.current.currencySymbol ?? "$"
     var body: some View {
         Button {
@@ -18,27 +22,58 @@ struct ExtraPaymentButtonView: View {
             presentExtraPayment = true
         } label: {
             if debtTracker.getExtraPayment().isZero {
-                Text("With an extra monthly payment, you can pay off your debts faster.")
+                Text("With extra payments, you can pay off your debts faster.")
             } else {
-                Text("Your extra monthly payment of \(debtTracker.getExtraPayment(), specifier: currency + "%.2f") will allow you to pay off your debts at least \(debtTracker.calculatePayOffImprovement()) early.")
+                Text("Your extra \(debtTracker.extraPaymentSchedule.rawValue.lowercased()) payment of \(debtTracker.getExtraPayment(), specifier: currency + "%.2f") will allow you to pay off your debts at least \(debtTracker.calculatePayOffImprovement()) early.")
             }
         }
         .frame(maxWidth: .infinity).padding().background(Color(uiColor: .secondarySystemBackground)).cornerRadius(10)
-        .listRowSeparator(.hidden).alert("Update Extra Payment", isPresented: $presentExtraPayment, actions: {
-            TextField("Amount", text: $extraPayment)
-                .keyboardType(.decimalPad)
-            
-            Button("Save", action: {
-                debtTracker.updateExtraPayment(Double(extraPayment) ?? 0)
-                
-            })
-            Button("Cancel", role: .cancel, action: {
-                extraPayment = String(format: "%.2f", debtTracker.getExtraPayment())
-                
-            })
-        }, message: {
-            Text("Enter an amount you can make each month on top of your minimum payments.")
-        }).onChange(of: extraPayment) { _, newValue in
+        .listRowSeparator(.hidden)
+        .sheet(isPresented: $presentExtraPayment) {
+            NavigationView {
+                VStack(spacing: 20) {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("Payment Amount")
+                            .font(.headline)
+                        TextField("Amount", text: $extraPayment)
+                            .keyboardType(.decimalPad)
+                            .textFieldStyle(RoundedBorderTextFieldStyle())
+                        Text("Enter an amount you can make on top of your minimum payments.")
+                            .font(.caption)
+                            .foregroundColor(.secondary)
+                    }
+                    
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("Payment Schedule")
+                            .font(.headline)
+                        Picker("Schedule", selection: $selectedSchedule) {
+                            ForEach(ExtraPaymentSchedule.allCases, id: \.self) { schedule in
+                                Text(schedule.rawValue).tag(schedule)
+                            }
+                        }
+                        .pickerStyle(SegmentedPickerStyle())
+                    }
+                    
+                    Spacer()
+                }
+                .padding()
+                .navigationTitle("Extra Payments")
+                .navigationBarTitleDisplayMode(.inline)
+                .navigationBarItems(
+                    leading: Button("Cancel") {
+                        extraPayment = String(format: "%.2f", debtTracker.getExtraPayment())
+                        selectedSchedule = debtTracker.extraPaymentSchedule
+                        presentExtraPayment = false
+                    },
+                    trailing: Button("Save") {
+                        debtTracker.updateExtraPayment(Double(extraPayment) ?? 0)
+                        debtTracker.updateExtraPaymentSchedule(selectedSchedule)
+                        presentExtraPayment = false
+                    }
+                )
+            }
+        }
+        .onChange(of: extraPayment) { _, newValue in
             let workingValue = newValue.filter("0123456789.".contains)
             extraPayment = workingValue
             if Double(workingValue) == 0 {
