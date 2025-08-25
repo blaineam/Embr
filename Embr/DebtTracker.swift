@@ -266,7 +266,14 @@ class DebtTracker: ObservableObject {
                 }
                 
                 if currentMonthOffset == 1 && results.minimumDebts[idx].nextMonthlyPayment == nil {
-                    results.minimumDebts[idx].nextMonthlyPayment = results.minimumDebts[idx].monthlyPayment
+                    // If the original debt's payment should occur this month, next payment is normal monthly payment
+                    // Otherwise, use the current debt's monthly payment
+                    let originalDebt = debts.first { $0.id == results.minimumDebts[idx].id }
+                    if let original = originalDebt, shouldDebtPaymentOccurThisMonth(original) {
+                        results.minimumDebts[idx].nextMonthlyPayment = original.monthlyPayment
+                    } else {
+                        results.minimumDebts[idx].nextMonthlyPayment = results.minimumDebts[idx].monthlyPayment
+                    }
                 }
                 
                 if addChartPoint {
@@ -305,7 +312,14 @@ class DebtTracker: ObservableObject {
                 }
                 
                 if currentMonthOffset == 1 && results.extraDebts[idx].nextMonthlyPayment == nil {
-                    results.extraDebts[idx].nextMonthlyPayment = thisMonthsExtra
+                    // If the original debt's payment should occur this month, next payment is normal monthly payment
+                    // Otherwise, this month's calculated extra amount is the next payment
+                    let originalDebt = debts.first { $0.id == results.extraDebts[idx].id }
+                    if let original = originalDebt, shouldDebtPaymentOccurThisMonth(original) {
+                        results.extraDebts[idx].nextMonthlyPayment = original.monthlyPayment
+                    } else {
+                        results.extraDebts[idx].nextMonthlyPayment = thisMonthsExtra
+                    }
                 }
                 
                 
