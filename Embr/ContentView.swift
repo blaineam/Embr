@@ -185,7 +185,11 @@ struct ContentView: View {
                 
                 Button("Save", action: {
                     guard var debt = paymentDebt else { return }
-                    debt.balance = min(debt.startingBalance, max(0, Double(debtPayment) ?? 0))
+                    let newBalance = min(debt.startingBalance, max(0, Double(debtPayment) ?? 0))
+                    if newBalance > debt.balance {
+                        debt.startingBalance = (newBalance - debt.balance) + debt.startingBalance
+                    }
+                    debt.balance = newBalance
                     debtTracker.save(debt)
                     debtPayment = String(format: "%.2f", 0)
                     
