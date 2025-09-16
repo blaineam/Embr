@@ -126,12 +126,14 @@ class DebtTracker: ObservableObject {
     public func updateExtraPayment(_ extraPayment: Double) {
         NSUbiquitousKeyValueStore.default.set(extraPayment, forKey: "EmbrMonthlyExtraPayment")
         NSUbiquitousKeyValueStore.default.synchronize()
+        self.extraPayment = extraPayment
         self.objectWillChange.send()
     }
     
     public func updateExtraPaymentSchedule(_ schedule: ExtraPaymentSchedule) {
         NSUbiquitousKeyValueStore.default.set(schedule.rawValue, forKey: "EmbrExtraPaymentSchedule")
         NSUbiquitousKeyValueStore.default.synchronize()
+        self.extraPaymentSchedule = schedule
         self.objectWillChange.send()
     }
     
@@ -157,7 +159,12 @@ class DebtTracker: ObservableObject {
     
     
     public func calculateMonthlyPayments(_ includeExtraPayment: Bool = false) -> Double {
-        return debts.reduce(0) { $0 + $1.monthlyPayment } + ( includeExtraPayment ? getExtraPayment() : 0 )
+        let basePayments = debts.reduce(0) { $0 + $1.monthlyPayment }
+        if includeExtraPayment {
+            let extraPayment = getExtraPayment() * extraPaymentSchedule.monthlyMultiplier
+            return basePayments + extraPayment
+        }
+        return basePayments
     }
     
     public func calculateAmountPaid() -> Double {
