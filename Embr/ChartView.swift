@@ -74,13 +74,6 @@ struct ChartView: View {
                     selectedMonth = nil
                 }
             }
-        }
-        .chartOverlay(alignment: .bottom) { _ in
-            if let selectedMonth {
-//                Rectangle()
-//               .fill(Color.clear)
-//               .contentShape(Rectangle())
-            }
         }.padding()
     }
 }
