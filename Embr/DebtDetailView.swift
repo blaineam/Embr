@@ -11,7 +11,7 @@ import SwiftUI
 struct DebtDetailView: View {
     @Environment(\.dismiss) private var dismiss
     @State var debt: Debt
-    @StateObject var debtTracker: DebtTracker
+    @ObservedObject var debtTracker: DebtTracker
     @State var focusedDebt: Debt?
     @State private var presentPayDebt = false
     @State private var debtPayment: String = ""
@@ -117,9 +117,19 @@ struct DebtDetailView: View {
         })
         .sheet(
             item: $focusedDebt, content: { debt in
-                
+
                 MutatingDebtView(debt: debt, debtTracker: debtTracker)
-                
+
             })
+        .overlay(
+            Group {
+                if debtTracker.showCelebration, let message = debtTracker.celebrationMessage {
+                    CelebrationView(message: message) {
+                        debtTracker.showCelebration = false
+                        debtTracker.celebrationMessage = nil
+                    }
+                }
+            }
+        )
     }
 }
