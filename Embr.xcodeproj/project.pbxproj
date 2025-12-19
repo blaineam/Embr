@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXFileReference section */
+		37CFD2198DB745BB9FD2B47F /* AppStoreRatingManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppStoreRatingManager.swift; sourceTree = "<group>"; };
 		0D51DA852CA7840F007C9A83 /* Embr.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Embr.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -45,6 +46,7 @@
 		0D51DA7C2CA7840F007C9A83 = {
 			isa = PBXGroup;
 			children = (
+				37CFD2198DB745BB9FD2B47F /* AppStoreRatingManager.swift */,
 				0D51DA872CA7840F007C9A83 /* Embr */,
 				0D51DA862CA7840F007C9A83 /* Products */,
 			);
@@ -132,6 +134,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				FE464823DCCA42478E745A34 /* AppStoreRatingManager.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
