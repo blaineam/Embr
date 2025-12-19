@@ -111,7 +111,7 @@ class DebtTracker: ObservableObject {
                 if allDebtsPayedOff {
                     celebrationMessage = "You Did It!!! You're Debt Free!!!!"
                 } else {
-                    celebrationMessage = "Congratulations on your Progress towards Debt Freedom! Keep up the Great Work!"
+                    celebrationMessage = "Congratulations on your progress towards debt freedom, keep up the great work!"
                 }
                 showCelebration = true
             }
