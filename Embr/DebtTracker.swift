@@ -7,6 +7,11 @@
 
 import Foundation
 
+enum CelebrationType {
+    case singleDebt
+    case allDebts
+}
+
 // Legacy enum kept for backward compatibility with existing extra payment settings
 enum ExtraPaymentSchedule: String, CaseIterable, Codable {
     case monthly = "Monthly"
@@ -37,6 +42,8 @@ class DebtTracker: ObservableObject {
         let scheduleString = NSUbiquitousKeyValueStore.default.string(forKey: "EmbrExtraPaymentSchedule") ?? ""
         return ExtraPaymentSchedule(rawValue: scheduleString) ?? .monthly
     }()
+    @Published var celebrationMessage: String? = nil
+    @Published var showCelebration: Bool = false
     init(_ sampleDebts: [Debt] = []) {
         NSUbiquitousKeyValueStore.default.synchronize()
         UserDefaults.standard.synchronize()
@@ -78,19 +85,36 @@ class DebtTracker: ObservableObject {
     }
     
     public func save(_ debt: Debt) {
-        
+
         var validatedDebt = debt
         if debt.name.isEmpty {
             validatedDebt.name = "Unnamed Debt"
         }
-        
+
         if debt.startingBalance < debt.balance {
             validatedDebt.startingBalance = debt.balance
         }
-        
+
         let existing = debts.firstIndex(where: { $0.id == debt.id })
         if let index = existing {
+            let previousBalance = debts[index].balance
             debts[index] = validatedDebt
+
+            // Track when a debt is paid off for app store rating and show celebration
+            if previousBalance > 0 && validatedDebt.balance <= 0.01 {
+                AppStoreRatingManager.shared.incrementSignificantActionCount()
+                AppStoreRatingManager.shared.requestReviewIfAppropriate()
+
+                // Check if all debts are now paid off
+                let allDebtsPayedOff = debts.allSatisfy { $0.balance <= 0.01 }
+
+                if allDebtsPayedOff {
+                    celebrationMessage = "You Did It!!! You're Debt Free!!!!"
+                } else {
+                    celebrationMessage = "Congratulations on your Progress towards Debt Freedom! Keep up the Great Work!"
+                }
+                showCelebration = true
+            }
         }
         else {
             debts.append(validatedDebt)
