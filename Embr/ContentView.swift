@@ -225,10 +225,20 @@ struct ContentView: View {
                 })
             .sheet(
                 item: $debtDetail, content: { debt in
-                    
+
                     DebtDetailView(debt: debt, debtTracker: debtTracker)
-                    
+
                 })
+            .overlay(
+                Group {
+                    if debtTracker.showCelebration, let message = debtTracker.celebrationMessage {
+                        CelebrationView(message: message) {
+                            debtTracker.showCelebration = false
+                            debtTracker.celebrationMessage = nil
+                        }
+                    }
+                }
+            )
         }
     }
 }
