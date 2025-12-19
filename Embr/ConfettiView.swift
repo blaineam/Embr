@@ -7,16 +7,27 @@
 
 import SwiftUI
 
+enum ConfettiPhase {
+    case launching
+    case falling
+}
+
 struct ConfettiPiece: Identifiable {
     let id = UUID()
     let color: Color
     let startX: CGFloat
-    let velocityX: CGFloat
-    let velocityY: CGFloat
-    let rotation: Double
-    let rotationSpeed: Double
+    let startY: CGFloat
+    let launchAngle: CGFloat
+    let launchSpeed: CGFloat
     let size: CGFloat
     let shape: ConfettiShape
+    let rotationSpeed: Double
+
+    // Falling phase properties
+    let swayAmplitude: CGFloat // How far it sways left/right
+    let swayFrequency: CGFloat // How fast it sways
+    let fallSpeed: CGFloat // How fast it falls
+    let swayPhaseOffset: CGFloat // Random starting phase for variety
 }
 
 enum ConfettiShape {
@@ -27,8 +38,13 @@ enum ConfettiShape {
 
 struct ConfettiView: View {
     @State private var pieces: [ConfettiPiece] = []
+    @State private var phases: [UUID: ConfettiPhase] = [:]
     @State private var positions: [UUID: CGPoint] = [:]
+    @State private var velocities: [UUID: CGPoint] = [:]
     @State private var rotations: [UUID: Double] = [:]
+    @State private var launchTimes: [UUID: Date] = [:]
+    @State private var fallStartTimes: [UUID: Date] = [:]
+    @State private var fallStartPositions: [UUID: CGPoint] = [:]
 
     let colors: [Color] = [.red, .orange, .yellow, .green, .blue, .purple, .pink, .mint, .cyan]
     let timer = Timer.publish(every: 0.016, on: .main, in: .common).autoconnect() // ~60 FPS
@@ -38,7 +54,7 @@ struct ConfettiView: View {
             ZStack {
                 ForEach(pieces) { piece in
                     ConfettiShapeView(shape: piece.shape, color: piece.color, size: piece.size)
-                        .position(positions[piece.id] ?? CGPoint(x: piece.startX, y: geometry.size.height))
+                        .position(positions[piece.id] ?? CGPoint(x: piece.startX, y: piece.startY))
                         .rotationEffect(.degrees(rotations[piece.id] ?? 0))
                 }
             }
@@ -54,64 +70,114 @@ struct ConfettiView: View {
 
     private func generateConfetti(geometry: GeometryProxy) {
         let totalPieces = 300
-        let piecesPerSide = totalPieces / 2
+        let piecesPerCannon = totalPieces / 2
+
+        let now = Date()
 
         for i in 0..<totalPieces {
-            let fromLeft = i < piecesPerSide
-            let startX: CGFloat = fromLeft ? geometry.size.width * 0.1 : geometry.size.width * 0.9
+            let fromLeft = i < piecesPerCannon
 
-            // Random spread angle (shoot upward and outward)
-            let baseAngle: Double = fromLeft ? 60 : 120 // degrees
-            let angleVariation = Double.random(in: -25...25)
-            let launchAngle = (baseAngle + angleVariation) * .pi / 180
+            // Cannons positioned at bottom corners
+            let startX: CGFloat = fromLeft ? CGFloat.random(in: 0...50) : CGFloat.random(in: geometry.size.width - 50...geometry.size.width)
+            let startY: CGFloat = geometry.size.height
 
-            // Random velocity
-            let speed = CGFloat.random(in: 800...1400)
-            let velocityX = cos(launchAngle) * speed
-            let velocityY = -sin(launchAngle) * speed // Negative because y increases downward
+            // Cone/triangular spread
+            // Left cannon: shoots towards top right (30-60 degrees from horizontal)
+            // Right cannon: shoots towards top left (120-150 degrees from horizontal)
+            let baseAngle: CGFloat = fromLeft ? 45 : 135 // Center of cone
+            let coneSpread: CGFloat = 30 // ±30 degrees
+            let launchAngle = (baseAngle + CGFloat.random(in: -coneSpread...coneSpread)) * .pi / 180
+
+            // Random launch speed for variety
+            let launchSpeed = CGFloat.random(in: 700...1200)
 
             let piece = ConfettiPiece(
                 color: colors.randomElement()!,
                 startX: startX,
-                velocityX: velocityX,
-                velocityY: velocityY,
-                rotation: Double.random(in: 0...360),
-                rotationSpeed: Double.random(in: -720...720),
-                size: CGFloat.random(in: 8...14),
-                shape: [ConfettiShape.circle, .square, .triangle].randomElement()!
+                startY: startY,
+                launchAngle: launchAngle,
+                launchSpeed: launchSpeed,
+                size: CGFloat.random(in: 8...16),
+                shape: [ConfettiShape.circle, .square, .triangle].randomElement()!,
+                rotationSpeed: Double.random(in: -360...360),
+                swayAmplitude: CGFloat.random(in: 30...80),
+                swayFrequency: CGFloat.random(in: 1.5...3.5),
+                fallSpeed: CGFloat.random(in: 80...150),
+                swayPhaseOffset: CGFloat.random(in: 0...(.pi * 2))
             )
 
             pieces.append(piece)
-            positions[piece.id] = CGPoint(x: startX, y: geometry.size.height)
-            rotations[piece.id] = piece.rotation
+            phases[piece.id] = .launching
+            positions[piece.id] = CGPoint(x: startX, y: startY)
+
+            // Initial velocity based on launch angle and speed
+            let velocityX = cos(piece.launchAngle) * piece.launchSpeed
+            let velocityY = -sin(piece.launchAngle) * piece.launchSpeed // Negative because y increases downward
+            velocities[piece.id] = CGPoint(x: velocityX, y: velocityY)
+
+            rotations[piece.id] = Double.random(in: 0...360)
+            launchTimes[piece.id] = now
         }
     }
 
     private func updatePositions(geometry: GeometryProxy) {
-        let gravity: CGFloat = 1200 // pixels per second squared
         let deltaTime: CGFloat = 0.016 // ~60 FPS
+        let gravity: CGFloat = 500 // Gravity for launch phase
+        let topThreshold = geometry.size.height * 0.15 // Switch to falling when near top
+        let now = Date()
 
         for piece in pieces {
-            guard var position = positions[piece.id],
+            guard let phase = phases[piece.id],
+                  var position = positions[piece.id],
+                  var velocity = velocities[piece.id],
                   let rotation = rotations[piece.id] else { continue }
 
-            // Calculate time since start (approximate based on position)
-            let timeSinceStart = (geometry.size.height - position.y) / abs(piece.velocityY)
+            switch phase {
+            case .launching:
+                // Apply gravity during launch
+                velocity.y += gravity * deltaTime
 
-            // Physics: position = initial + velocity*time + 0.5*acceleration*time^2
-            let newY = geometry.size.height + piece.velocityY * timeSinceStart + 0.5 * gravity * timeSinceStart * timeSinceStart
-            let newX = piece.startX + piece.velocityX * timeSinceStart
+                // Update position
+                position.x += velocity.x * deltaTime
+                position.y += velocity.y * deltaTime
 
-            position = CGPoint(x: newX, y: newY)
-            positions[piece.id] = position
+                // Check if we've reached the top threshold
+                if position.y <= topThreshold {
+                    // Switch to falling phase
+                    phases[piece.id] = .falling
+                    fallStartTimes[piece.id] = now
+                    fallStartPositions[piece.id] = position
+                }
 
-            // Update rotation
+            case .falling:
+                guard let fallStartTime = fallStartTimes[piece.id],
+                      let fallStartPosition = fallStartPositions[piece.id] else { continue }
+
+                let timeSinceFallStart = now.timeIntervalSince(fallStartTime)
+
+                // Falling leaf pattern: gentle downward drift with sinusoidal horizontal sway
+                let swayX = piece.swayAmplitude * sin(piece.swayFrequency * CGFloat(timeSinceFallStart) + piece.swayPhaseOffset)
+
+                position.x = fallStartPosition.x + swayX
+                position.y = fallStartPosition.y + piece.fallSpeed * CGFloat(timeSinceFallStart)
+            }
+
+            // Update rotation continuously
             rotations[piece.id] = rotation + piece.rotationSpeed * Double(deltaTime)
+
+            // Update stored values
+            positions[piece.id] = position
+            velocities[piece.id] = velocity
 
             // Remove pieces that have fallen off screen
             if position.y > geometry.size.height + 50 {
                 positions.removeValue(forKey: piece.id)
+                velocities.removeValue(forKey: piece.id)
                 rotations.removeValue(forKey: piece.id)
+                phases.removeValue(forKey: piece.id)
+                launchTimes.removeValue(forKey: piece.id)
+                fallStartTimes.removeValue(forKey: piece.id)
+                fallStartPositions.removeValue(forKey: piece.id)
             }
         }
 
