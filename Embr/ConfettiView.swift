@@ -51,13 +51,15 @@ struct ConfettiView: View {
 
     var body: some View {
         GeometryReader { geometry in
-            ZStack {
+            ZStack(alignment: .topLeading) {
                 ForEach(pieces) { piece in
+                    let position = positions[piece.id] ?? CGPoint(x: piece.startX, y: piece.startY)
                     ConfettiShapeView(shape: piece.shape, color: piece.color, size: piece.size)
-                        .position(positions[piece.id] ?? CGPoint(x: piece.startX, y: piece.startY))
                         .rotationEffect(.degrees(rotations[piece.id] ?? 0))
+                        .offset(x: position.x, y: position.y)
                 }
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .onAppear {
                 generateConfetti(geometry: geometry)
             }
@@ -71,19 +73,25 @@ struct ConfettiView: View {
     private func generateConfetti(geometry: GeometryProxy) {
         let totalPieces = 300
         let piecesPerCannon = totalPieces / 2
+        let launchDuration = 0.3 // Spread the launch over 0.3 seconds
 
         let now = Date()
 
         for i in 0..<totalPieces {
             let fromLeft = i < piecesPerCannon
+            let cannonIndex = fromLeft ? i : i - piecesPerCannon
+
+            // Stagger launches within each cannon
+            let launchDelay = Double(cannonIndex) / Double(piecesPerCannon) * launchDuration
+            let launchTime = now.addingTimeInterval(launchDelay)
 
             // Cannons positioned at bottom corners
             let startX: CGFloat = fromLeft ? CGFloat.random(in: 0...50) : CGFloat.random(in: geometry.size.width - 50...geometry.size.width)
             let startY: CGFloat = geometry.size.height
 
             // Cone/triangular spread
-            // Left cannon: shoots towards top right (30-60 degrees from horizontal)
-            // Right cannon: shoots towards top left (120-150 degrees from horizontal)
+            // Left cannon: shoots towards top right (15-75 degrees from horizontal)
+            // Right cannon: shoots towards top left (105-165 degrees from horizontal)
             let baseAngle: CGFloat = fromLeft ? 45 : 135 // Center of cone
             let coneSpread: CGFloat = 30 // ±30 degrees
             let launchAngle = (baseAngle + CGFloat.random(in: -coneSpread...coneSpread)) * .pi / 180
@@ -116,7 +124,7 @@ struct ConfettiView: View {
             velocities[piece.id] = CGPoint(x: velocityX, y: velocityY)
 
             rotations[piece.id] = Double.random(in: 0...360)
-            launchTimes[piece.id] = now
+            launchTimes[piece.id] = launchTime
         }
     }
 
@@ -130,7 +138,13 @@ struct ConfettiView: View {
             guard let phase = phases[piece.id],
                   var position = positions[piece.id],
                   var velocity = velocities[piece.id],
-                  let rotation = rotations[piece.id] else { continue }
+                  let rotation = rotations[piece.id],
+                  let launchTime = launchTimes[piece.id] else { continue }
+
+            // Don't move piece until its launch time
+            if now < launchTime {
+                continue
+            }
 
             switch phase {
             case .launching:
