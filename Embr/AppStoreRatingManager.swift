@@ -27,13 +27,13 @@ public class AppStoreRatingManager {
     // MARK: - Configuration
 
     /// Minimum number of app launches before considering showing rating prompt
-    private let minimumLaunchCount = 0
+    private let minimumLaunchCount = 10
 
     /// Minimum number of days since first launch before showing prompt
-    private let minimumDaysSinceFirstLaunch = 0
+    private let minimumDaysSinceFirstLaunch = 7
 
     /// Minimum number of significant actions before prompting
-    private let minimumSignificantActions = 0
+    private let minimumSignificantActions = 3
 
     // MARK: - UserDefaults Keys
 
