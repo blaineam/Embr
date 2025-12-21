@@ -90,9 +90,9 @@ struct ConfettiView: View {
             let startY: CGFloat = geometry.size.height
 
             // Cone/triangular spread
-            // Left cannon: shoots towards top right (15-75 degrees from horizontal)
-            // Right cannon: shoots towards top left (105-165 degrees from horizontal)
-            let baseAngle: CGFloat = fromLeft ? 45 : 135 // Center of cone
+            // Left cannon: shoots towards top right (30-90 degrees from horizontal)
+            // Right cannon: shoots towards top left (90-150 degrees from horizontal)
+            let baseAngle: CGFloat = fromLeft ? 60 : 120 // Center of cone - angled more upward
             let coneSpread: CGFloat = 30 // ±30 degrees
             let launchAngle = (baseAngle + CGFloat.random(in: -coneSpread...coneSpread)) * .pi / 180
 
