@@ -37,17 +37,25 @@ struct PredictionDataPoints {
 
 class DebtTracker: ObservableObject {
     @Published  var debts: [Debt]
-    @Published  var extraPayment: Double = NSUbiquitousKeyValueStore.default.double(forKey: "EmbrMonthlyExtraPayment")
-    @Published  var extraPaymentSchedule: ExtraPaymentSchedule = {
-        let scheduleString = NSUbiquitousKeyValueStore.default.string(forKey: "EmbrExtraPaymentSchedule") ?? ""
-        return ExtraPaymentSchedule(rawValue: scheduleString) ?? .monthly
-    }()
+    @Published  var extraPayment: Double = 0.0
+    @Published  var extraPaymentSchedule: ExtraPaymentSchedule = .monthly
     @Published var celebrationMessage: String? = nil
     @Published var showCelebration: Bool = false
-    init(_ sampleDebts: [Debt] = []) {
-        NSUbiquitousKeyValueStore.default.synchronize()
+
+    /// The key-value store used for persistence (iCloud or mock for testing)
+    private let store: KeyValueStoreProtocol
+
+    init(_ sampleDebts: [Debt] = [], store: KeyValueStoreProtocol = NSUbiquitousKeyValueStore.default) {
+        self.store = store
+
+        // Initialize extraPayment and extraPaymentSchedule from store
+        self.extraPayment = store.double(forKey: "EmbrMonthlyExtraPayment")
+        let scheduleString = store.string(forKey: "EmbrExtraPaymentSchedule") ?? ""
+        self.extraPaymentSchedule = ExtraPaymentSchedule(rawValue: scheduleString) ?? .monthly
+
+        store.synchronize()
         UserDefaults.standard.synchronize()
-        if let data = NSUbiquitousKeyValueStore.default.data(forKey: "EmbrDebts") {
+        if let data = store.data(forKey: "EmbrDebts") {
             do {
                 debts = try PropertyListDecoder().decode([Debt].self, from: data)
             } catch {
@@ -57,8 +65,8 @@ class DebtTracker: ObservableObject {
         } else if let data = UserDefaults.standard.data(forKey: "EmbrDebts") {
             do {
                 debts = try PropertyListDecoder().decode([Debt].self, from: data)
-                NSUbiquitousKeyValueStore.default.set(data, forKey: "EmbrDebts")
-                NSUbiquitousKeyValueStore.default.synchronize()
+                store.set(data, forKey: "EmbrDebts")
+                store.synchronize()
             } catch {
                 print(error)
                 debts = sampleDebts
@@ -66,20 +74,20 @@ class DebtTracker: ObservableObject {
         } else {
             debts = sampleDebts
         }
-        
+
         NotificationCenter.default.addObserver(self, selector: #selector(notificationFromCloud(notification:)), name: NSUbiquitousKeyValueStore.didChangeExternallyNotification, object: nil)
     }
     
     @objc internal func notificationFromCloud(notification: NSNotification) {
-        if let data = NSUbiquitousKeyValueStore.default.data(forKey: "EmbrDebts") {
+        if let data = store.data(forKey: "EmbrDebts") {
             do {
                 debts = try PropertyListDecoder().decode([Debt].self, from: data)
             } catch {
                 print(error)
             }
         }
-        extraPayment = NSUbiquitousKeyValueStore.default.double(forKey: "EmbrMonthlyExtraPayment")
-        let scheduleString = NSUbiquitousKeyValueStore.default.string(forKey: "EmbrExtraPaymentSchedule") ?? ""
+        extraPayment = store.double(forKey: "EmbrMonthlyExtraPayment")
+        let scheduleString = store.string(forKey: "EmbrExtraPaymentSchedule") ?? ""
         extraPaymentSchedule = ExtraPaymentSchedule(rawValue: scheduleString) ?? .monthly
         self.objectWillChange.send()
     }
@@ -120,49 +128,49 @@ class DebtTracker: ObservableObject {
             debts.append(validatedDebt)
         }
         if let data = try? PropertyListEncoder().encode(debts) {
-            NSUbiquitousKeyValueStore.default.set(data, forKey: "EmbrDebts")
-            NSUbiquitousKeyValueStore.default.synchronize()
+            store.set(data, forKey: "EmbrDebts")
+            store.synchronize()
             self.objectWillChange.send()
         }
     }
-    
+
     public func delete(_ debt: Debt) {
         let existing = debts.firstIndex(where: { $0.id == debt.id })
         if let index = existing {
             self.debts.remove(at: index)
         }
         if let data = try? PropertyListEncoder().encode(debts) {
-            NSUbiquitousKeyValueStore.default.set(data, forKey: "EmbrDebts")
-            NSUbiquitousKeyValueStore.default.synchronize()
+            store.set(data, forKey: "EmbrDebts")
+            store.synchronize()
             self.objectWillChange.send()
         }
     }
-    
+
     public func move(fromOffsets: IndexSet, toOffset: Int) {
         debts.move(fromOffsets: fromOffsets, toOffset: toOffset)
         if let data = try? PropertyListEncoder().encode(debts) {
-            NSUbiquitousKeyValueStore.default.set(data, forKey: "EmbrDebts")
-            NSUbiquitousKeyValueStore.default.synchronize()
+            store.set(data, forKey: "EmbrDebts")
+            store.synchronize()
             self.objectWillChange.send()
         }
     }
-    
+
     public func updateExtraPayment(_ extraPayment: Double) {
-        NSUbiquitousKeyValueStore.default.set(extraPayment, forKey: "EmbrMonthlyExtraPayment")
-        NSUbiquitousKeyValueStore.default.synchronize()
+        store.set(extraPayment, forKey: "EmbrMonthlyExtraPayment")
+        store.synchronize()
         self.extraPayment = extraPayment
         self.objectWillChange.send()
     }
-    
+
     public func updateExtraPaymentSchedule(_ schedule: ExtraPaymentSchedule) {
-        NSUbiquitousKeyValueStore.default.set(schedule.rawValue, forKey: "EmbrExtraPaymentSchedule")
-        NSUbiquitousKeyValueStore.default.synchronize()
+        store.set(schedule.rawValue, forKey: "EmbrExtraPaymentSchedule")
+        store.synchronize()
         self.extraPaymentSchedule = schedule
         self.objectWillChange.send()
     }
-    
+
     public func getExtraPayment() -> Double {
-        return NSUbiquitousKeyValueStore.default.double(forKey: "EmbrMonthlyExtraPayment")
+        return store.double(forKey: "EmbrMonthlyExtraPayment")
     }
     
     public func getDebts() -> [Debt] {
@@ -253,9 +261,9 @@ class DebtTracker: ObservableObject {
     }
     
     public func generateChartData() -> PredictionDataPoints {
-        NSUbiquitousKeyValueStore.default.synchronize()
-        let baseExtraPayment: Double = NSUbiquitousKeyValueStore.default.double(forKey: "EmbrMonthlyExtraPayment")
-        let scheduleString = NSUbiquitousKeyValueStore.default.string(forKey: "EmbrExtraPaymentSchedule") ?? ""
+        store.synchronize()
+        let baseExtraPayment: Double = store.double(forKey: "EmbrMonthlyExtraPayment")
+        let scheduleString = store.string(forKey: "EmbrExtraPaymentSchedule") ?? ""
         let schedule = ExtraPaymentSchedule(rawValue: scheduleString) ?? .monthly
         let monthlyExtraPayment: Double = baseExtraPayment * schedule.monthlyMultiplier
         var results: PredictionDataPoints = PredictionDataPoints()
