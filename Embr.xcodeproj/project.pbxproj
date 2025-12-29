@@ -6,8 +6,27 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXContainerItemProxy section */
+		AABB11112CA7840F007C9A83 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 0D51DA7D2CA7840F007C9A83 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 0D51DA842CA7840F007C9A83;
+			remoteInfo = Embr;
+		};
+		AABB22222CA7840F007C9A83 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 0D51DA7D2CA7840F007C9A83 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 0D51DA842CA7840F007C9A83;
+			remoteInfo = Embr;
+		};
+/* End PBXContainerItemProxy section */
+
 /* Begin PBXFileReference section */
 		0D51DA852CA7840F007C9A83 /* Embr.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Embr.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		AABB33332CA7840F007C9A83 /* EmbrTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = EmbrTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		AABB44442CA7840F007C9A83 /* EmbrUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = EmbrUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -29,10 +48,34 @@
 			path = Embr;
 			sourceTree = "<group>";
 		};
+		AABB55552CA7840F007C9A83 /* EmbrTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = EmbrTests;
+			sourceTree = "<group>";
+		};
+		AABB66662CA7840F007C9A83 /* EmbrUITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = EmbrUITests;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
 		0D51DA822CA7840F007C9A83 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AABB77772CA7840F007C9A83 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AABB88882CA7840F007C9A83 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -46,6 +89,8 @@
 			isa = PBXGroup;
 			children = (
 				0D51DA872CA7840F007C9A83 /* Embr */,
+				AABB55552CA7840F007C9A83 /* EmbrTests */,
+				AABB66662CA7840F007C9A83 /* EmbrUITests */,
 				0D51DA862CA7840F007C9A83 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -54,6 +99,8 @@
 			isa = PBXGroup;
 			children = (
 				0D51DA852CA7840F007C9A83 /* Embr.app */,
+				AABB33332CA7840F007C9A83 /* EmbrTests.xctest */,
+				AABB44442CA7840F007C9A83 /* EmbrUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -83,6 +130,52 @@
 			productReference = 0D51DA852CA7840F007C9A83 /* Embr.app */;
 			productType = "com.apple.product-type.application";
 		};
+		AABB99992CA7840F007C9A83 /* EmbrTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = AABBAAAA2CA7840F007C9A83 /* Build configuration list for PBXNativeTarget "EmbrTests" */;
+			buildPhases = (
+				AABBBBBB2CA7840F007C9A83 /* Sources */,
+				AABB77772CA7840F007C9A83 /* Frameworks */,
+				AABBCCCC2CA7840F007C9A83 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				AABBDDDD2CA7840F007C9A83 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				AABB55552CA7840F007C9A83 /* EmbrTests */,
+			);
+			name = EmbrTests;
+			packageProductDependencies = (
+			);
+			productName = EmbrTests;
+			productReference = AABB33332CA7840F007C9A83 /* EmbrTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		AABBEEEE2CA7840F007C9A83 /* EmbrUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = AABBFFFF2CA7840F007C9A83 /* Build configuration list for PBXNativeTarget "EmbrUITests" */;
+			buildPhases = (
+				AACC00002CA7840F007C9A83 /* Sources */,
+				AABB88882CA7840F007C9A83 /* Frameworks */,
+				AACC11112CA7840F007C9A83 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				AACC22222CA7840F007C9A83 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				AABB66662CA7840F007C9A83 /* EmbrUITests */,
+			);
+			name = EmbrUITests;
+			packageProductDependencies = (
+			);
+			productName = EmbrUITests;
+			productReference = AABB44442CA7840F007C9A83 /* EmbrUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -95,6 +188,14 @@
 				TargetAttributes = {
 					0D51DA842CA7840F007C9A83 = {
 						CreatedOnToolsVersion = 16.0;
+					};
+					AABB99992CA7840F007C9A83 = {
+						CreatedOnToolsVersion = 16.0;
+						TestTargetID = 0D51DA842CA7840F007C9A83;
+					};
+					AABBEEEE2CA7840F007C9A83 = {
+						CreatedOnToolsVersion = 16.0;
+						TestTargetID = 0D51DA842CA7840F007C9A83;
 					};
 				};
 			};
@@ -113,12 +214,28 @@
 			projectRoot = "";
 			targets = (
 				0D51DA842CA7840F007C9A83 /* Embr */,
+				AABB99992CA7840F007C9A83 /* EmbrTests */,
+				AABBEEEE2CA7840F007C9A83 /* EmbrUITests */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
 		0D51DA832CA7840F007C9A83 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AABBCCCC2CA7840F007C9A83 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AACC11112CA7840F007C9A83 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -135,7 +252,34 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		AABBBBBB2CA7840F007C9A83 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AACC00002CA7840F007C9A83 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		AABBDDDD2CA7840F007C9A83 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 0D51DA842CA7840F007C9A83 /* Embr */;
+			targetProxy = AABB11112CA7840F007C9A83 /* PBXContainerItemProxy */;
+		};
+		AACC22222CA7840F007C9A83 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 0D51DA842CA7840F007C9A83 /* Embr */;
+			targetProxy = AABB22222CA7840F007C9A83 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		0D51DA912CA78410007C9A83 /* Debug */ = {
@@ -325,6 +469,76 @@
 			};
 			name = Release;
 		};
+		AACC33332CA7840F007C9A83 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.blaineam.EmbrTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Embr.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Embr";
+			};
+			name = Debug;
+		};
+		AACC44442CA7840F007C9A83 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.blaineam.EmbrTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Embr.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Embr";
+			};
+			name = Release;
+		};
+		AACC55552CA7840F007C9A83 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.blaineam.EmbrUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Embr;
+			};
+			name = Debug;
+		};
+		AACC66662CA7840F007C9A83 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.blaineam.EmbrUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Embr;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -342,6 +556,24 @@
 			buildConfigurations = (
 				0D51DA942CA78410007C9A83 /* Debug */,
 				0D51DA952CA78410007C9A83 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		AABBAAAA2CA7840F007C9A83 /* Build configuration list for PBXNativeTarget "EmbrTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AACC33332CA7840F007C9A83 /* Debug */,
+				AACC44442CA7840F007C9A83 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		AABBFFFF2CA7840F007C9A83 /* Build configuration list for PBXNativeTarget "EmbrUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AACC55552CA7840F007C9A83 /* Debug */,
+				AACC66662CA7840F007C9A83 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
