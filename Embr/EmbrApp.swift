@@ -16,6 +16,9 @@ struct EmbrApp: App {
         TestingConfiguration.configureForTesting()
         #endif
 
+        // Initialize encryption (generates key on first launch if needed)
+        _ = EncryptionManager.shared.getOrCreateKey()
+
         // Track app launch for rating prompt
         AppStoreRatingManager.shared.incrementLaunchCount()
     }
