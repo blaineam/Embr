@@ -19,8 +19,19 @@ struct ContentView: View {
     
     @State private var presentPayDebt = false
     @State private var presentDeleteConfirmation = false
-    
+    @State private var showPaidOffDebts = false
+
     @State private var debtPayment: String = ""
+
+    /// Active debts (balance > 0)
+    private var activeDebts: [Debt] {
+        debtTracker.getDebts().filter { $0.balance > 0.01 }
+    }
+
+    /// Paid off debts (balance <= 0)
+    private var paidOffDebts: [Debt] {
+        debtTracker.getDebts().filter { $0.balance <= 0.01 }
+    }
     @Environment(\.horizontalSizeClass) private var sizeClass
     let currency: String = Locale.current.currencySymbol ?? "$"
     var body: some View {
@@ -64,55 +75,40 @@ struct ContentView: View {
                                     ExtraPaymentButtonView(debtTracker: debtTracker)
                                     DebtSummaryCardView(debtTracker: debtTracker).padding().background(Color(uiColor: .secondarySystemBackground)).cornerRadius(10)
                                         .listRowSeparator(.hidden)
-                                    
+
                                 }
-                                ForEach(debtTracker.getDebts()) { debt in
-                                    DebtCardView(cardDebt: debt, debtTracker: debtTracker).onTapGesture {
-                                        debtDetail = debt
-                                    }.contextMenu(menuItems: {
-                                        Button {
-                                            debtDetail = debtTracker.getDebt(debt.id) ?? debt
-                                        } label: {
-                                            HStack {
-                                                Image(systemName: "list.bullet.circle.fill")
-                                                Text("Details")
-                                            }
-                                        }
-                                        
-                                        Button {
-                                            focusedDebt = debtTracker.getDebt(debt.id) ?? debt
-                                        } label: {
-                                            HStack {
-                                                Image(systemName: "pencil.circle.fill")
-                                                Text("Edit")
-                                            }
-                                        }
-                                        Button {
-                                            paymentDebt = debtTracker.getDebt(debt.id) ?? debt
-                                            presentPayDebt = true
-                                        } label: {
-                                            HStack {
-                                                Image(systemName: "dollarsign.circle.fill")
-                                                Text("Update Balance")
-                                            }
-                                        }
-                                        Divider()
-                                        Button {
-                                            deleteDebt = debt
-                                            presentDeleteConfirmation = true
-                                        } label: {
-                                            HStack {
-                                                Image(systemName: "trash.circle.fill")
-                                                Text("Delete Debt")
-                                            }
-                                        }
-                                        
-                                    })
-                                    
-                                    .listRowSeparator(.hidden)
+                                ForEach(activeDebts) { debt in
+                                    debtCardView(for: debt)
                                 }
                                 .onMove { indices, newOffset in
                                     debtTracker.move(fromOffsets: indices, toOffset: newOffset)
+                                }
+
+                                // Paid off debts section (collapsible)
+                                if !paidOffDebts.isEmpty {
+                                    Section {
+                                        if showPaidOffDebts {
+                                            ForEach(paidOffDebts) { debt in
+                                                debtCardView(for: debt)
+                                            }
+                                        }
+                                    } header: {
+                                        Button {
+                                            withAnimation {
+                                                showPaidOffDebts.toggle()
+                                            }
+                                        } label: {
+                                            HStack {
+                                                Text("Paid Off (\(paidOffDebts.count))")
+                                                    .font(.headline)
+                                                    .foregroundStyle(.secondary)
+                                                Spacer()
+                                                Image(systemName: showPaidOffDebts ? "chevron.up" : "chevron.down")
+                                                    .foregroundStyle(.secondary)
+                                            }
+                                        }
+                                        .buttonStyle(.plain)
+                                    }
                                 }
                             }
                             .listStyle(.plain)
@@ -126,53 +122,38 @@ struct ContentView: View {
                                 DebtSummaryCardView(debtTracker: debtTracker).padding().background(Color(uiColor: .secondarySystemBackground)).cornerRadius(10)
                                         .listRowSeparator(.hidden)
                             }
-                            ForEach(debtTracker.getDebts()) { debt in
-                                DebtCardView(cardDebt: debt, debtTracker: debtTracker).onTapGesture {
-                                    debtDetail = debt
-                                }.contextMenu(menuItems: {
-                                    Button {
-                                        debtDetail = debtTracker.getDebt(debt.id) ?? debt
-                                    } label: {
-                                        HStack {
-                                            Image(systemName: "list.bullet.circle.fill")
-                                            Text("Details")
-                                        }
-                                    }
-                                    
-                                    Button {
-                                        focusedDebt = debtTracker.getDebt(debt.id) ?? debt
-                                    } label: {
-                                        HStack {
-                                            Image(systemName: "pencil.circle.fill")
-                                            Text("Edit")
-                                        }
-                                    }
-                                    Button {
-                                        paymentDebt = debtTracker.getDebt(debt.id) ?? debt
-                                        presentPayDebt = true
-                                    } label: {
-                                        HStack {
-                                            Image(systemName: "dollarsign.circle.fill")
-                                            Text("Update Balance")
-                                        }
-                                    }
-                                    Divider()
-                                    Button {
-                                        deleteDebt = debt
-                                        presentDeleteConfirmation = true
-                                    } label: {
-                                        HStack {
-                                            Image(systemName: "trash.circle.fill")
-                                            Text("Delete Debt")
-                                        }
-                                    }
-                                    
-                                })
-                                
-                                .listRowSeparator(.hidden)
+                            ForEach(activeDebts) { debt in
+                                debtCardView(for: debt)
                             }
                             .onMove { indices, newOffset in
                                 debtTracker.move(fromOffsets: indices, toOffset: newOffset)
+                            }
+
+                            // Paid off debts section (collapsible)
+                            if !paidOffDebts.isEmpty {
+                                Section {
+                                    if showPaidOffDebts {
+                                        ForEach(paidOffDebts) { debt in
+                                            debtCardView(for: debt)
+                                        }
+                                    }
+                                } header: {
+                                    Button {
+                                        withAnimation {
+                                            showPaidOffDebts.toggle()
+                                        }
+                                    } label: {
+                                        HStack {
+                                            Text("Paid Off (\(paidOffDebts.count))")
+                                                .font(.headline)
+                                                .foregroundStyle(.secondary)
+                                            Spacer()
+                                            Image(systemName: showPaidOffDebts ? "chevron.up" : "chevron.down")
+                                                .foregroundStyle(.secondary)
+                                        }
+                                    }
+                                    .buttonStyle(.plain)
+                                }
                             }
                         }
                         .listStyle(.plain)
@@ -191,11 +172,11 @@ struct ContentView: View {
                     }
                     debt.balance = newBalance
                     debtTracker.save(debt)
-                    debtPayment = String(format: "%.2f", 0)
+                    debtPayment = String(format: "%.2f", 0.0)
                     
                 })
                 Button("Cancel", role: .cancel, action: {
-                    debtPayment = String(format: "%.2f", 0)
+                    debtPayment = String(format: "%.2f", 0.0)
                     
                 })
             }, message: {
@@ -240,6 +221,58 @@ struct ContentView: View {
                 }
             )
         }
+    }
+
+    // MARK: - Helper Views
+
+    @ViewBuilder
+    private func debtCardView(for debt: Debt) -> some View {
+        DebtCardView(cardDebt: debt, debtTracker: debtTracker)
+            .onTapGesture {
+                debtDetail = debt
+            }
+            .contextMenu {
+                Button {
+                    debtDetail = debtTracker.getDebt(debt.id) ?? debt
+                } label: {
+                    HStack {
+                        Image(systemName: "list.bullet.circle.fill")
+                        Text("Details")
+                    }
+                }
+
+                Button {
+                    focusedDebt = debtTracker.getDebt(debt.id) ?? debt
+                } label: {
+                    HStack {
+                        Image(systemName: "pencil.circle.fill")
+                        Text("Edit")
+                    }
+                }
+
+                Button {
+                    paymentDebt = debtTracker.getDebt(debt.id) ?? debt
+                    presentPayDebt = true
+                } label: {
+                    HStack {
+                        Image(systemName: "dollarsign.circle.fill")
+                        Text("Update Balance")
+                    }
+                }
+
+                Divider()
+
+                Button {
+                    deleteDebt = debt
+                    presentDeleteConfirmation = true
+                } label: {
+                    HStack {
+                        Image(systemName: "trash.circle.fill")
+                        Text("Delete Debt")
+                    }
+                }
+            }
+            .listRowSeparator(.hidden)
     }
 }
 

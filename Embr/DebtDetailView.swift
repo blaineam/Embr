@@ -89,11 +89,11 @@ struct DebtDetailView: View {
                 var workingDebt = debtTracker.getDebt(debt.id) ?? debt
                 workingDebt.balance = min(workingDebt.startingBalance, max(0, Double(debtPayment) ?? 0))
                 debtTracker.save(workingDebt)
-                debtPayment = String(format: "%.2f", 0)
+                debtPayment = String(format: "%.2f", 0.0)
                 
             })
             Button("Cancel", role: .cancel, action: {
-                debtPayment = String(format: "%.2f", 0)
+                debtPayment = String(format: "%.2f", 0.0)
                 
             })
         }, message: {

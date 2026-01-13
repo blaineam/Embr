@@ -1,0 +1,256 @@
+//
+//  EncryptionManager.swift
+//  Embr
+//
+//  Handles encryption/decryption of financial data using AES-256-GCM.
+//  The encryption key is auto-generated on first launch and stored in iCloud Keychain.
+//  Key automatically rolls every 90 days with transparent re-encryption.
+//
+
+import Foundation
+import CryptoKit
+
+/// Errors that can occur during encryption operations
+enum EncryptionError: Error {
+    case keyGenerationFailed
+    case encryptionFailed
+    case decryptionFailed
+    case invalidData
+}
+
+/// Manages encryption of sensitive financial data
+public final class EncryptionManager {
+
+    public static let shared = EncryptionManager()
+
+    /// Key rotation interval in seconds (90 days)
+    private let keyRotationInterval: TimeInterval = 90 * 24 * 60 * 60
+
+    /// Keychain key for storing key creation timestamp
+    private static let keyTimestampIdentifier = "embr-encryption-key-timestamp"
+
+    /// Keychain key for storing the previous key (used during rotation)
+    private static let previousKeyIdentifier = "embr-encryption-key-previous"
+
+    private init() {}
+
+    // MARK: - Key Management
+
+    /// Get or create the encryption key
+    /// Key is stored in iCloud Keychain and syncs across devices
+    public func getOrCreateKey() -> SymmetricKey {
+        // Try to load existing key from Keychain
+        if let keyData = KeychainManager.shared.getData(forKey: KeychainManager.encryptionKeyIdentifier) {
+            return SymmetricKey(data: keyData)
+        }
+
+        // Generate new key with timestamp
+        let newKey = generateNewKey()
+        print("[EncryptionManager] Generated and stored new encryption key")
+        return newKey
+    }
+
+    /// Generate a new key and store it with timestamp
+    private func generateNewKey() -> SymmetricKey {
+        let newKey = SymmetricKey(size: .bits256)
+        let keyData = newKey.withUnsafeBytes { Data($0) }
+        KeychainManager.shared.setData(keyData, forKey: KeychainManager.encryptionKeyIdentifier)
+
+        // Store key creation timestamp
+        let timestampData = withUnsafeBytes(of: Date().timeIntervalSince1970) { Data($0) }
+        KeychainManager.shared.setData(timestampData, forKey: Self.keyTimestampIdentifier)
+
+        return newKey
+    }
+
+    /// Check if an encryption key exists
+    public func hasKey() -> Bool {
+        return KeychainManager.shared.exists(forKey: KeychainManager.encryptionKeyIdentifier)
+    }
+
+    /// Check if the key needs rotation
+    public func needsKeyRotation() -> Bool {
+        guard let timestampData = KeychainManager.shared.getData(forKey: Self.keyTimestampIdentifier),
+              timestampData.count == MemoryLayout<TimeInterval>.size else {
+            // No timestamp means key was created before rotation was implemented
+            // Set timestamp to now and don't rotate yet (give it a full rotation period)
+            let timestampData = withUnsafeBytes(of: Date().timeIntervalSince1970) { Data($0) }
+            KeychainManager.shared.setData(timestampData, forKey: Self.keyTimestampIdentifier)
+            return false
+        }
+
+        let timestamp = timestampData.withUnsafeBytes { $0.load(as: TimeInterval.self) }
+        let keyAge = Date().timeIntervalSince1970 - timestamp
+        return keyAge >= keyRotationInterval
+    }
+
+    /// Get the previous key (used during decryption fallback)
+    private func getPreviousKey() -> SymmetricKey? {
+        guard let keyData = KeychainManager.shared.getData(forKey: Self.previousKeyIdentifier) else {
+            return nil
+        }
+        return SymmetricKey(data: keyData)
+    }
+
+    // MARK: - Encryption
+
+    /// Encrypt data using AES-256-GCM
+    public func encrypt(_ data: Data) throws -> Data {
+        let key = getOrCreateKey()
+
+        do {
+            let sealedBox = try AES.GCM.seal(data, using: key)
+            guard let combined = sealedBox.combined else {
+                throw EncryptionError.encryptionFailed
+            }
+            return combined
+        } catch {
+            print("[EncryptionManager] Encryption failed: \(error)")
+            throw EncryptionError.encryptionFailed
+        }
+    }
+
+    /// Decrypt data using AES-256-GCM
+    /// Falls back to previous key if current key fails (handles cross-device key rotation sync)
+    public func decrypt(_ data: Data) throws -> Data {
+        let key = getOrCreateKey()
+
+        do {
+            let sealedBox = try AES.GCM.SealedBox(combined: data)
+            let decryptedData = try AES.GCM.open(sealedBox, using: key)
+            return decryptedData
+        } catch {
+            // Try previous key if available (handles case where data was encrypted with old key)
+            if let previousKey = getPreviousKey() {
+                do {
+                    let sealedBox = try AES.GCM.SealedBox(combined: data)
+                    let decryptedData = try AES.GCM.open(sealedBox, using: previousKey)
+                    print("[EncryptionManager] Decrypted using previous key")
+                    return decryptedData
+                } catch {
+                    // Previous key also failed
+                }
+            }
+            print("[EncryptionManager] Decryption failed: \(error)")
+            throw EncryptionError.decryptionFailed
+        }
+    }
+
+    // MARK: - Convenience Methods for Codable Types
+
+    /// Encrypt a Codable object
+    public func encrypt<T: Encodable>(_ object: T) throws -> Data {
+        let data = try PropertyListEncoder().encode(object)
+        return try encrypt(data)
+    }
+
+    /// Decrypt to a Codable object
+    public func decrypt<T: Decodable>(_ data: Data, as type: T.Type) throws -> T {
+        let decryptedData = try decrypt(data)
+        return try PropertyListDecoder().decode(type, from: decryptedData)
+    }
+
+    // MARK: - Key Rotation
+
+    /// Rotate the encryption key with automatic re-encryption
+    /// Returns true if rotation was successful, false if there was nothing to rotate
+    /// The reEncryptBlock is called to re-encrypt all data with the new key
+    @discardableResult
+    public func rotateKeyIfNeeded(reEncryptBlock: () throws -> Void) -> Bool {
+        guard needsKeyRotation() else {
+            return false
+        }
+
+        return performKeyRotation(reEncryptBlock: reEncryptBlock)
+    }
+
+    /// Force key rotation regardless of time
+    /// The reEncryptBlock is called to re-encrypt all data with the new key
+    @discardableResult
+    public func forceKeyRotation(reEncryptBlock: () throws -> Void) -> Bool {
+        return performKeyRotation(reEncryptBlock: reEncryptBlock)
+    }
+
+    /// Internal method to perform key rotation
+    private func performKeyRotation(reEncryptBlock: () throws -> Void) -> Bool {
+        // Store current key as previous key (for fallback decryption during sync)
+        if let currentKeyData = KeychainManager.shared.getData(forKey: KeychainManager.encryptionKeyIdentifier) {
+            KeychainManager.shared.setData(currentKeyData, forKey: Self.previousKeyIdentifier)
+        }
+
+        // Generate new key
+        _ = generateNewKey()
+        print("[EncryptionManager] Key rotation: generated new key")
+
+        // Re-encrypt all data with new key
+        do {
+            try reEncryptBlock()
+            print("[EncryptionManager] Key rotation: re-encrypted all data")
+
+            // Clean up previous key after successful re-encryption
+            // Keep it for a grace period to handle cross-device sync
+            DispatchQueue.main.asyncAfter(deadline: .now() + 60 * 60 * 24 * 7) { [weak self] in
+                self?.cleanupPreviousKey()
+            }
+
+            return true
+        } catch {
+            print("[EncryptionManager] Key rotation: re-encryption failed: \(error)")
+            // Rollback: restore previous key as current key
+            if let previousKeyData = KeychainManager.shared.getData(forKey: Self.previousKeyIdentifier) {
+                KeychainManager.shared.setData(previousKeyData, forKey: KeychainManager.encryptionKeyIdentifier)
+                print("[EncryptionManager] Key rotation: rolled back to previous key")
+            }
+            return false
+        }
+    }
+
+    /// Clean up the previous key after rotation grace period
+    private func cleanupPreviousKey() {
+        KeychainManager.shared.delete(forKey: Self.previousKeyIdentifier)
+        print("[EncryptionManager] Cleaned up previous encryption key")
+    }
+
+    // MARK: - Key Reset (Manual Only)
+
+    /// Reset the encryption key - USE WITH CAUTION
+    /// This will make all previously encrypted data unreadable
+    /// Only call this after decrypting and re-encrypting all data with the new key
+    public func resetKey() {
+        KeychainManager.shared.delete(forKey: KeychainManager.encryptionKeyIdentifier)
+        KeychainManager.shared.delete(forKey: Self.keyTimestampIdentifier)
+        KeychainManager.shared.delete(forKey: Self.previousKeyIdentifier)
+        _ = getOrCreateKey() // Generate new key
+        print("[EncryptionManager] Encryption key has been reset")
+    }
+}
+
+// MARK: - Migration Helper
+
+extension EncryptionManager {
+
+    /// Check if data appears to be encrypted (starts with AES-GCM nonce pattern)
+    /// AES-GCM combined data starts with 12-byte nonce
+    public func isEncrypted(_ data: Data) -> Bool {
+        // AES-GCM combined format: nonce (12 bytes) + ciphertext + tag (16 bytes)
+        // Minimum size is 12 + 16 = 28 bytes
+        guard data.count >= 28 else { return false }
+
+        // Try to parse as AES-GCM sealed box - if it works, it's likely encrypted
+        do {
+            _ = try AES.GCM.SealedBox(combined: data)
+            return true
+        } catch {
+            return false
+        }
+    }
+
+    /// Attempt to decrypt data, returning nil if it fails (useful for migration)
+    public func tryDecrypt(_ data: Data) -> Data? {
+        do {
+            return try decrypt(data)
+        } catch {
+            return nil
+        }
+    }
+}

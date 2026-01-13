@@ -45,6 +45,12 @@ class DebtTracker: ObservableObject {
     /// The key-value store used for persistence (iCloud or mock for testing)
     private let store: KeyValueStoreProtocol
 
+    /// Storage key for encrypted debt data
+    private let debtsKey = "EmbrDebtsEncrypted"
+
+    /// Legacy storage key for unencrypted debt data (for migration)
+    private let legacyDebtsKey = "EmbrDebts"
+
     init(_ sampleDebts: [Debt] = [], store: KeyValueStoreProtocol = NSUbiquitousKeyValueStore.default) {
         self.store = store
 
@@ -55,20 +61,37 @@ class DebtTracker: ObservableObject {
 
         store.synchronize()
         UserDefaults.standard.synchronize()
-        if let data = store.data(forKey: "EmbrDebts") {
+
+        // Try to load encrypted data first
+        if let encryptedData = store.data(forKey: debtsKey) {
             do {
-                debts = try PropertyListDecoder().decode([Debt].self, from: data)
+                debts = try EncryptionManager.shared.decrypt(encryptedData, as: [Debt].self)
             } catch {
-                print(error)
+                print("[DebtTracker] Failed to decrypt data: \(error)")
                 debts = sampleDebts
             }
-        } else if let data = UserDefaults.standard.data(forKey: "EmbrDebts") {
+        }
+        // Migration: Check for unencrypted data in iCloud
+        else if let legacyData = store.data(forKey: legacyDebtsKey) {
             do {
-                debts = try PropertyListDecoder().decode([Debt].self, from: data)
-                store.set(data, forKey: "EmbrDebts")
-                store.synchronize()
+                debts = try PropertyListDecoder().decode([Debt].self, from: legacyData)
+                // Migrate to encrypted storage
+                migrateToEncrypted()
+                print("[DebtTracker] Migrated iCloud data to encrypted storage")
             } catch {
-                print(error)
+                print("[DebtTracker] Failed to decode legacy iCloud data: \(error)")
+                debts = sampleDebts
+            }
+        }
+        // Migration: Check for unencrypted data in UserDefaults
+        else if let legacyData = UserDefaults.standard.data(forKey: legacyDebtsKey) {
+            do {
+                debts = try PropertyListDecoder().decode([Debt].self, from: legacyData)
+                // Migrate to encrypted storage
+                migrateToEncrypted()
+                print("[DebtTracker] Migrated UserDefaults data to encrypted storage")
+            } catch {
+                print("[DebtTracker] Failed to decode legacy UserDefaults data: \(error)")
                 debts = sampleDebts
             }
         } else {
@@ -76,20 +99,72 @@ class DebtTracker: ObservableObject {
         }
 
         NotificationCenter.default.addObserver(self, selector: #selector(notificationFromCloud(notification:)), name: NSUbiquitousKeyValueStore.didChangeExternallyNotification, object: nil)
+
+        // Check for automatic key rotation after loading data
+        performKeyRotationIfNeeded()
+    }
+
+    /// Migrate current debts to encrypted storage and clear legacy unencrypted data
+    private func migrateToEncrypted() {
+        // Save encrypted
+        saveDebtsEncrypted()
+
+        // Clear legacy unencrypted data
+        store.removeObject(forKey: legacyDebtsKey)
+        store.synchronize()
+        UserDefaults.standard.removeObject(forKey: legacyDebtsKey)
+    }
+
+    /// Re-encrypt all data (called during key rotation)
+    public func reEncryptAllData() throws {
+        // Simply re-save - this will encrypt with the current (new) key
+        saveDebtsEncrypted()
+    }
+
+    /// Check and perform key rotation if needed
+    public func performKeyRotationIfNeeded() {
+        EncryptionManager.shared.rotateKeyIfNeeded { [weak self] in
+            try self?.reEncryptAllData()
+        }
+    }
+
+    /// Save debts with encryption
+    private func saveDebtsEncrypted() {
+        do {
+            let encryptedData = try EncryptionManager.shared.encrypt(debts)
+            store.set(encryptedData, forKey: debtsKey)
+            store.synchronize()
+        } catch {
+            print("[DebtTracker] Failed to encrypt and save debts: \(error)")
+        }
     }
     
     @objc internal func notificationFromCloud(notification: NSNotification) {
-        if let data = store.data(forKey: "EmbrDebts") {
-            do {
-                debts = try PropertyListDecoder().decode([Debt].self, from: data)
-            } catch {
-                print(error)
+        DispatchQueue.main.async { [weak self] in
+            guard let self = self else { return }
+
+            // Try encrypted data first
+            if let encryptedData = self.store.data(forKey: self.debtsKey) {
+                do {
+                    self.debts = try EncryptionManager.shared.decrypt(encryptedData, as: [Debt].self)
+                } catch {
+                    print("[DebtTracker] Failed to decrypt cloud data: \(error)")
+                }
             }
+            // Fallback to legacy unencrypted data (and migrate)
+            else if let legacyData = self.store.data(forKey: self.legacyDebtsKey) {
+                do {
+                    self.debts = try PropertyListDecoder().decode([Debt].self, from: legacyData)
+                    self.migrateToEncrypted()
+                } catch {
+                    print("[DebtTracker] Failed to decode legacy cloud data: \(error)")
+                }
+            }
+            self.extraPayment = self.store.double(forKey: "EmbrMonthlyExtraPayment")
+            let scheduleString = self.store.string(forKey: "EmbrExtraPaymentSchedule") ?? ""
+            self.extraPaymentSchedule = ExtraPaymentSchedule(rawValue: scheduleString) ?? .monthly
+            self.objectWillChange.send()
         }
-        extraPayment = store.double(forKey: "EmbrMonthlyExtraPayment")
-        let scheduleString = store.string(forKey: "EmbrExtraPaymentSchedule") ?? ""
-        extraPaymentSchedule = ExtraPaymentSchedule(rawValue: scheduleString) ?? .monthly
-        self.objectWillChange.send()
     }
     
     public func save(_ debt: Debt) {
@@ -127,11 +202,8 @@ class DebtTracker: ObservableObject {
         else {
             debts.append(validatedDebt)
         }
-        if let data = try? PropertyListEncoder().encode(debts) {
-            store.set(data, forKey: "EmbrDebts")
-            store.synchronize()
-            self.objectWillChange.send()
-        }
+        saveDebtsEncrypted()
+        self.objectWillChange.send()
     }
 
     public func delete(_ debt: Debt) {
@@ -139,20 +211,14 @@ class DebtTracker: ObservableObject {
         if let index = existing {
             self.debts.remove(at: index)
         }
-        if let data = try? PropertyListEncoder().encode(debts) {
-            store.set(data, forKey: "EmbrDebts")
-            store.synchronize()
-            self.objectWillChange.send()
-        }
+        saveDebtsEncrypted()
+        self.objectWillChange.send()
     }
 
     public func move(fromOffsets: IndexSet, toOffset: Int) {
         debts.move(fromOffsets: fromOffsets, toOffset: toOffset)
-        if let data = try? PropertyListEncoder().encode(debts) {
-            store.set(data, forKey: "EmbrDebts")
-            store.synchronize()
-            self.objectWillChange.send()
-        }
+        saveDebtsEncrypted()
+        self.objectWillChange.send()
     }
 
     public func updateExtraPayment(_ extraPayment: Double) {
