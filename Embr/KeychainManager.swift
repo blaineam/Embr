@@ -49,7 +49,9 @@ public final class KeychainManager {
         }
 
         if status != errSecSuccess {
+            #if DEBUG
             print("[KeychainManager] Failed to store \(key): \(status)")
+            #endif
             return false
         }
 
@@ -76,7 +78,9 @@ public final class KeychainManager {
         }
 
         if status != errSecSuccess {
+            #if DEBUG
             print("[KeychainManager] Failed to retrieve \(key): \(status)")
+            #endif
             return nil
         }
 

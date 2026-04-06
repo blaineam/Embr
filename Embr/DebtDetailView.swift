@@ -21,7 +21,9 @@ struct DebtDetailView: View {
         VStack {
             HStack {
                 Button {
+                    #if DEBUG
                     print("Close")
+                    #endif
                     dismiss()
                 } label: {
                     Image(systemName: "xmark.circle.fill").imageScale(.large)

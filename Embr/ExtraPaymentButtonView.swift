@@ -18,7 +18,9 @@ struct ExtraPaymentButtonView: View {
     let currency: String = Locale.current.currencySymbol ?? "$"
     var body: some View {
         Button {
+            #if DEBUG
             print("Configure Extra Payments Pressed")
+            #endif
             presentExtraPayment = true
         } label: {
             if debtTracker.getExtraPayment().isZero {

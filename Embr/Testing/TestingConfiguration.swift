@@ -50,7 +50,8 @@ struct TestingConfiguration {
     // MARK: - Private Helpers
 
     private static func clearAllData() {
-        // Clear iCloud store
+        // Clear iCloud store (both encrypted and legacy keys)
+        NSUbiquitousKeyValueStore.default.removeObject(forKey: "EmbrDebtsEncrypted")
         NSUbiquitousKeyValueStore.default.removeObject(forKey: "EmbrDebts")
         NSUbiquitousKeyValueStore.default.removeObject(forKey: "EmbrMonthlyExtraPayment")
         NSUbiquitousKeyValueStore.default.removeObject(forKey: "EmbrExtraPaymentSchedule")
@@ -83,8 +84,8 @@ struct TestingConfiguration {
             )
         ]
 
-        if let data = try? PropertyListEncoder().encode(sampleDebts) {
-            NSUbiquitousKeyValueStore.default.set(data, forKey: "EmbrDebts")
+        if let encryptedData = try? EncryptionManager.shared.encrypt(sampleDebts) {
+            NSUbiquitousKeyValueStore.default.set(encryptedData, forKey: "EmbrDebtsEncrypted")
             NSUbiquitousKeyValueStore.default.synchronize()
         }
     }

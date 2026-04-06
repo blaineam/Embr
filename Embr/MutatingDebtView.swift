@@ -21,7 +21,9 @@ struct MutatingDebtView: View {
         VStack {
             HStack {
                 Button {
+                    #if DEBUG
                     print("Close")
+                    #endif
                     dismiss()
                 } label: {
                     Image(systemName: "xmark.circle.fill").imageScale(.large)
@@ -31,7 +33,9 @@ struct MutatingDebtView: View {
                 Text("Debt")
                 Spacer()
                 Button {
+                    #if DEBUG
                     print("Save")
+                    #endif
                     // Ensure all fields have valid values before saving
                     if !currentBalance.isEmpty, let balance = Double(currentBalance) {
                         debt.balance = balance
@@ -66,6 +70,11 @@ struct MutatingDebtView: View {
                 VStack(alignment: .leading, spacing: 10) {
                         Section("Name:") {
                             TextField("Acme bank", text: $debt.name)
+                                .onChange(of: debt.name) { _, newValue in
+                                    if newValue.count > 100 {
+                                        debt.name = String(newValue.prefix(100))
+                                    }
+                                }
                         }
                         Section("Current Balance:") {
                             HStack {
