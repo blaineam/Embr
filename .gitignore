@@ -1,0 +1,24 @@
+# Xcode
+xcuserdata/
+DerivedData/
+build/
+*.xcscmblueprint
+
+# macOS
+.DS_Store
+
+# Claude
+.claude/
+
+# CocoaPods
+Pods/
+
+# Swift Package Manager
+.build/
+
+# Signing
+*.p12
+*.mobileprovision
+
+# Environment
+.env

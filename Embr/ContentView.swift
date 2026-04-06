@@ -50,7 +50,9 @@ struct ContentView: View {
                     Spacer()
                     Button {
                         focusedDebt = Debt()
+                        #if DEBUG
                         print("Add Debt Pressed")
+                        #endif
                     } label: {
                         Image(systemName: "plus.rectangle.fill").imageScale(.large)
                             .foregroundStyle(.tint)
@@ -275,13 +277,6 @@ struct ContentView: View {
             .listRowSeparator(.hidden)
     }
 }
-
-extension UIScreen{
-   static let screenWidth = UIScreen.main.bounds.size.width
-   static let screenHeight = UIScreen.main.bounds.size.height
-   static let screenSize = UIScreen.main.bounds.size
-}
-
 
 #Preview {
     ContentView(debtTracker: DebtTracker([Debt(name: "Acme Bank", balance: 1234.56, interestRate: 14.97, monthlyPayment: 123.45, startingBalance: 5678.90, dueDate: 5 )]))

@@ -67,7 +67,9 @@ class DebtTracker: ObservableObject {
             do {
                 debts = try EncryptionManager.shared.decrypt(encryptedData, as: [Debt].self)
             } catch {
+                #if DEBUG
                 print("[DebtTracker] Failed to decrypt data: \(error)")
+                #endif
                 debts = sampleDebts
             }
         }
@@ -77,9 +79,13 @@ class DebtTracker: ObservableObject {
                 debts = try PropertyListDecoder().decode([Debt].self, from: legacyData)
                 // Migrate to encrypted storage
                 migrateToEncrypted()
+                #if DEBUG
                 print("[DebtTracker] Migrated iCloud data to encrypted storage")
+                #endif
             } catch {
+                #if DEBUG
                 print("[DebtTracker] Failed to decode legacy iCloud data: \(error)")
+                #endif
                 debts = sampleDebts
             }
         }
@@ -89,9 +95,13 @@ class DebtTracker: ObservableObject {
                 debts = try PropertyListDecoder().decode([Debt].self, from: legacyData)
                 // Migrate to encrypted storage
                 migrateToEncrypted()
+                #if DEBUG
                 print("[DebtTracker] Migrated UserDefaults data to encrypted storage")
+                #endif
             } catch {
+                #if DEBUG
                 print("[DebtTracker] Failed to decode legacy UserDefaults data: \(error)")
+                #endif
                 debts = sampleDebts
             }
         } else {
@@ -135,7 +145,9 @@ class DebtTracker: ObservableObject {
             store.set(encryptedData, forKey: debtsKey)
             store.synchronize()
         } catch {
+            #if DEBUG
             print("[DebtTracker] Failed to encrypt and save debts: \(error)")
+            #endif
         }
     }
     
@@ -148,7 +160,9 @@ class DebtTracker: ObservableObject {
                 do {
                     self.debts = try EncryptionManager.shared.decrypt(encryptedData, as: [Debt].self)
                 } catch {
+                    #if DEBUG
                     print("[DebtTracker] Failed to decrypt cloud data: \(error)")
+                    #endif
                 }
             }
             // Fallback to legacy unencrypted data (and migrate)
@@ -157,7 +171,9 @@ class DebtTracker: ObservableObject {
                     self.debts = try PropertyListDecoder().decode([Debt].self, from: legacyData)
                     self.migrateToEncrypted()
                 } catch {
+                    #if DEBUG
                     print("[DebtTracker] Failed to decode legacy cloud data: \(error)")
+                    #endif
                 }
             }
             self.extraPayment = self.store.double(forKey: "EmbrMonthlyExtraPayment")
@@ -299,7 +315,9 @@ class DebtTracker: ObservableObject {
         })
         let earliestDate = max(extraDebts.max(by: {($0.payoffDate ?? Date()) < ($1.payoffDate ?? Date())})?.payoffDate ?? Date(), dataset.chartData.last(where: {$0.category == .payingExtra && $0.amount <= 0})?.month ?? Date())
         let latestDate = max(minimumDebts.max(by: {($0.payoffDate ?? Date()) < ($1.payoffDate ?? Date())})?.payoffDate ?? Date(), dataset.chartData.last(where: {$0.category == .payingMinimums && $0.amount <= 0})?.month ?? Date())
+        #if DEBUG
         print([earliestDate, latestDate])
+        #endif
         let formatter = RelativeDateTimeFormatter()
         formatter.unitsStyle = .full
         return formatter.localizedString(for: latestDate  , relativeTo: earliestDate).replacingOccurrences(of: " ago", with: "").replacingOccurrences(of: "in ", with: "")

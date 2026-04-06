@@ -46,7 +46,9 @@ public final class EncryptionManager {
 
         // Generate new key with timestamp
         let newKey = generateNewKey()
+        #if DEBUG
         print("[EncryptionManager] Generated and stored new encryption key")
+        #endif
         return newKey
     }
 
@@ -105,7 +107,9 @@ public final class EncryptionManager {
             }
             return combined
         } catch {
+            #if DEBUG
             print("[EncryptionManager] Encryption failed: \(error)")
+            #endif
             throw EncryptionError.encryptionFailed
         }
     }
@@ -125,13 +129,17 @@ public final class EncryptionManager {
                 do {
                     let sealedBox = try AES.GCM.SealedBox(combined: data)
                     let decryptedData = try AES.GCM.open(sealedBox, using: previousKey)
+                    #if DEBUG
                     print("[EncryptionManager] Decrypted using previous key")
+                    #endif
                     return decryptedData
                 } catch {
                     // Previous key also failed
                 }
             }
+            #if DEBUG
             print("[EncryptionManager] Decryption failed: \(error)")
+            #endif
             throw EncryptionError.decryptionFailed
         }
     }
@@ -180,12 +188,16 @@ public final class EncryptionManager {
 
         // Generate new key
         _ = generateNewKey()
+        #if DEBUG
         print("[EncryptionManager] Key rotation: generated new key")
+        #endif
 
         // Re-encrypt all data with new key
         do {
             try reEncryptBlock()
+            #if DEBUG
             print("[EncryptionManager] Key rotation: re-encrypted all data")
+            #endif
 
             // Clean up previous key after successful re-encryption
             // Keep it for a grace period to handle cross-device sync
@@ -195,11 +207,15 @@ public final class EncryptionManager {
 
             return true
         } catch {
+            #if DEBUG
             print("[EncryptionManager] Key rotation: re-encryption failed: \(error)")
+            #endif
             // Rollback: restore previous key as current key
             if let previousKeyData = KeychainManager.shared.getData(forKey: Self.previousKeyIdentifier) {
                 KeychainManager.shared.setData(previousKeyData, forKey: KeychainManager.encryptionKeyIdentifier)
+                #if DEBUG
                 print("[EncryptionManager] Key rotation: rolled back to previous key")
+                #endif
             }
             return false
         }
@@ -208,7 +224,9 @@ public final class EncryptionManager {
     /// Clean up the previous key after rotation grace period
     private func cleanupPreviousKey() {
         KeychainManager.shared.delete(forKey: Self.previousKeyIdentifier)
+        #if DEBUG
         print("[EncryptionManager] Cleaned up previous encryption key")
+        #endif
     }
 
     // MARK: - Key Reset (Manual Only)
@@ -221,7 +239,9 @@ public final class EncryptionManager {
         KeychainManager.shared.delete(forKey: Self.keyTimestampIdentifier)
         KeychainManager.shared.delete(forKey: Self.previousKeyIdentifier)
         _ = getOrCreateKey() // Generate new key
+        #if DEBUG
         print("[EncryptionManager] Encryption key has been reset")
+        #endif
     }
 }
 
