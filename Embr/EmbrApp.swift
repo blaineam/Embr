@@ -25,7 +25,9 @@ struct EmbrApp: App {
 
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            // Screenshot automation injects an in-memory demo tracker (no real
+            // financial data); normal launches use the default iCloud-backed one.
+            ContentView(debtTracker: ScreenshotMode.makeDebtTracker())
         }
     }
 }

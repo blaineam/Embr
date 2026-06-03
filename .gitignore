@@ -22,3 +22,5 @@ Pods/
 
 # Environment
 .env
+.build-screenshots-*/
+.DS_Store
