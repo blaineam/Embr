@@ -4,7 +4,29 @@ All notable changes to Embr are documented here.
 
 ## [Unreleased]
 
+### Fixed
+- **Siri couldn't match the spoken app name** ("Sorry, Embr hasn't added
+  support for Siri" for App Shortcut phrases like "Log a payment in Embr",
+  even though the intents worked in the Shortcuts app). Build 4's bundle
+  metadata was verified complete (`Metadata.appintents` with all four
+  shortcuts and trained NLU assets shipped in the IPA), but the SSU phrase
+  model trained the `${applicationName}` slot with only the literal spelling
+  "Embr" — Siri's speech recognizer transcribes the spoken name as "Ember",
+  so voice invocations never matched. Added `INAlternativeAppNames` to the
+  app `Info.plist` with an "Ember" alias (+ pronunciation hint), which App
+  Intents SSU training now includes as an app-name synonym. Note: after
+  installing an update, Siri can take a few minutes (or a reboot) to index
+  new phrases.
+
 ### Internal
+- **Build 5**: `CURRENT_PROJECT_VERSION` 4 → 5 across all shipping
+  targets/configs (app, Widgets, Watch app, Watch widgets).
+- **App Shortcuts metadata regression tests**: new hermetic
+  `AppShortcutsMetadataTests` (5 tests) run against the host app bundle and
+  assert `Metadata.appintents/extract.actionsdata` is present, all four App
+  Shortcuts are extracted, every phrase contains the `${applicationName}`
+  token, and the "Ember" `INAlternativeAppNames` alias survives — guarding
+  the Siri phrase pipeline against silent extraction regressions.
 - **Build 4**: `CURRENT_PROJECT_VERSION` 3 → 4 across all shipping
   targets/configs (app, Widgets, Watch app, Watch widgets).
 - **Coverage gate**: `Shared/EmbrTheme.swift` (pure SwiftUI widget styling)
