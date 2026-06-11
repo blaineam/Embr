@@ -71,6 +71,15 @@ struct ConfettiView: View {
     }
 
     private func generateConfetti(geometry: GeometryProxy) {
+        #if DEBUG
+        // Confetti keeps the app permanently "busy" (60fps timer), which makes
+        // XCUITest's wait-for-idle time out. Skip the pieces in UI test mode;
+        // the celebration card itself still appears.
+        if TestingConfiguration.isUITesting {
+            timer.upstream.connect().cancel()
+            return
+        }
+        #endif
         let totalPieces = 300
         let piecesPerCannon = totalPieces / 2
         let launchDuration = 0.3 // Spread the launch over 0.3 seconds
@@ -198,6 +207,12 @@ struct ConfettiView: View {
         // Clean up pieces that are done
         pieces.removeAll { piece in
             positions[piece.id] == nil
+        }
+
+        // Once every piece has fallen off screen, stop the 60fps timer so the
+        // view doesn't keep the main thread busy while the card is on screen.
+        if pieces.isEmpty {
+            timer.upstream.connect().cancel()
         }
     }
 }

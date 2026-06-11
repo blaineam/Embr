@@ -23,25 +23,30 @@ class DebtFormPage {
     }
 
     var nameTextField: XCUIElement {
-        // The placeholder text for the name field
-        app.textFields["Acme bank"]
+        app.textFields["debt-name-field"]
     }
 
-    // Text fields are accessed by index since they use NumberPad
     var currentBalanceField: XCUIElement {
-        app.textFields.element(boundBy: 0)
+        app.textFields["debt-current-balance-field"]
     }
 
     var startingBalanceField: XCUIElement {
-        app.textFields.element(boundBy: 1)
+        app.textFields["debt-starting-balance-field"]
     }
 
     var monthlyPaymentField: XCUIElement {
-        app.textFields.element(boundBy: 2)
+        app.textFields["debt-monthly-payment-field"]
     }
 
     var interestRateField: XCUIElement {
-        app.textFields.element(boundBy: 3)
+        // TextFieldDynamicWidth wraps the real TextField, so the identifier
+        // may land on the container; fall back to the last field by position
+        // (form order: name, current, starting, payment, interest).
+        let byIdentifier = app.textFields["debt-interest-rate-field"]
+        if byIdentifier.exists {
+            return byIdentifier
+        }
+        return app.textFields.element(boundBy: 4)
     }
 
     // MARK: - Initializer
@@ -53,10 +58,9 @@ class DebtFormPage {
     // MARK: - Actions
 
     func enterDebtName(_ name: String) {
-        // Find the name text field (first text field or by placeholder)
-        let nameField = app.textFields.firstMatch
-        nameField.tap()
-        nameField.typeText(name)
+        guard !name.isEmpty else { return }
+        nameTextField.tap()
+        nameTextField.typeText(name)
     }
 
     func enterCurrentBalance(_ balance: String) {

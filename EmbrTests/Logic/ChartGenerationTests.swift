@@ -253,15 +253,30 @@ final class ChartGenerationTests: XCTestCase {
     // MARK: - Interest Calculation Tests
 
     func testGenerateChartData_AppliesInterest() {
-        // With interest, balance reduction should be slower
+        // With interest, payoff must take at least as long as the same debt at
+        // 0% interest, and the projected balances must be strictly higher at
+        // some point along the way. Comparing two projections keeps this test
+        // deterministic: an absolute month count flips by one depending on the
+        // day of the month the test runs (payments still due this month are
+        // applied up front).
         let debtWithInterest = DebtFixtures.simpleDebt(balance: 1000.0, interestRate: 24.0, monthlyPayment: 100.0)
         sut.save(debtWithInterest)
+        let withInterest = sut.generateChartData()
 
-        let result = sut.generateChartData()
+        let zeroInterestTracker = DebtTracker([], store: MockKeyValueStore())
+        zeroInterestTracker.save(DebtFixtures.simpleDebt(balance: 1000.0, interestRate: 0.0, monthlyPayment: 100.0))
+        let zeroInterest = zeroInterestTracker.generateChartData()
 
-        // Should take more than 10 months to pay off due to interest
-        let monthCount = result.chartData.filter { $0.category == .payingMinimums && $0.amount > 0 }.count
-        XCTAssertGreaterThan(monthCount, 10)
+        let monthsWithInterest = withInterest.chartData.filter { $0.category == .payingMinimums && $0.amount > 0 }.count
+        let monthsZeroInterest = zeroInterest.chartData.filter { $0.category == .payingMinimums && $0.amount > 0 }.count
+        XCTAssertGreaterThanOrEqual(monthsWithInterest, monthsZeroInterest)
+
+        let interestBalances = withInterest.minimumDebts.first?.isolatedChartData.map(\.amount) ?? []
+        let zeroBalances = zeroInterest.minimumDebts.first?.isolatedChartData.map(\.amount) ?? []
+        XCTAssertFalse(interestBalances.isEmpty)
+        let comparableMonths = min(interestBalances.count, zeroBalances.count)
+        let interestEverHigher = (1..<comparableMonths).contains { interestBalances[$0] > zeroBalances[$0] }
+        XCTAssertTrue(interestEverHigher, "Interest should slow the balance reduction relative to 0% interest")
     }
 
     func testGenerateChartData_ZeroInterest_PaysOffPredictably() {

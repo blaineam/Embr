@@ -43,10 +43,9 @@ extension XCUIElement {
         self.typeText(text)
     }
 
-    /// Wait for element to exist with timeout
-    func waitForExistence(timeout: TimeInterval = 5) -> Bool {
-        return self.waitForExistence(timeout: timeout)
-    }
+    // NOTE: Do not re-declare `waitForExistence(timeout:)` here. A previous
+    // helper with that exact signature shadowed XCTest's implementation and
+    // called itself, causing a stack overflow that crashed the test runner.
 
     /// Tap if the element exists
     func tapIfExists(timeout: TimeInterval = 2) {

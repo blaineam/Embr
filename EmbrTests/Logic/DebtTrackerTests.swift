@@ -103,7 +103,10 @@ final class DebtTrackerTests: XCTestCase {
 
         sut.save(debt)
 
-        XCTAssertNotNil(mockStore.data(forKey: "EmbrDebts"))
+        // Debts are persisted encrypted under "EmbrDebtsEncrypted".
+        // ("EmbrDebts" is the legacy unencrypted key, only read for migration.)
+        XCTAssertNotNil(mockStore.data(forKey: "EmbrDebtsEncrypted"))
+        XCTAssertNil(mockStore.data(forKey: "EmbrDebts"))
     }
 
     func testSave_SynchronizesStore() {

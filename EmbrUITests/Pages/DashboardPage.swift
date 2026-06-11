@@ -80,7 +80,16 @@ class DashboardPage {
     }
 
     func verifyDebtExists(named name: String) -> Bool {
-        return app.staticTexts[name].waitForExistence(timeout: 2)
+        let text = app.staticTexts[name]
+        if text.waitForExistence(timeout: 2) { return true }
+
+        // The dashboard List is lazy: cards below the fold aren't in the
+        // accessibility hierarchy until scrolled into view.
+        for _ in 0..<3 {
+            app.swipeUp()
+            if text.waitForExistence(timeout: 1) { return true }
+        }
+        return false
     }
 
     func verifyDebtCount(_ count: Int) -> Bool {

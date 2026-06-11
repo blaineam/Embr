@@ -47,6 +47,7 @@ struct ContentView: View {
                         .foregroundStyle(.tint)
                         .aspectRatio(contentMode: .fit)
                         .frame(width: 100, height: 30)
+                        .accessibilityHidden(true)
                     Spacer()
                     Button {
                         focusedDebt = Debt()
@@ -57,6 +58,8 @@ struct ContentView: View {
                         Image(systemName: "plus.rectangle.fill").imageScale(.large)
                             .foregroundStyle(.tint)
                     }
+                    .accessibilityLabel("Add Debt")
+                    .accessibilityIdentifier("plus.rectangle.fill")
                 }.padding()
                 if debtTracker.debts.isEmpty {
                     Spacer()

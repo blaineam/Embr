@@ -21,6 +21,8 @@ struct DebtCardView: View {
                 Text("\((debtTracker.getDebt(cardDebt.id)?.balance ?? cardDebt.balance), specifier: currency + "%.2f")")
                     .font(.title3)
                     .foregroundStyle(.accent)
+                    // Read as "<name>, balance $X" instead of a bare amount.
+                    .accessibilityLabel(Text("Balance \((debtTracker.getDebt(cardDebt.id)?.balance ?? cardDebt.balance), specifier: currency + "%.2f")"))
             }
             HStack {
                 Text("Next Payment: \(debtTracker.calculateNextPaymentAmount(cardDebt) ?? cardDebt.monthlyPayment, specifier: currency + "%.2f")")
@@ -42,6 +44,10 @@ struct DebtCardView: View {
                     .foregroundStyle(.secondary)
             }
             ProgressView(value: (debtTracker.getDebt(cardDebt.id)?.startingBalance ?? cardDebt.startingBalance) - (debtTracker.getDebt(cardDebt.id)?.balance ?? cardDebt.balance), total: (debtTracker.getDebt(cardDebt.id)?.startingBalance ?? cardDebt.startingBalance))
+                // The bar is informational; without this the accessibility
+                // audit flags the thin progress track as a too-small hit area
+                // because the whole card is tappable.
+                .accessibilityRespondsToUserInteraction(false)
         }.padding()
             .background(Color(uiColor: .secondarySystemBackground))
             .cornerRadius(   10)

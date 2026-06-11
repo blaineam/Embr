@@ -29,6 +29,8 @@ struct MutatingDebtView: View {
                     Image(systemName: "xmark.circle.fill").imageScale(.large)
                         .foregroundStyle(.tint)
                 }
+                .accessibilityLabel("Close")
+                .accessibilityIdentifier("xmark.circle.fill")
                 Spacer()
                 Text("Debt")
                 Spacer()
@@ -65,11 +67,14 @@ struct MutatingDebtView: View {
                     )
                     .foregroundStyle(.tint)
                 }
+                .accessibilityLabel("Save")
+                .accessibilityIdentifier("checkmark.circle.fill")
             }.padding()
             ScrollView {
                 VStack(alignment: .leading, spacing: 10) {
                         Section("Name:") {
                             TextField("Acme bank", text: $debt.name)
+                                .accessibilityIdentifier("debt-name-field")
                                 .onChange(of: debt.name) { _, newValue in
                                     if newValue.count > 100 {
                                         debt.name = String(newValue.prefix(100))
@@ -81,6 +86,7 @@ struct MutatingDebtView: View {
                                 Text(currency)
                                 TextField("0", text: $currentBalance)
                                     .keyboardType(.decimalPad)
+                                    .accessibilityIdentifier("debt-current-balance-field")
                             }
                         }
                         Section("Starting Balance:") {
@@ -88,6 +94,7 @@ struct MutatingDebtView: View {
                                 Text(currency)
                                 TextField("0", text: $startingBalance)
                                     .keyboardType(.decimalPad)
+                                    .accessibilityIdentifier("debt-starting-balance-field")
                             }
                         }
                         Section("\(debt.paymentSchedule.rawValue) Payment:") {
@@ -95,12 +102,14 @@ struct MutatingDebtView: View {
                                 Text(currency)
                                 TextField("0", text: $monthlyPayment)
                                     .keyboardType(.decimalPad)
+                                    .accessibilityIdentifier("debt-monthly-payment-field")
                             }
                         }
                     Section("Interest Rate:") {
                         HStack {
                             TextFieldDynamicWidth(title:"0", text: $interestRate).keyboardType(
                                 .decimalPad)
+                                .accessibilityIdentifier("debt-interest-rate-field")
                             Text("%")
                         }
                         }

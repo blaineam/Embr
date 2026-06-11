@@ -57,6 +57,19 @@ struct ChartView: View {
                    }
             }
         }
+        .chartForegroundStyleScale([
+            ChartCategory.payingExtra.rawValue: Color.blue,
+            ChartCategory.payingMinimums.rawValue: Color.green,
+        ])
+        // Custom legend: the default Charts legend renders its labels in the
+        // secondary color, which "nearly fails" the accessibility contrast
+        // audit on the card background. Use primary-colored labels instead.
+        .chartLegend(position: .bottom, alignment: .leading) {
+            HStack(spacing: 12) {
+                legendItem(ChartCategory.payingExtra.rawValue, color: .blue)
+                legendItem(ChartCategory.payingMinimums.rawValue, color: .green)
+            }
+        }
         .chartYAxis {
             AxisMarks(
                 format: .currency(code: currencyRegion)
@@ -75,6 +88,17 @@ struct ChartView: View {
                 }
             }
         }.padding()
+    }
+
+    private func legendItem(_ title: String, color: Color) -> some View {
+        HStack(spacing: 4) {
+            Circle()
+                .fill(color)
+                .frame(width: 8, height: 8)
+            Text(title)
+                .font(.caption)
+                .foregroundStyle(.primary)
+        }
     }
 }
 

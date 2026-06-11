@@ -29,6 +29,8 @@ struct DebtDetailView: View {
                     Image(systemName: "xmark.circle.fill").imageScale(.large)
                         .foregroundStyle(.tint)
                 }
+                .accessibilityLabel("Close")
+                .accessibilityIdentifier("xmark.circle.fill")
                 Spacer()
                 Text("Debt Details")
                 Spacer()

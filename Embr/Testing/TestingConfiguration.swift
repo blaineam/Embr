@@ -7,6 +7,7 @@
 
 #if DEBUG
 import Foundation
+import UIKit
 
 /// Handles test configuration based on launch arguments
 struct TestingConfiguration {
@@ -35,6 +36,11 @@ struct TestingConfiguration {
         guard isUITesting else { return }
 
         print("🧪 UI Testing mode enabled")
+
+        // Disable UIKit animations so XCUITest "wait for idle" doesn't stall
+        // (context menus and sheet transitions otherwise burn a 60s timeout
+        // per interaction waiting for animations to settle).
+        UIView.setAnimationsEnabled(false)
 
         if shouldResetState {
             print("🧪 Resetting all state")
