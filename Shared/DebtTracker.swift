@@ -6,6 +6,9 @@
 //
 
 import Foundation
+#if canImport(WidgetKit)
+import WidgetKit
+#endif
 
 enum CelebrationType {
     case singleDebt
@@ -36,6 +39,21 @@ struct PredictionDataPoints {
 }
 
 class DebtTracker: ObservableObject {
+
+    /// The single tracker the app processes (iOS app, App Intents, watch app)
+    /// share. Wired to the real iCloud KVS and the App Group widget snapshot.
+    static let shared = DebtTracker(snapshotStore: .shared)
+
+    /// Called when a debt gets paid off ("significant action"). The iOS app
+    /// hooks App Store rating prompts in here; other platforms (watchOS,
+    /// extensions) leave it nil. Kept as a hook so this file has no UIKit /
+    /// StoreKit dependency and stays compilable on every platform.
+    static var significantActionHandler: (() -> Void)?
+
+    /// Called whenever the debt list changes, with the new list. The iOS app
+    /// uses this to (re)donate debts to Spotlight via CoreSpotlight.
+    static var dataDidChangeHandler: (([Debt]) -> Void)?
+
     @Published  var debts: [Debt]
     @Published  var extraPayment: Double = 0.0
     @Published  var extraPaymentSchedule: ExtraPaymentSchedule = .monthly
@@ -45,14 +63,19 @@ class DebtTracker: ObservableObject {
     /// The key-value store used for persistence (iCloud or mock for testing)
     private let store: KeyValueStoreProtocol
 
+    /// Where widget/complication snapshots get written (nil in unit tests
+    /// that don't exercise widgets, so tests stay hermetic).
+    private let snapshotStore: WidgetSnapshotStore?
+
     /// Storage key for encrypted debt data
     private let debtsKey = "EmbrDebtsEncrypted"
 
     /// Legacy storage key for unencrypted debt data (for migration)
     private let legacyDebtsKey = "EmbrDebts"
 
-    init(_ sampleDebts: [Debt] = [], store: KeyValueStoreProtocol = NSUbiquitousKeyValueStore.default) {
+    init(_ sampleDebts: [Debt] = [], store: KeyValueStoreProtocol = NSUbiquitousKeyValueStore.default, snapshotStore: WidgetSnapshotStore? = nil) {
         self.store = store
+        self.snapshotStore = snapshotStore
 
         // Initialize extraPayment and extraPaymentSchedule from store
         self.extraPayment = store.double(forKey: "EmbrMonthlyExtraPayment")
@@ -149,6 +172,41 @@ class DebtTracker: ObservableObject {
             print("[DebtTracker] Failed to encrypt and save debts: \(error)")
             #endif
         }
+        refreshWidgetSnapshot()
+        Self.dataDidChangeHandler?(debts)
+    }
+
+    /// Rebuild the widget/complication snapshot in the shared App Group
+    /// container and ask WidgetKit to reload. No-op when no snapshot store
+    /// was injected (unit tests).
+    public func refreshWidgetSnapshot() {
+        guard let snapshotStore else { return }
+
+        let dataset = generateChartData()
+        let infos = debts.map { debt -> DebtWidgetInfo in
+            let projected = dataset.extraDebts.first(where: { $0.id == debt.id })
+            return DebtWidgetInfo(
+                id: debt.id,
+                name: debt.name,
+                balance: debt.balance,
+                startingBalance: debt.startingBalance,
+                payoffDate: projected?.payoffDate,
+                nextPaymentAmount: projected?.nextMonthlyPayment ?? debt.monthlyPayment * debt.paymentSchedule.monthlyMultiplier,
+                dueDay: debt.dueDate
+            )
+        }
+        let snapshot = WidgetSnapshot(
+            generatedAt: Date(),
+            totalBalance: calculateCurrentBalance(),
+            totalStartingBalance: calculateStartingBalance(),
+            projectedPayoffDate: debts.isEmpty ? nil : calculatePayOffDate(),
+            debts: infos
+        )
+        snapshotStore.save(snapshot)
+
+        #if canImport(WidgetKit)
+        WidgetCenter.shared.reloadAllTimelines()
+        #endif
     }
     
     @objc internal func notificationFromCloud(notification: NSNotification) {
@@ -179,6 +237,8 @@ class DebtTracker: ObservableObject {
             self.extraPayment = self.store.double(forKey: "EmbrMonthlyExtraPayment")
             let scheduleString = self.store.string(forKey: "EmbrExtraPaymentSchedule") ?? ""
             self.extraPaymentSchedule = ExtraPaymentSchedule(rawValue: scheduleString) ?? .monthly
+            self.refreshWidgetSnapshot()
+            Self.dataDidChangeHandler?(self.debts)
             self.objectWillChange.send()
         }
     }
@@ -201,8 +261,7 @@ class DebtTracker: ObservableObject {
 
             // Track when a debt is paid off for app store rating and show celebration
             if previousBalance > 0 && validatedDebt.balance <= 0.01 {
-                AppStoreRatingManager.shared.incrementSignificantActionCount()
-                AppStoreRatingManager.shared.requestReviewIfAppropriate()
+                Self.significantActionHandler?()
 
                 // Check if all debts are now paid off
                 let allDebtsPayedOff = debts.allSatisfy { $0.balance <= 0.01 }
@@ -241,6 +300,7 @@ class DebtTracker: ObservableObject {
         store.set(extraPayment, forKey: "EmbrMonthlyExtraPayment")
         store.synchronize()
         self.extraPayment = extraPayment
+        refreshWidgetSnapshot()
         self.objectWillChange.send()
     }
 
@@ -248,6 +308,7 @@ class DebtTracker: ObservableObject {
         store.set(schedule.rawValue, forKey: "EmbrExtraPaymentSchedule")
         store.synchronize()
         self.extraPaymentSchedule = schedule
+        refreshWidgetSnapshot()
         self.objectWillChange.send()
     }
 
