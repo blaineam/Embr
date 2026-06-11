@@ -22,3 +22,7 @@ Pods/
 
 # Environment
 .env
+
+# Screenshot pipeline (raw captures + framed renders are regenerated)
+screenshots/
+.build-screenshots-*/

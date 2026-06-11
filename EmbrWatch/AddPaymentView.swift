@@ -83,6 +83,10 @@ struct AddPaymentView: View {
             .tint(.orange)
             .disabled(viewModel.amount <= 0)
         }
+        // Clear the navigation bar: without this the debt name collides with
+        // the "Amount" title (the VStack isn't a scroll view, so watchOS
+        // doesn't inset it below the bar).
+        .padding(.top, 14)
         .navigationTitle("Amount")
     }
 

@@ -2,6 +2,22 @@
 
 All notable changes to Embr are documented here.
 
+## [Unreleased]
+
+### Added
+- **Watch App Store screenshots**: the watch app gained a gated screenshot
+  flow (`-EmbrScreenshotScene dashboard|payment`) that renders fictional,
+  PII-free demo debts from an in-memory store — the user's iCloud data is
+  never read or written. `scripts/capture_screenshots.sh` captures both scenes
+  on an Apple Watch Series 11 46mm simulator (native 416x496, the ASC
+  `APP_WATCH_SERIES_10` size) and `docs/appstore-screenshots/Embr-watch.monkr`
+  (space-gray Series 11 frame on an Ember Glow gradient) frames them via the
+  shared Monkr pipeline (`.local-screenshots.conf`).
+
+### Fixed
+- **Watch add-payment layout**: the debt name no longer collides with the
+  "Amount" navigation title on the crown amount screen.
+
 ## [1.2.0] — 2026-06-11
 
 ### Added

@@ -18,13 +18,97 @@ import SwiftUI
 
 @main
 struct EmbrWatchApp: App {
-    @StateObject private var debtTracker = DebtTracker()
+    @StateObject private var debtTracker: DebtTracker
+    @StateObject private var screenshotPaymentVM: WatchPaymentViewModel
+
+    init() {
+        // App Store screenshot automation (gated; never set in normal runs):
+        // a demo tracker backed by an in-memory store so fictional, PII-free
+        // debts render instead of (and never touch) the user's iCloud data.
+        let tracker = WatchScreenshotMode.isActive
+            ? WatchScreenshotMode.makeDemoTracker()
+            : DebtTracker()
+        _debtTracker = StateObject(wrappedValue: tracker)
+
+        let paymentVM = WatchPaymentViewModel(tracker: tracker)
+        if WatchScreenshotMode.scene == "payment", let first = tracker.debts.first {
+            paymentVM.select(first)   // jump straight to the crown amount step
+        }
+        _screenshotPaymentVM = StateObject(wrappedValue: paymentVM)
+    }
 
     var body: some Scene {
         WindowGroup {
             NavigationStack {
                 WatchDashboardView(debtTracker: debtTracker)
+                    // Screenshot scene "payment": land on the add-payment
+                    // screen *pushed*, exactly as a user reaches it (root
+                    // presentation would draw the large nav title over the
+                    // crown amount UI). Inert (.constant(false)) otherwise.
+                    .navigationDestination(
+                        isPresented: .constant(WatchScreenshotMode.scene == "payment")
+                    ) {
+                        AddPaymentView(viewModel: screenshotPaymentVM)
+                    }
             }
         }
+    }
+}
+
+/// Gated App Store screenshot flow for the watch app, following the iOS
+/// app's launch-argument convention (`TestingConfiguration`): launching with
+/// `-EmbrScreenshotScene dashboard|payment` lands on a deterministic demo
+/// scene built from fictional debts. Reading only launch arguments keeps this
+/// side-effect-free — no iCloud KVS, keychain, or real user data is touched.
+enum WatchScreenshotMode {
+    static var isActive: Bool { scene != nil }
+
+    /// The requested scene ("dashboard" / "payment"), if any.
+    static var scene: String? {
+        let args = ProcessInfo.processInfo.arguments
+        guard let flag = args.firstIndex(of: "-EmbrScreenshotScene"),
+              args.indices.contains(flag + 1) else { return nil }
+        return args[flag + 1]
+    }
+
+    /// Fictional, PII-free demo debts in an in-memory store (nothing persists,
+    /// nothing syncs). Rings land at flattering mid-payoff progress.
+    static func makeDemoTracker() -> DebtTracker {
+        let demoDebts = [
+            Debt(name: "Credit Card", balance: 1840, interestRate: 22.9,
+                 monthlyPayment: 220, startingBalance: 4600, dueDate: 15),
+            Debt(name: "Car Loan", balance: 7350, interestRate: 6.4,
+                 monthlyPayment: 310, startingBalance: 14200, dueDate: 1),
+            Debt(name: "Student Loan", balance: 11900, interestRate: 4.8,
+                 monthlyPayment: 180, startingBalance: 21500, dueDate: 22)
+        ]
+        return DebtTracker(demoDebts, store: ScreenshotKeyValueStore())
+    }
+}
+
+/// Empty in-memory `KeyValueStoreProtocol` so the screenshot demo tracker
+/// loads its sample debts (no stored data to decrypt) and any writes stay in
+/// memory instead of reaching `NSUbiquitousKeyValueStore`.
+private final class ScreenshotKeyValueStore: KeyValueStoreProtocol {
+    private var dataValues: [String: Data] = [:]
+    private var doubleValues: [String: Double] = [:]
+    private var stringValues: [String: String] = [:]
+
+    @discardableResult
+    func synchronize() -> Bool { true }
+
+    func data(forKey key: String) -> Data? { dataValues[key] }
+    func set(_ data: Data?, forKey key: String) { dataValues[key] = data }
+
+    func double(forKey key: String) -> Double { doubleValues[key] ?? 0 }
+    func set(_ value: Double, forKey key: String) { doubleValues[key] = value }
+
+    func string(forKey key: String) -> String? { stringValues[key] }
+    func set(_ aString: String?, forKey key: String) { stringValues[key] = aString }
+
+    func removeObject(forKey key: String) {
+        dataValues[key] = nil
+        doubleValues[key] = nil
+        stringValues[key] = nil
     }
 }
