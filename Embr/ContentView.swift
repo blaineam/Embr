@@ -225,6 +225,21 @@ struct ContentView: View {
                     }
                 }
             )
+            .onOpenURL { url in
+                handleDeepLink(url)
+            }
+        }
+    }
+
+    /// Handle widget deep links: embr://debt/<uuid> opens that debt's
+    /// details, embr://summary just brings up the dashboard.
+    private func handleDeepLink(_ url: URL) {
+        guard url.scheme?.lowercased() == "embr" else { return }
+        if url.host?.lowercased() == "debt",
+           let idString = url.pathComponents.dropFirst().first,
+           let id = UUID(uuidString: idString),
+           let debt = debtTracker.getDebt(id) {
+            debtDetail = debt
         }
     }
 

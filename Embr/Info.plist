@@ -4,5 +4,16 @@
 <dict>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>com.blaineam.Embr</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>embr</string>
+			</array>
+		</dict>
+	</array>
 </dict>
 </plist>
