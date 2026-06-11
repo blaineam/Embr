@@ -5,6 +5,28 @@ All notable changes to Embr are documented here.
 ## [Unreleased]
 
 ### Fixed
+- **Siri voice invocation: App Shortcuts registration raced first-launch
+  indexing** (root cause of the persistent "Embr hasn't added support for
+  Siri", surviving build 5 and a device reboot). Forensics on the build-5
+  IPA proved every static artifact healthy — single `Metadata.appintents`
+  in `Embr.app` only (no duplicates in the widget/watch bundles), all four
+  shortcuts with parameterless `${applicationName}` phrases, NLU trained
+  with both Embr/Ember spellings — and `log stream` against linkd/
+  siriactionsd in the iOS 26.4 simulator showed registration, interpolation,
+  Biome phrase donation, and contextual-action indexing all succeed. The
+  one real failure: `EmbrAppShortcuts.updateAppShortcutParameters()` was
+  called synchronously in `EmbrApp.init()`, ~7 ms into the first launch
+  after an install — before linkd finishes indexing the new bundle
+  (~1 s) — and failed in-process with `LNMetadataProviderErrorDomain 9004`
+  ("No app shortcuts provider mangled type name in bundle"). The API
+  returns `Void`, so the failure was silent and never retried: the
+  app-side push that activates Siri's voice phrase set never landed on
+  exactly the launch QA performs after a TestFlight install (the Shortcuts
+  app reads static bundle metadata and kept working). New
+  `AppShortcutsRegistrar` defers registration to `scenePhase == .active`
+  and retries on a 0 s/2 s/8 s burst that straddles the indexing window,
+  re-arming on every foreground activation (iOS is known to expire voice
+  registrations for rarely used apps — FB16978432).
 - **Siri couldn't match the spoken app name** ("Sorry, Embr hasn't added
   support for Siri" for App Shortcut phrases like "Log a payment in Embr",
   even though the intents worked in the Shortcuts app). Build 4's bundle
@@ -19,6 +41,15 @@ All notable changes to Embr are documented here.
   new phrases.
 
 ### Internal
+- **Build 6**: `CURRENT_PROJECT_VERSION` 5 → 6 across all shipping
+  targets/configs (app, Widgets, Watch app, Watch widgets).
+- **App Shortcuts test hardening**: `AppShortcutsMetadataTests` now also
+  walks every embedded bundle (`PlugIns/*.appex`, `Watch/*.app` and its
+  PlugIns) and asserts none declares App Shortcuts or extracts an
+  `AppShortcutsProvider` — duplicate providers in extensions can break
+  Siri resolution app-wide. New `AppShortcutsRegistrarTests` (3 tests) pin
+  the retry contract: one attempt per delay, superseding cancels in-flight
+  bursts, and the default burst outlasts the post-install indexing window.
 - **Build 5**: `CURRENT_PROJECT_VERSION` 4 → 5 across all shipping
   targets/configs (app, Widgets, Watch app, Watch widgets).
 - **App Shortcuts metadata regression tests**: new hermetic
