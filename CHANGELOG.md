@@ -5,6 +5,11 @@ All notable changes to Embr are documented here.
 ## [Unreleased]
 
 ### Internal
+- **Build 4**: `CURRENT_PROJECT_VERSION` 3 → 4 across all shipping
+  targets/configs (app, Widgets, Watch app, Watch widgets).
+- **Coverage gate**: `Shared/EmbrTheme.swift` (pure SwiftUI widget styling)
+  added to the explicit view-body exclusions; the new `Shared/DeepLink.swift`
+  logic IS gated and fully covered (app-logic coverage 77.1% → 78.7%).
 - **Integer build numbers**: `CURRENT_PROJECT_VERSION` migrated from dotted
   `1.2.0` to integer `3` across all shipping targets/configs (app, Widgets,
   Watch app, Watch widgets); `MARKETING_VERSION` stays `1.2.0`. First
@@ -12,6 +17,18 @@ All notable changes to Embr are documented here.
   App Store Connect train.
 
 ### Added
+- **Ember Glow widget theming**: every widget family redesigned to match the
+  brand's Ember Glow look (new `Shared/EmbrTheme.swift`): deep
+  charcoal-brown → ember radial-glow `containerBackground` (warm cream glow
+  in light mode), ember→amber gradient gauges and progress bars with a
+  subtle glow, flame accent glyphs, and rounded brand typography — with
+  information density unchanged. Lock-screen/watch-face accessories stay
+  monochrome-safe (`AccessoryWidgetBackground` for circular/corner, clear
+  inline); the watch Smart Stack rectangular gets the dark glow. Static
+  gradients only, so timeline snapshot rendering stays cheap; in-code widget
+  previews (`#Preview(as:)`) added for every family.
+- **systemLarge Payoff Progress widget**: a large home-screen family showing
+  the total payoff gauge plus up to four tappable debt rows.
 - **Code-coverage gate**: `scripts/coverage-check.sh` runs the hermetic
   EmbrTests suite with coverage and fails local CI (`PREBUILD_CMD` in
   `.local-ci.conf`) if app-logic line coverage drops below 75% (measured
@@ -34,6 +51,18 @@ All notable changes to Embr are documented here.
   shared Monkr pipeline (`.local-screenshots.conf`).
 
 ### Fixed
+- **Per-debt widget deep links**: tapping a debt row in the medium/large
+  Payoff Progress widget now opens that debt's detail sheet instead of just
+  launching the app. Widget side: each listed debt is its own
+  `Link(destination: embr://debt/<uuid>)` rather than one family-level
+  `widgetURL` that always landed on the dashboard (single-tap families keep
+  `widgetURL` to their most relevant target). App side: URLs are parsed via
+  the new shared typed `DeepLink`, and a debt link that cold-launches the
+  app before the iCloud KVS debt list loads is queued
+  (`PendingDeepLinkQueue`) and presented as soon as the debt appears —
+  previously the route was silently dropped. `embr://summary` now also
+  dismisses any covering sheet. 19 hermetic tests cover URL
+  construction/parsing round-trips and the pending-route queue.
 - **Watch add-payment layout**: the debt name no longer collides with the
   "Amount" navigation title on the crown amount screen.
 

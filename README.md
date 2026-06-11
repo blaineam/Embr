@@ -7,7 +7,7 @@ It features:
 * Privacy Centered with zero data collection
 * Automatic iCloud Sync across your Apple Devices
 * Siri & Shortcuts support — log payments and look up balances hands-free
-* Home screen and lock screen widgets for payoff progress and the next payment due
+* Home screen and lock screen widgets for payoff progress and the next payment due — Ember Glow themed, with tappable per-debt rows that deep link straight to each debt's details
 * An Apple Watch app with payoff rings, a Smart Stack complication, and payment logging from the wrist
 
 Simple add the details about your debts in the app and instantly see two possible payoff plans to help motivate you to get out of debt fast.
