@@ -25,6 +25,11 @@ All notable changes to Embr are documented here.
 - Icon-only buttons now expose human-readable accessibility labels.
 
 ### Fixed
+- Watch app icon: the watch asset catalog's 1024px slot was empty, which
+  blocked App Store archives; it now carries artwork derived from the iOS
+  icon (card stack centered for the circular watch mask).
+- Fixed a 32-bit integer overflow in the "never pays off" payoff-date
+  sentinel that broke release builds for watchOS (arm64_32).
 - UI test infrastructure: removed a recursive `waitForExistence` helper that
   crashed the test runner; corrected debt-form field queries; tests now run
   with animations disabled and the full suite completes reliably.

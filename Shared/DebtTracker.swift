@@ -353,7 +353,8 @@ class DebtTracker: ObservableObject {
     private func calculatePayOffDateWithDataset(_ dataset: Debt) -> Date? {
         let chartdata = dataset.isolatedChartData
         if chartdata.count >= 2 && chartdata.last?.amount == chartdata[chartdata.index(before: (chartdata.count) - 1)].amount {
-            return Date(timeIntervalSinceNow: TimeInterval(60*60*24*365*100))
+            // Compute in TimeInterval (Double) — the Int expression overflows on arm64_32 (watchOS).
+            return Date(timeIntervalSinceNow: TimeInterval(60*60*24*365) * 100)
         }
         return dataset.payoffDate
     }
