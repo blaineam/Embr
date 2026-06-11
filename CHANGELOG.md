@@ -1,0 +1,37 @@
+# Changelog
+
+All notable changes to Embr are documented here.
+
+## [1.2.0] — 2026-06-11
+
+### Added
+- **App Intents / Shortcuts**: Log a payment, get a debt's balance or payoff
+  date, get total debt, list debts, and read/update the extra-payment settings
+  from Shortcuts and Siri. Debts are indexed with Spotlight so "car loan"
+  finds the actual debt on the device.
+- **Widgets**: Payoff Progress (home screen small/medium + lock screen
+  circular/rectangular/inline) and Next Payment Due (small + lock screen
+  families). Widgets deep link into the app (`embr://`) and carry Smart Stack
+  relevance around payment due dates.
+- **Apple Watch app**: payoff progress rings (total + per debt), a Smart
+  Stack complication, and a Log Payment flow (pick debt, Digital Crown amount
+  entry, confirm). Syncs through the same encrypted iCloud Key-Value Store +
+  iCloud Keychain pipeline as the iPhone app — no phone required nearby.
+
+### Changed
+- Confetti celebration stops its animation timer once every piece has fallen
+  off screen (battery + responsiveness win).
+- Chart legend uses primary-colored labels for better contrast.
+- Icon-only buttons now expose human-readable accessibility labels.
+
+### Fixed
+- UI test infrastructure: removed a recursive `waitForExistence` helper that
+  crashed the test runner; corrected debt-form field queries; tests now run
+  with animations disabled and the full suite completes reliably.
+- Unit test fixes: persistence test now checks the encrypted storage key;
+  interest projection test is no longer day-of-month dependent.
+
+## [1.1.4] — earlier
+
+- Security hardening: privacy manifest, debug-only logging, input validation,
+  encrypted-at-rest debt data with 90-day key rotation.
