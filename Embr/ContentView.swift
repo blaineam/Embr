@@ -21,6 +21,11 @@ struct ContentView: View {
     @State private var presentDeleteConfirmation = false
     @State private var showPaidOffDebts = false
 
+    /// Widget deep links that arrived before their debt was loaded (cold
+    /// launch from a widget tap can beat the iCloud KVS sync). Drained from
+    /// onReceive(debtTracker.$debts) once the debt shows up.
+    @State private var pendingDeepLink = PendingDeepLinkQueue()
+
     @State private var debtPayment: String = ""
 
     /// Active debts (balance > 0)
@@ -228,19 +233,42 @@ struct ContentView: View {
             .onOpenURL { url in
                 handleDeepLink(url)
             }
+            .onReceive(debtTracker.$debts) { debts in
+                // Drain a queued widget route once its debt finishes loading.
+                if let id = pendingDeepLink.debtsDidChange(isLoaded: { pending in
+                    debts.contains { $0.id == pending }
+                }), let debt = debts.first(where: { $0.id == id }) {
+                    presentDebtDetail(debt)
+                }
+            }
         }
     }
 
     /// Handle widget deep links: embr://debt/<uuid> opens that debt's
-    /// details, embr://summary just brings up the dashboard.
+    /// details, embr://summary brings up the dashboard. A debt link whose
+    /// debt hasn't loaded yet (cold launch racing the iCloud KVS sync) is
+    /// queued and presented from onReceive when the debt list updates.
     private func handleDeepLink(_ url: URL) {
-        guard url.scheme?.lowercased() == "embr" else { return }
-        if url.host?.lowercased() == "debt",
-           let idString = url.pathComponents.dropFirst().first,
-           let id = UUID(uuidString: idString),
-           let debt = debtTracker.getDebt(id) {
-            debtDetail = debt
+        guard let link = DeepLink(url: url) else { return }
+        switch link {
+        case .summary:
+            // Dashboard is the root view: dismiss anything covering it.
+            _ = pendingDeepLink.handle(link, isLoaded: { _ in true })
+            focusedDebt = nil
+            debtDetail = nil
+        case .debt:
+            if let id = pendingDeepLink.handle(link, isLoaded: { debtTracker.getDebt($0) != nil }),
+               let debt = debtTracker.getDebt(id) {
+                presentDebtDetail(debt)
+            }
         }
+    }
+
+    /// Present the detail sheet for a debt, dismissing the add/edit sheet
+    /// first so the presentation can't be swallowed by an existing sheet.
+    private func presentDebtDetail(_ debt: Debt) {
+        focusedDebt = nil
+        debtDetail = debt
     }
 
     // MARK: - Helper Views
