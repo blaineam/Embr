@@ -11,6 +11,8 @@ import AppIntents
 
 @main
 struct EmbrApp: App {
+    @Environment(\.scenePhase) private var scenePhase
+
     init() {
         #if DEBUG
         // Configure for UI testing if needed
@@ -34,8 +36,10 @@ struct EmbrApp: App {
             DebtSpotlightIndexer.reindex(debts)
         }
 
-        // Make sure App Shortcuts phrases are registered with the system.
-        EmbrAppShortcuts.updateAppShortcutParameters()
+        // App Shortcuts registration happens in AppShortcutsRegistrar via
+        // scenePhase — calling updateAppShortcutParameters() here races
+        // linkd's first-install indexing and fails silently (9004), which
+        // leaves Siri voice phrases unregistered. See AppShortcutsRegistrar.
     }
 
     var body: some Scene {
@@ -47,6 +51,14 @@ struct EmbrApp: App {
                     DebtSpotlightIndexer.reindex(DebtTracker.shared.getDebts())
                     DebtTracker.shared.refreshWidgetSnapshot()
                 }
+        }
+        .onChange(of: scenePhase, initial: true) { _, phase in
+            if phase == .active {
+                // (Re-)register App Shortcuts with Siri every time we come
+                // to the foreground, with retries that outlast linkd's
+                // post-install indexing window.
+                AppShortcutsRegistrar.refresh()
+            }
         }
     }
 }

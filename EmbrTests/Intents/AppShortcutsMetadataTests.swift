@@ -17,6 +17,11 @@
 //     the alias the trained phrase model only knows the literal spelling
 //     "Embr", so voice invocation fails with "hasn't added support for
 //     Siri" even though the Shortcuts app works.
+//  4. Embedded extension bundles (PlugIns/*.appex, Watch/*.app and its
+//     PlugIns) must NOT declare App Shortcuts. Extensions that extract an
+//     AppShortcutsProvider produce duplicate registrations that can break
+//     Siri resolution for the whole app. Embr's widgets use static
+//     WidgetKit configurations and need no App Intents metadata at all.
 //
 
 import XCTest
@@ -92,6 +97,58 @@ final class AppShortcutsMetadataTests: XCTestCase {
                     "\(identifier) phrase \"\(phrase)\" is missing the applicationName token — Siri will never match it"
                 )
             }
+        }
+    }
+
+    // MARK: - Extension bundles must not declare App Shortcuts
+
+    /// Every bundle embedded in Embr.app (widget appexes, the watch app and
+    /// its appexes). Bundles that aren't part of this build (e.g. the watch
+    /// app in a simulator test host) are simply absent from the list.
+    private func embeddedBundleURLs() -> [URL] {
+        let fm = FileManager.default
+        let root = hostBundle.bundleURL
+        var candidates: [URL] = []
+
+        func appendContents(of dir: URL, withExtension ext: String) {
+            guard let items = try? fm.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil) else { return }
+            candidates += items.filter { $0.pathExtension == ext }
+        }
+
+        appendContents(of: root.appendingPathComponent("PlugIns"), withExtension: "appex")
+        let watchDir = root.appendingPathComponent("Watch")
+        if let watchApps = try? fm.contentsOfDirectory(at: watchDir, includingPropertiesForKeys: nil) {
+            for watchApp in watchApps where watchApp.pathExtension == "app" {
+                candidates.append(watchApp)
+                appendContents(of: watchApp.appendingPathComponent("PlugIns"), withExtension: "appex")
+            }
+        }
+        return candidates
+    }
+
+    func testEmbeddedBundlesDeclareNoAppShortcuts() throws {
+        for bundleURL in embeddedBundleURLs() {
+            let actionsDataURL = bundleURL
+                .appendingPathComponent("Metadata.appintents")
+                .appendingPathComponent("extract.actionsdata")
+            guard let data = try? Data(contentsOf: actionsDataURL) else {
+                // No App Intents metadata in this bundle at all — ideal.
+                continue
+            }
+            let json = try XCTUnwrap(
+                try JSONSerialization.jsonObject(with: data) as? [String: Any],
+                "\(bundleURL.lastPathComponent): extract.actionsdata is not a JSON dictionary"
+            )
+            let shortcuts = json["autoShortcuts"] as? [[String: Any]] ?? []
+            XCTAssertTrue(
+                shortcuts.isEmpty,
+                "\(bundleURL.lastPathComponent) declares \(shortcuts.count) App Shortcuts — only the app target may host the AppShortcutsProvider"
+            )
+            let provider = json["autoShortcutProviderMangledName"] as? String ?? ""
+            XCTAssertTrue(
+                provider.isEmpty,
+                "\(bundleURL.lastPathComponent) extracted AppShortcutsProvider \(provider) — provider must be app-target-only"
+            )
         }
     }
 
