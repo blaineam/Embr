@@ -5,6 +5,18 @@ All notable changes to Embr are documented here.
 ## [Unreleased]
 
 ### Added
+- **Code-coverage gate**: `scripts/coverage-check.sh` runs the hermetic
+  EmbrTests suite with coverage and fails local CI (`PREBUILD_CMD` in
+  `.local-ci.conf`) if app-logic line coverage drops below 75% (measured
+  77.1%; ratchet — raise as coverage grows, never lower). View bodies,
+  test bundles, demo-mode plumbing, and the declarative AppShortcuts list
+  are explicitly excluded; everything else counts. Skips cleanly when no
+  iOS simulator runtime is available.
+- **EncryptionManager tests**: 7 hermetic tests covering AES-GCM
+  encrypt/decrypt roundtrips (Data + Codable), tamper detection, the
+  `isEncrypted` size heuristic + `tryDecrypt`, key existence/rotation
+  windows, and forced key rotation incl. previous-key fallback decryption
+  and rollback on re-encryption failure (file: 39.5% -> 80.2%).
 - **Watch App Store screenshots**: the watch app gained a gated screenshot
   flow (`-EmbrScreenshotScene dashboard|payment`) that renders fictional,
   PII-free demo debts from an in-memory store — the user's iCloud data is
