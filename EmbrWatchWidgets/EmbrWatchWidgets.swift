@@ -83,7 +83,7 @@ struct WatchPayoffWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: Self.kind, provider: WatchSnapshotProvider()) { entry in
             WatchPayoffWidgetView(entry: entry)
-                .containerBackground(.fill.tertiary, for: .widget)
+                .containerBackground(for: .widget) { EmberGlowBackground() }
         }
         .configurationDisplayName("Payoff Progress")
         .description("Your debt payoff progress at a glance.")
@@ -120,8 +120,10 @@ struct WatchPayoffWidgetView: View {
         switch family {
         case .accessoryCorner:
             Image(systemName: "flame.fill")
+                .foregroundStyle(EmbrTheme.emberGradient)
                 .widgetLabel {
                     ProgressView(value: snapshot.totalProgress)
+                        .tint(EmbrTheme.ember)
                 }
 
         case .accessoryInline:
@@ -133,6 +135,7 @@ struct WatchPayoffWidgetView: View {
                     .font(.headline)
                 Gauge(value: snapshot.totalProgress) { EmptyView() }
                     .gaugeStyle(.accessoryLinearCapacity)
+                    .tint(EmbrTheme.emberGaugeGradient)
                 if let next = snapshot.nextPaymentDue(after: entry.date) {
                     Text("\(next.debt.name) due \(next.dueDate, format: .dateTime.month(.abbreviated).day())")
                         .font(.caption2)
@@ -152,6 +155,21 @@ struct WatchPayoffWidgetView: View {
                 Text(snapshot.totalProgress, format: .percent.precision(.fractionLength(0)))
             }
             .gaugeStyle(.accessoryCircular)
+            .tint(EmbrTheme.emberGaugeGradient)
         }
     }
+}
+
+// MARK: - Previews
+
+#Preview("Payoff rectangular", as: .accessoryRectangular) {
+    WatchPayoffWidget()
+} timeline: {
+    WatchSnapshotEntry.placeholder()
+}
+
+#Preview("Payoff circular", as: .accessoryCircular) {
+    WatchPayoffWidget()
+} timeline: {
+    WatchSnapshotEntry.placeholder()
 }

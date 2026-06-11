@@ -25,6 +25,9 @@
 #     that only executes under launch arguments)
 #   - Embr/Intents/EmbrAppShortcuts.swift (declarative AppShortcuts phrase
 #     list — no branching logic; Siri-exercised, not unit-testable)
+#   - Shared/EmbrTheme.swift (Ember Glow widget palette/background — pure
+#     SwiftUI view styling, same rationale as the other view bodies; the
+#     deep-link logic in Shared/DeepLink.swift IS gated)
 #   - generated code (*/DerivedSources/*, *GeneratedAssetSymbols*)
 #
 # Skips cleanly (exit 0) when no iOS simulator runtime is available, so an
@@ -93,6 +96,7 @@ EXCLUDE = [
     "*/EmbrWatch/*", "*/EmbrWidgets/*", "*/EmbrWatchWidgets/*",
     "*/Embr/Testing/*",
     "*/Embr/Intents/EmbrAppShortcuts.swift",
+    "*/Shared/EmbrTheme.swift",
     "*/DerivedSources/*", "*GeneratedAssetSymbols*",
 ]
 files = {}

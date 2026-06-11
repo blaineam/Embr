@@ -4,7 +4,10 @@
 //
 //  Home screen + lock screen widgets for Embr: payoff progress and the next
 //  payment coming due. Data comes from the WidgetSnapshot the app writes to
-//  the shared App Group container; tapping a widget deep links into the app.
+//  the shared App Group container. Every debt listed in the medium/large
+//  families is its own Link (embr://debt/<uuid>); single-tap families use
+//  widgetURL with the most relevant target. Styling is the Ember Glow brand
+//  theme (EmbrTheme / EmberGlowBackground in Shared).
 //
 
 import WidgetKit
@@ -87,11 +90,11 @@ struct PayoffProgressWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: Self.kind, provider: SnapshotProvider()) { entry in
             PayoffProgressWidgetView(entry: entry)
-                .containerBackground(.fill.tertiary, for: .widget)
+                .containerBackground(for: .widget) { EmberGlowBackground() }
         }
         .configurationDisplayName("Payoff Progress")
         .description("Track how far you've burned down your debts and when you'll be debt free.")
-        .supportedFamilies([.systemSmall, .systemMedium, .accessoryCircular, .accessoryRectangular, .accessoryInline])
+        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge, .accessoryCircular, .accessoryRectangular, .accessoryInline])
     }
 }
 
@@ -109,7 +112,7 @@ struct PayoffProgressWidgetView: View {
                 emptyState
             }
         }
-        .widgetURL(URL(string: "embr://summary"))
+        .widgetURL(DeepLink.summary.url)
     }
 
     @ViewBuilder
@@ -119,11 +122,12 @@ struct PayoffProgressWidgetView: View {
             Text("Embr: add a debt to begin")
         default:
             VStack(spacing: 4) {
-                Image(systemName: "flame")
+                flameAccent
                 Text("Add a debt in Embr to start your payoff plan.")
                     .font(.caption2)
                     .multilineTextAlignment(.center)
             }
+            .fontDesign(.rounded)
         }
     }
 
@@ -137,6 +141,7 @@ struct PayoffProgressWidgetView: View {
                 Text(snapshot.totalProgress, format: .percent.precision(.fractionLength(0)))
             }
             .gaugeStyle(.accessoryCircular)
+            .tint(EmbrTheme.emberGaugeGradient)
 
         case .accessoryInline:
             Text("\(Image(systemName: "flame.fill")) \(snapshot.totalProgress, format: .percent.precision(.fractionLength(0))) debt free")
@@ -147,6 +152,7 @@ struct PayoffProgressWidgetView: View {
                     .font(.headline)
                 Gauge(value: snapshot.totalProgress) { EmptyView() }
                     .gaugeStyle(.accessoryLinearCapacity)
+                    .tint(EmbrTheme.emberGaugeGradient)
                 if let payoff = snapshot.projectedPayoffDate {
                     Text("Free \(payoff, format: .dateTime.month(.abbreviated).year())")
                         .font(.caption2)
@@ -159,27 +165,49 @@ struct PayoffProgressWidgetView: View {
                 totalGauge(snapshot)
                 VStack(alignment: .leading, spacing: 6) {
                     ForEach(snapshot.activeDebts.prefix(3)) { debt in
-                        VStack(alignment: .leading, spacing: 2) {
-                            HStack {
-                                Text(debt.name)
-                                    .font(.caption)
-                                    .lineLimit(1)
-                                Spacer()
-                                Text("\(currency)\(debt.balance, specifier: "%.0f")")
-                                    .font(.caption2)
-                                    .foregroundStyle(.secondary)
-                            }
-                            ProgressView(value: debt.progress)
-                                .tint(.orange)
+                        Link(destination: DeepLink.debt(debt.id).url) {
+                            debtRow(debt)
                         }
                     }
                     if snapshot.activeDebts.isEmpty {
-                        Text("You're debt free! 🎉")
-                            .font(.headline)
+                        debtFreeBanner
                     }
                 }
             }
+            .fontDesign(.rounded)
             .padding(.vertical, 4)
+
+        case .systemLarge:
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(spacing: 6) {
+                    flameAccent
+                    Text("Payoff Progress")
+                        .font(.headline.weight(.semibold))
+                    Spacer()
+                    if let payoff = snapshot.projectedPayoffDate {
+                        Text("Free \(payoff, format: .dateTime.month(.abbreviated).year())")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                HStack {
+                    Spacer()
+                    totalGauge(snapshot)
+                    Spacer()
+                }
+                VStack(alignment: .leading, spacing: 8) {
+                    ForEach(snapshot.activeDebts.prefix(4)) { debt in
+                        Link(destination: DeepLink.debt(debt.id).url) {
+                            debtRow(debt)
+                        }
+                    }
+                    if snapshot.activeDebts.isEmpty {
+                        debtFreeBanner
+                    }
+                }
+                Spacer(minLength: 0)
+            }
+            .fontDesign(.rounded)
 
         default: // systemSmall
             VStack(spacing: 6) {
@@ -191,7 +219,37 @@ struct PayoffProgressWidgetView: View {
                         .multilineTextAlignment(.center)
                 }
             }
+            .fontDesign(.rounded)
         }
+    }
+
+    /// One tappable debt line: name + balance over an ember progress bar.
+    private func debtRow(_ debt: DebtWidgetInfo) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            HStack {
+                Text(debt.name)
+                    .font(.caption.weight(.semibold))
+                    .lineLimit(1)
+                Spacer()
+                Text("\(currency)\(debt.balance, specifier: "%.0f")")
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+            }
+            ProgressView(value: debt.progress)
+                .tint(EmbrTheme.emberGradient)
+        }
+    }
+
+    private var debtFreeBanner: some View {
+        Text("You're debt free! 🎉")
+            .font(.headline)
+            .foregroundStyle(EmbrTheme.emberGradient)
+    }
+
+    private var flameAccent: some View {
+        Image(systemName: "flame.fill")
+            .foregroundStyle(EmbrTheme.emberGradient)
+            .shadow(color: EmbrTheme.ember.opacity(0.6), radius: 4)
     }
 
     private func totalGauge(_ snapshot: WidgetSnapshot) -> some View {
@@ -199,10 +257,12 @@ struct PayoffProgressWidgetView: View {
             Text("Paid off")
         } currentValueLabel: {
             Text(snapshot.totalProgress, format: .percent.precision(.fractionLength(0)))
-                .font(.title3)
+                .font(.title3.weight(.bold))
+                .foregroundStyle(EmbrTheme.emberGradient)
         }
         .gaugeStyle(.accessoryCircularCapacity)
-        .tint(.orange)
+        .tint(EmbrTheme.emberGaugeGradient)
+        .shadow(color: EmbrTheme.ember.opacity(0.45), radius: 5)
     }
 }
 
@@ -214,7 +274,7 @@ struct NextPaymentWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: Self.kind, provider: SnapshotProvider()) { entry in
             NextPaymentWidgetView(entry: entry)
-                .containerBackground(.fill.tertiary, for: .widget)
+                .containerBackground(for: .widget) { EmberGlowBackground() }
         }
         .configurationDisplayName("Next Payment Due")
         .description("See which payment is coming up next so you never miss one.")
@@ -236,10 +296,10 @@ struct NextPaymentWidgetView: View {
         Group {
             if let next {
                 content(next)
-                    .widgetURL(URL(string: "embr://debt/\(next.debt.id.uuidString)"))
+                    .widgetURL(DeepLink.debt(next.debt.id).url)
             } else {
                 emptyState
-                    .widgetURL(URL(string: "embr://summary"))
+                    .widgetURL(DeepLink.summary.url)
             }
         }
     }
@@ -252,9 +312,11 @@ struct NextPaymentWidgetView: View {
         default:
             VStack(spacing: 4) {
                 Image(systemName: "checkmark.circle")
+                    .foregroundStyle(EmbrTheme.emberGradient)
                 Text("No payments due")
                     .font(.caption)
             }
+            .fontDesign(.rounded)
         }
     }
 
@@ -296,22 +358,56 @@ struct NextPaymentWidgetView: View {
         default: // systemSmall
             VStack(alignment: .leading, spacing: 6) {
                 Label("Next payment", systemImage: "calendar.badge.clock")
-                    .font(.caption)
+                    .font(.caption.weight(.medium))
                     .foregroundStyle(.secondary)
                 Text(next.debt.name)
                     .font(.headline)
                     .lineLimit(2)
                 if let amount = next.debt.nextPaymentAmount {
                     Text("\(currency)\(amount, specifier: "%.2f")")
-                        .font(.title3.bold())
-                        .foregroundStyle(.orange)
+                        .font(.title3.weight(.bold))
+                        .foregroundStyle(EmbrTheme.emberGradient)
+                        .shadow(color: EmbrTheme.ember.opacity(0.4), radius: 3)
                 }
                 Text(next.dueDate, format: .dateTime.weekday(.wide).month(.abbreviated).day())
                     .font(.caption2)
                     .foregroundStyle(.secondary)
                 Spacer(minLength: 0)
             }
+            .fontDesign(.rounded)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
+}
+
+// MARK: - Previews
+
+#Preview("Payoff small", as: .systemSmall) {
+    PayoffProgressWidget()
+} timeline: {
+    SnapshotTimelineEntry.placeholder()
+}
+
+#Preview("Payoff medium", as: .systemMedium) {
+    PayoffProgressWidget()
+} timeline: {
+    SnapshotTimelineEntry.placeholder()
+}
+
+#Preview("Payoff large", as: .systemLarge) {
+    PayoffProgressWidget()
+} timeline: {
+    SnapshotTimelineEntry.placeholder()
+}
+
+#Preview("Payoff rectangular", as: .accessoryRectangular) {
+    PayoffProgressWidget()
+} timeline: {
+    SnapshotTimelineEntry.placeholder()
+}
+
+#Preview("Next payment small", as: .systemSmall) {
+    NextPaymentWidget()
+} timeline: {
+    SnapshotTimelineEntry.placeholder()
 }
