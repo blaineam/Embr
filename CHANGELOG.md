@@ -4,6 +4,13 @@ All notable changes to Embr are documented here.
 
 ## [Unreleased]
 
+### Internal
+- **Integer build numbers**: `CURRENT_PROJECT_VERSION` migrated from dotted
+  `1.2.0` to integer `3` across all shipping targets/configs (app, Widgets,
+  Watch app, Watch widgets); `MARKETING_VERSION` stays `1.2.0`. First
+  segment 3 > 1, so build 3 sorts above every prior dotted build on the
+  App Store Connect train.
+
 ### Added
 - **Code-coverage gate**: `scripts/coverage-check.sh` runs the hermetic
   EmbrTests suite with coverage and fails local CI (`PREBUILD_CMD` in
