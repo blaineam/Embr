@@ -98,6 +98,8 @@ All notable changes to Embr are documented here.
   new phrases.
 
 ### Internal
+- **Build 8**: `CURRENT_PROJECT_VERSION` 7 → 8 across all shipping
+  targets/configs (app, Widgets, Watch app, Watch widgets).
 - **Build 7**: `CURRENT_PROJECT_VERSION` 6 → 7 across all shipping
   targets/configs (app, Widgets, Watch app, Watch widgets).
 - **Local CI wrapper**: `scripts/local-ci-archive.sh` thin wrapper over the
