@@ -101,13 +101,16 @@ sleep 8
 iphone_launch() { cap_launch "$IPHONE_UDID" "$BUNDLE_ID" "$1" "$ROUTE_FLAG"; }
 iphone_shot()   { cap_screenshot "$IPHONE_UDID" "$IPHONE_OUT/$1.png" 5; }
 
-# 1. Dashboard: debt list + summary card + chart
-iphone_launch dashboard; iphone_shot 01-dashboard
+# 1. HERO: dashboard in dark mode (leads the set; the dashboard appears
+#    ONLY here — no light duplicate of the same scene).
+xcrun simctl ui "$IPHONE_UDID" appearance dark
+iphone_launch dashboard; iphone_shot 01-hero-dark
+xcrun simctl ui "$IPHONE_UDID" appearance light
 
-# 2. Payoff: projection chart in debt detail sheet
+# 2. Payoff: projection chart in debt detail sheet (light)
 iphone_launch payoff; iphone_shot 02-payoff
 
-# 3. Add payment: update-balance alert pre-opened
+# 3. Add payment: update-balance alert pre-opened (light)
 iphone_launch addpayment; cap_screenshot "$IPHONE_UDID" "$IPHONE_OUT/03-addpayment.png" 4
 
 cap_teardown "$IPHONE_UDID" "$BUNDLE_ID"
@@ -135,13 +138,16 @@ sleep 8
 ipad_launch() { cap_launch "$IPAD_UDID" "$BUNDLE_ID" "$1" "$ROUTE_FLAG"; }
 ipad_shot()   { cap_screenshot "$IPAD_UDID" "$IPAD_OUT/$1.png" 5; }
 
-# 1. Dashboard: wide iPad layout (HStack: chart left, debt list right)
-ipad_launch dashboard; ipad_shot 01-dashboard
+# 1. HERO: dashboard in dark mode (leads the set; the dashboard appears
+#    ONLY here — no light duplicate of the same scene).
+xcrun simctl ui "$IPAD_UDID" appearance dark
+ipad_launch dashboard; ipad_shot 01-hero-dark
+xcrun simctl ui "$IPAD_UDID" appearance light
 
-# 2. Payoff: projection chart in debt detail sheet
+# 2. Payoff: projection chart in debt detail sheet (light)
 ipad_launch payoff; ipad_shot 02-payoff
 
-# 3. Add payment: update-balance alert pre-opened
+# 3. Add payment: update-balance alert pre-opened (light)
 ipad_launch addpayment; cap_screenshot "$IPAD_UDID" "$IPAD_OUT/03-addpayment.png" 4
 
 cap_teardown "$IPAD_UDID" "$BUNDLE_ID"
