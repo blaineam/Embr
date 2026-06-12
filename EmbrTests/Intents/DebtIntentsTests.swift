@@ -37,7 +37,7 @@ final class DebtIntentsTests: XCTestCase {
 
         let intent = AddPaymentIntent()
         intent.debt = DebtEntity(debt: debt)
-        intent.amount = 250.0
+        intent.amount = PaymentAmountEntity(value: 250.0)
 
         let result = try await intent.perform()
 
@@ -53,7 +53,7 @@ final class DebtIntentsTests: XCTestCase {
 
         let intent = AddPaymentIntent()
         intent.debt = DebtEntity(debt: debt)
-        intent.amount = 500.0
+        intent.amount = PaymentAmountEntity(value: 500.0)
 
         let result = try await intent.perform()
 
@@ -67,7 +67,7 @@ final class DebtIntentsTests: XCTestCase {
 
         let intent = AddPaymentIntent()
         intent.debt = DebtEntity(debt: debt)
-        intent.amount = 100.0
+        intent.amount = PaymentAmountEntity(value: 100.0)
 
         _ = try await intent.perform()
 
@@ -81,7 +81,7 @@ final class DebtIntentsTests: XCTestCase {
 
         let intent = AddPaymentIntent()
         intent.debt = DebtEntity(debt: debt)
-        intent.amount = -5.0
+        intent.amount = PaymentAmountEntity(value: -5.0)
 
         do {
             _ = try await intent.perform()
@@ -97,7 +97,7 @@ final class DebtIntentsTests: XCTestCase {
 
         let intent = AddPaymentIntent()
         intent.debt = DebtEntity(debt: debt)
-        intent.amount = 10.0
+        intent.amount = PaymentAmountEntity(value: 10.0)
         intent.date = Date().addingTimeInterval(60 * 60 * 24)
 
         do {
@@ -112,7 +112,49 @@ final class DebtIntentsTests: XCTestCase {
     func testAddPayment_UnknownDebt_Throws() async {
         let intent = AddPaymentIntent()
         intent.debt = DebtEntity(debt: DebtFixtures.simpleDebt(name: "Ghost"))
-        intent.amount = 10.0
+        intent.amount = PaymentAmountEntity(value: 10.0)
+
+        do {
+            _ = try await intent.perform()
+            XCTFail("Unknown debts must be rejected")
+        } catch {
+            XCTAssertEqual(error as? PaymentError, .debtNotFound)
+        }
+    }
+
+    func testAddPayment_NoAmount_DefaultsToRegularPayment() async throws {
+        let debt = DebtFixtures.simpleDebt(name: "Card", balance: 1000.0, monthlyPayment: 150.0)
+        tracker.save(debt)
+
+        let intent = AddPaymentIntent()
+        intent.debt = DebtEntity(debt: debt)
+        // amount deliberately left nil — the parameterless Siri phrases.
+
+        let result = try await intent.perform()
+
+        XCTAssertEqual(tracker.getDebt(debt.id)?.balance, 850.0)
+        XCTAssertEqual(result.value, 850.0)
+    }
+
+    func testAddPayment_NoAmount_NoRegularPayment_AsksForValue() async {
+        let debt = DebtFixtures.simpleDebt(name: "Card", balance: 1000.0, monthlyPayment: 0.0)
+        tracker.save(debt)
+
+        let intent = AddPaymentIntent()
+        intent.debt = DebtEntity(debt: debt)
+
+        do {
+            _ = try await intent.perform()
+            XCTFail("Missing amount with no regular payment must prompt, not silently log")
+        } catch {
+            // needsValueError — Siri asks "How much did you pay?"
+        }
+        XCTAssertEqual(tracker.getDebt(debt.id)?.balance, 1000.0, "Balance must be untouched")
+    }
+
+    func testAddPayment_NoAmount_UnknownDebt_Throws() async {
+        let intent = AddPaymentIntent()
+        intent.debt = DebtEntity(debt: DebtFixtures.simpleDebt(name: "Ghost"))
 
         do {
             _ = try await intent.perform()

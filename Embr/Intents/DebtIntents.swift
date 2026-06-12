@@ -22,8 +22,11 @@ struct AddPaymentIntent: AppIntent {
     @Parameter(title: "Debt")
     var debt: DebtEntity
 
-    @Parameter(title: "Amount", description: "How much you paid.")
-    var amount: Double
+    /// Entity-typed (not a raw Double) so App Shortcut phrases can carry the
+    /// amount — "Log a fifty dollar payment in Embr" — and optional so the
+    /// parameterless phrases fall back to the debt's regular payment.
+    @Parameter(title: "Amount", description: "How much you paid. Leave empty to log the debt's regular payment.")
+    var amount: PaymentAmountEntity?
 
     @Parameter(title: "Date", description: "When you made the payment. Defaults to now.")
     var date: Date?
@@ -41,8 +44,24 @@ struct AddPaymentIntent: AppIntent {
             throw AddPaymentError.futureDate
         }
 
+        let amountValue: Double
+        if let amount {
+            amountValue = amount.value
+        } else {
+            // No spoken/typed amount: default to the debt's regular payment,
+            // asking only when one isn't configured.
+            guard let current = tracker.getDebt(debt.id) else {
+                throw PaymentError.debtNotFound
+            }
+            if current.monthlyPayment > 0 {
+                amountValue = current.monthlyPayment
+            } else {
+                throw $amount.needsValueError("How much did you pay?")
+            }
+        }
+
         let result = try await MainActor.run {
-            try PaymentLogic.applyPayment(of: amount, to: debt.id, in: tracker)
+            try PaymentLogic.applyPayment(of: amountValue, to: debt.id, in: tracker)
         }
 
         let currency = Locale.current.currencySymbol ?? "$"

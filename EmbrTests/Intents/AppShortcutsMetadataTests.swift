@@ -100,6 +100,49 @@ final class AppShortcutsMetadataTests: XCTestCase {
         }
     }
 
+    private func phrases(for actionIdentifier: String) throws -> [String] {
+        let shortcut = try XCTUnwrap(
+            try autoShortcuts().first { ($0["actionIdentifier"] as? String) == actionIdentifier },
+            "\(actionIdentifier) has no extracted App Shortcut"
+        )
+        let templates = try XCTUnwrap(shortcut["phraseTemplates"] as? [[String: Any]])
+        return templates.compactMap { $0["key"] as? String }
+    }
+
+    /// The parameterized phrases must survive extraction: ${amount} and
+    /// ${debt} tokens are what let "Log a fifty dollar payment in Embr"
+    /// resolve in one utterance (App Intents allows one parameter per
+    /// phrase, so amount and debt live in separate variants) — and the
+    /// parameterless variants must stay so the default/minimum-payment
+    /// path keeps working.
+    func testAddPaymentPhrasesCarryAmountAndDebtTokens() throws {
+        let phrases = try phrases(for: "AddPaymentIntent")
+        XCTAssertTrue(
+            phrases.contains { $0.contains("${amount}") },
+            "No AddPaymentIntent phrase carries the ${amount} token — custom spoken amounts won't work"
+        )
+        XCTAssertTrue(
+            phrases.contains { $0.contains("${debt}") },
+            "No AddPaymentIntent phrase carries the ${debt} token"
+        )
+        XCTAssertTrue(
+            phrases.contains { !$0.contains("${amount}") && !$0.contains("${debt}") },
+            "The parameterless phrase variants must remain for the default-payment path"
+        )
+    }
+
+    func testPayoffDatePhrasesCarryDebtToken() throws {
+        let phrases = try phrases(for: "GetPayoffDateIntent")
+        XCTAssertTrue(
+            phrases.contains { $0.contains("${debt}") },
+            "No GetPayoffDateIntent phrase carries the ${debt} token"
+        )
+        XCTAssertTrue(
+            phrases.contains { !$0.contains("${debt}") },
+            "The parameterless payoff-date phrases must remain"
+        )
+    }
+
     // MARK: - Extension bundles must not declare App Shortcuts
 
     /// Every bundle embedded in Embr.app (widget appexes, the watch app and
