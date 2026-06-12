@@ -95,49 +95,93 @@ struct WatchPayoffWidgetView: View {
     @Environment(\.widgetFamily) private var family
     let entry: WatchSnapshotEntry
 
-    private var currency: String { Locale.current.currencySymbol ?? "$" }
-
     var body: some View {
-        if let snapshot = entry.snapshot, !snapshot.debts.isEmpty {
+        if let snapshot = entry.snapshot, WatchComplicationFormat.hasContent(snapshot) {
             content(snapshot)
         } else {
             empty
         }
     }
 
+    /// Ember-tinted flame in full color, accent-group aware on tinted faces,
+    /// plain template glyph in monochrome.
+    private var flame: some View {
+        Image(systemName: "flame.fill")
+            .foregroundStyle(EmbrTheme.emberGradient)
+            .widgetAccentable()
+    }
+
+    // MARK: Empty state — flame + "Embr", never a bare placeholder.
+
     @ViewBuilder
     private var empty: some View {
         switch family {
         case .accessoryInline:
-            Text("Embr")
-        default:
-            Image(systemName: "flame")
+            Text("\(Image(systemName: "flame.fill")) Embr")
+
+        case .accessoryCorner:
+            flame
+                .font(.title2)
+                .widgetLabel { Text("Embr") }
+
+        case .accessoryRectangular:
+            HStack(spacing: 6) {
+                flame
+                    .font(.title3)
+                Text("Embr")
+                    .font(.headline)
+                    .fontDesign(.rounded)
+            }
+
+        default: // accessoryCircular
+            flame
+                .font(.title3)
         }
     }
+
+    // MARK: Real data
 
     @ViewBuilder
     private func content(_ snapshot: WidgetSnapshot) -> some View {
         switch family {
+        // Payoff ring with the days-until-due countdown curving along the
+        // dial edge ("Due in 3 days"), falling back to "% paid".
         case .accessoryCorner:
-            Image(systemName: "flame.fill")
-                .foregroundStyle(EmbrTheme.emberGradient)
-                .widgetLabel {
-                    ProgressView(value: snapshot.totalProgress)
-                        .tint(EmbrTheme.ember)
-                }
+            Gauge(value: snapshot.totalProgress) {
+                EmptyView()
+            } currentValueLabel: {
+                flame
+                    .font(.title3)
+            }
+            .gaugeStyle(.accessoryCircularCapacity)
+            .tint(EmbrTheme.emberGaugeGradient)
+            .widgetLabel {
+                Text(WatchComplicationFormat.cornerLabel(for: snapshot, at: entry.date))
+            }
 
+        // "Next: $150 · Jun 15" — or "48% paid" when nothing is due.
         case .accessoryInline:
-            Text("\(Image(systemName: "flame.fill")) \(snapshot.totalProgress, format: .percent.precision(.fractionLength(0))) paid")
+            Text("\(Image(systemName: "flame.fill")) \(WatchComplicationFormat.inlineText(for: snapshot, at: entry.date))")
 
+        // Balance left + % paid header, mini progress bar, next payment line.
         case .accessoryRectangular:
             VStack(alignment: .leading, spacing: 2) {
-                Text("Debt payoff")
-                    .font(.headline)
+                HStack(spacing: 4) {
+                    flame
+                        .font(.caption)
+                    Text("\(WatchComplicationFormat.balanceText(for: snapshot)) left")
+                        .font(.headline)
+                        .lineLimit(1)
+                    Spacer(minLength: 0)
+                    Text(snapshot.totalProgress, format: .percent.precision(.fractionLength(0)))
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                }
                 Gauge(value: snapshot.totalProgress) { EmptyView() }
                     .gaugeStyle(.accessoryLinearCapacity)
                     .tint(EmbrTheme.emberGaugeGradient)
-                if let next = snapshot.nextPaymentDue(after: entry.date) {
-                    Text("\(next.debt.name) due \(next.dueDate, format: .dateTime.month(.abbreviated).day())")
+                if let payment = WatchComplicationFormat.nextPaymentText(for: snapshot, at: entry.date) {
+                    Text("Next \(payment)")
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
@@ -145,16 +189,28 @@ struct WatchPayoffWidgetView: View {
                     Text("Free \(payoff, format: .dateTime.month(.abbreviated).year())")
                         .font(.caption2)
                         .foregroundStyle(.secondary)
+                } else {
+                    Text(WatchComplicationFormat.percentPaidText(for: snapshot))
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
                 }
             }
+            .fontDesign(.rounded)
 
+        // Payoff progress ring; tiny flame + "48%" stacked in the center.
         default: // accessoryCircular
             Gauge(value: snapshot.totalProgress) {
                 Image(systemName: "flame.fill")
             } currentValueLabel: {
-                Text(snapshot.totalProgress, format: .percent.precision(.fractionLength(0)))
+                VStack(spacing: -1) {
+                    flame
+                        .font(.system(size: 9))
+                    Text(snapshot.totalProgress, format: .percent.precision(.fractionLength(0)))
+                        .font(.system(.caption2, design: .rounded).weight(.semibold))
+                        .minimumScaleFactor(0.7)
+                }
             }
-            .gaugeStyle(.accessoryCircular)
+            .gaugeStyle(.accessoryCircularCapacity)
             .tint(EmbrTheme.emberGaugeGradient)
         }
     }
@@ -172,4 +228,22 @@ struct WatchPayoffWidgetView: View {
     WatchPayoffWidget()
 } timeline: {
     WatchSnapshotEntry.placeholder()
+}
+
+#Preview("Payoff corner", as: .accessoryCorner) {
+    WatchPayoffWidget()
+} timeline: {
+    WatchSnapshotEntry.placeholder()
+}
+
+#Preview("Payoff inline", as: .accessoryInline) {
+    WatchPayoffWidget()
+} timeline: {
+    WatchSnapshotEntry.placeholder()
+}
+
+#Preview("Empty circular", as: .accessoryCircular) {
+    WatchPayoffWidget()
+} timeline: {
+    WatchSnapshotEntry(date: Date(), snapshot: nil, relevance: nil)
 }

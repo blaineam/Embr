@@ -181,6 +181,141 @@ final class WidgetSnapshotTests: XCTestCase {
         XCTAssertEqual(timeline.entries.first?.date, now)
     }
 
+    // MARK: - Watch complication format
+
+    /// Fixed locale so currency/date strings are deterministic on any machine.
+    private let enUS = Locale(identifier: "en_US")
+
+    func testHasContent_NilSnapshot_IsFalse() {
+        XCTAssertFalse(WatchComplicationFormat.hasContent(nil))
+    }
+
+    func testHasContent_NoDebts_IsFalse() {
+        XCTAssertFalse(WatchComplicationFormat.hasContent(snapshot(debts: [])))
+    }
+
+    func testHasContent_WithDebts_IsTrue() {
+        XCTAssertTrue(WatchComplicationFormat.hasContent(snapshot(debts: [info()])))
+    }
+
+    func testDaysUntilDue_SameDay_IsZero() {
+        XCTAssertEqual(WatchComplicationFormat.daysUntilDue(from: date(2026, 6, 15), to: date(2026, 6, 15)), 0)
+    }
+
+    func testDaysUntilDue_Tomorrow_IsOne() {
+        XCTAssertEqual(WatchComplicationFormat.daysUntilDue(from: date(2026, 6, 14), to: date(2026, 6, 15)), 1)
+    }
+
+    func testDaysUntilDue_IgnoresTimeOfDay() {
+        // 11pm today → 1am tomorrow is still one whole calendar day.
+        let now = Calendar.current.date(from: DateComponents(year: 2026, month: 6, day: 14, hour: 23))!
+        let due = Calendar.current.date(from: DateComponents(year: 2026, month: 6, day: 15, hour: 1))!
+        XCTAssertEqual(WatchComplicationFormat.daysUntilDue(from: now, to: due), 1)
+    }
+
+    func testDaysUntilDue_AcrossMonthBoundary() {
+        XCTAssertEqual(WatchComplicationFormat.daysUntilDue(from: date(2026, 6, 28), to: date(2026, 7, 2)), 4)
+    }
+
+    func testPercentPaidText() {
+        let snap = snapshot(debts: [info(balance: 250, starting: 1000)])
+        XCTAssertEqual(WatchComplicationFormat.percentPaidText(for: snap, locale: enUS), "75% paid")
+    }
+
+    func testBalanceText_WholeUnitsGrouped() {
+        let snap = snapshot(debts: [info(balance: 5200.49, starting: 10_000)])
+        XCTAssertEqual(WatchComplicationFormat.balanceText(for: snap, locale: enUS), "$5,200")
+    }
+
+    func testCornerLabel_DueToday() {
+        let snap = snapshot(debts: [info(dueDay: 15)])
+        XCTAssertEqual(
+            WatchComplicationFormat.cornerLabel(for: snap, at: date(2026, 6, 15), locale: enUS),
+            "Due today"
+        )
+    }
+
+    func testCornerLabel_DueTomorrow() {
+        let snap = snapshot(debts: [info(dueDay: 15)])
+        XCTAssertEqual(
+            WatchComplicationFormat.cornerLabel(for: snap, at: date(2026, 6, 14), locale: enUS),
+            "Due tomorrow"
+        )
+    }
+
+    func testCornerLabel_DueInDays() {
+        let snap = snapshot(debts: [info(dueDay: 15)])
+        XCTAssertEqual(
+            WatchComplicationFormat.cornerLabel(for: snap, at: date(2026, 6, 10), locale: enUS),
+            "Due in 5 days"
+        )
+    }
+
+    func testCornerLabel_NoUpcomingPayment_FallsBackToPercentPaid() {
+        // dueDay 0 → no schedulable due date, but the debt is still active.
+        let snap = snapshot(debts: [info(balance: 500, starting: 1000, dueDay: 0)])
+        XCTAssertEqual(
+            WatchComplicationFormat.cornerLabel(for: snap, at: date(2026, 6, 10), locale: enUS),
+            "50% paid"
+        )
+    }
+
+    func testNextPaymentText_AmountAndDate() {
+        let snap = snapshot(debts: [info(dueDay: 15, nextPayment: 150)])
+        XCTAssertEqual(
+            WatchComplicationFormat.nextPaymentText(for: snap, at: date(2026, 6, 10), locale: enUS),
+            "$150 · Jun 15"
+        )
+    }
+
+    func testNextPaymentText_MissingAmount_DateOnly() {
+        let snap = snapshot(debts: [info(dueDay: 15, nextPayment: nil)])
+        XCTAssertEqual(
+            WatchComplicationFormat.nextPaymentText(for: snap, at: date(2026, 6, 10), locale: enUS),
+            "Jun 15"
+        )
+    }
+
+    func testNextPaymentText_NoUpcomingPayment_IsNil() {
+        let snap = snapshot(debts: [info(dueDay: 0)])
+        XCTAssertNil(WatchComplicationFormat.nextPaymentText(for: snap, at: date(2026, 6, 10), locale: enUS))
+    }
+
+    func testNextPaymentText_PicksSoonestDebt() {
+        let snap = snapshot(debts: [
+            info(name: "Later", dueDay: 25, nextPayment: 300),
+            info(name: "Sooner", dueDay: 12, nextPayment: 150),
+        ])
+        XCTAssertEqual(
+            WatchComplicationFormat.nextPaymentText(for: snap, at: date(2026, 6, 10), locale: enUS),
+            "$150 · Jun 12"
+        )
+    }
+
+    func testInlineText_WithUpcomingPayment() {
+        let snap = snapshot(debts: [info(dueDay: 15, nextPayment: 150)])
+        XCTAssertEqual(
+            WatchComplicationFormat.inlineText(for: snap, at: date(2026, 6, 10), locale: enUS),
+            "Next: $150 · Jun 15"
+        )
+    }
+
+    func testInlineText_DueDayRollsToNextMonth() {
+        let snap = snapshot(debts: [info(dueDay: 5, nextPayment: 150)])
+        XCTAssertEqual(
+            WatchComplicationFormat.inlineText(for: snap, at: date(2026, 6, 10), locale: enUS),
+            "Next: $150 · Jul 5"
+        )
+    }
+
+    func testInlineText_NoUpcomingPayment_FallsBackToPercentPaid() {
+        let snap = snapshot(debts: [info(balance: 250, starting: 1000, dueDay: 0)])
+        XCTAssertEqual(
+            WatchComplicationFormat.inlineText(for: snap, at: date(2026, 6, 10), locale: enUS),
+            "75% paid"
+        )
+    }
+
     // MARK: - DebtTracker integration
 
     func testTrackerRefresh_WritesSnapshotForWidgets() {
