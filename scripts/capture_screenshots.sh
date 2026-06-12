@@ -78,18 +78,20 @@ xcrun simctl uninstall "$UDID" "$WATCH_BUNDLE_ID" >/dev/null 2>&1 || true
 xcrun simctl install "$UDID" "$APP"
 
 launch() { cap_launch "$UDID" "$WATCH_BUNDLE_ID" "$1" "$ROUTE_FLAG"; }
-shot()   { cap_screenshot "$UDID" "$OUT_DIR/$1.png" 4; }
+# watchOS UI takes longer to settle than iOS — use 8s for first launch (cold
+# SwiftUI render + iCloud KVS suppressed) and 6s for subsequent scenes.
+shot()   { cap_screenshot "$UDID" "$OUT_DIR/$1.png" 8; }
 
-# Warm-up: the very first launch after a fresh install can lose the
-# launch-arg routing race.
-xcrun simctl launch "$UDID" "$WATCH_BUNDLE_ID" >/dev/null 2>&1 || true
-sleep 3
+# Warm-up WITH the screenshot flag so demo mode activates on the very first
+# launch and the shared iCloud KVS never loads the user's real debt names.
+xcrun simctl launch "$UDID" "$WATCH_BUNDLE_ID" "-$ROUTE_FLAG" "dashboard" >/dev/null 2>&1 || true
+sleep 8
 
 # 1. Dashboard: total payoff ring + per-debt rings (demo debts)
 launch dashboard; shot 01-dashboard
 
 # 2. Log payment: crown-driven amount entry for the first demo debt
-launch payment;   shot 02-payment
+launch payment;   cap_screenshot "$UDID" "$OUT_DIR/02-payment.png" 6
 
 cap_teardown "$UDID" "$WATCH_BUNDLE_ID"
 mute_off

@@ -93,9 +93,9 @@ enum WatchScreenshotMode {
     /// nothing syncs). Rings land at flattering mid-payoff progress.
     static func makeDemoTracker() -> DebtTracker {
         let demoDebts = [
-            Debt(name: "Credit Card", balance: 1840, interestRate: 22.9,
+            Debt(name: "Chase Visa", balance: 1840, interestRate: 22.9,
                  monthlyPayment: 220, startingBalance: 4600, dueDate: 15),
-            Debt(name: "Car Loan", balance: 7350, interestRate: 6.4,
+            Debt(name: "Auto Loan", balance: 7350, interestRate: 6.4,
                  monthlyPayment: 310, startingBalance: 14200, dueDate: 1),
             Debt(name: "Student Loan", balance: 11900, interestRate: 4.8,
                  monthlyPayment: 180, startingBalance: 21500, dueDate: 22)
