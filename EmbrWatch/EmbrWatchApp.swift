@@ -18,6 +18,7 @@ import SwiftUI
 
 @main
 struct EmbrWatchApp: App {
+    @Environment(\.scenePhase) private var scenePhase
     @StateObject private var debtTracker: DebtTracker
     @StateObject private var screenshotPaymentVM: WatchPaymentViewModel
 
@@ -25,9 +26,16 @@ struct EmbrWatchApp: App {
         // App Store screenshot automation (gated; never set in normal runs):
         // a demo tracker backed by an in-memory store so fictional, PII-free
         // debts render instead of (and never touch) the user's iCloud data.
+        //
+        // Normal runs MUST use DebtTracker.shared: it is the tracker wired to
+        // WidgetSnapshotStore.shared, so debt changes get written into the
+        // watch-side App Group container for the EmbrWatchWidgets
+        // complications. (Build 7 regression: a bare DebtTracker() here has
+        // snapshotStore == nil, so the watch never published a snapshot and
+        // every complication sat in the empty state forever.)
         let tracker = WatchScreenshotMode.isActive
             ? WatchScreenshotMode.makeDemoTracker()
-            : DebtTracker()
+            : DebtTracker.shared
         _debtTracker = StateObject(wrappedValue: tracker)
 
         let paymentVM = WatchPaymentViewModel(tracker: tracker)
@@ -50,6 +58,16 @@ struct EmbrWatchApp: App {
                     ) {
                         AddPaymentView(viewModel: screenshotPaymentVM)
                     }
+            }
+        }
+        .onChange(of: scenePhase) { _, phase in
+            // Republish the complication snapshot every time the app comes
+            // forward: iCloud KVS data can have arrived while backgrounded
+            // (didChangeExternally also republishes, but foreground is the
+            // moment the user expects the complication to match the app).
+            // No-op in screenshot mode (demo tracker has no snapshot store).
+            if phase == .active {
+                debtTracker.refreshWidgetSnapshot()
             }
         }
     }

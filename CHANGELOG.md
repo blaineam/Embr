@@ -33,6 +33,35 @@ All notable changes to Embr are documented here.
   tokens plus the surviving parameterless variants.
 
 ### Fixed
+- **Watch complications stuck on the empty state while the watch app showed
+  real data** (the long-standing "complication repeatedly fails to load the
+  data the app shows on tap"). Root cause: `EmbrWatchApp` constructed a bare
+  `DebtTracker()` — whose `snapshotStore` is nil — so the watch app NEVER
+  wrote a `WidgetSnapshot` into the `group.com.blaineam.Embr` App Group
+  container and never asked WidgetKit to reload; `EmbrWatchWidgets` read an
+  empty store forever. (The suspected appex entitlement gap was ruled out:
+  all four targets declare the same app group and every target's
+  `CODE_SIGN_ENTITLEMENTS` is wired.) The watch app now uses
+  `DebtTracker.shared` (wired to `WidgetSnapshotStore.shared`), republishes
+  the snapshot on every `scenePhase == .active` (so data that synced via
+  iCloud KVS while backgrounded reaches the complication the moment the
+  user opens the app), and the existing KVS `didChangeExternally` path
+  still republishes on phone→watch sync. Defense in depth so this class of
+  failure self-heals instead of camping overnight:
+  - `WidgetTimelineBuilder.nextRefreshDate(for: nil, …)` now retries in
+    15 minutes (`missingSnapshotRetryInterval`) instead of waiting for the
+    next midnight when no snapshot exists yet.
+  - `WidgetSnapshot`/`DebtWidgetInfo` decode tolerantly: missing fields
+    fall back to defaults, malformed debt entries are dropped (not fatal),
+    so schema drift between writer and reader builds can never strict-fail
+    the provider into a dead complication.
+  - The write→reload contract is a testable seam
+    (`DebtTracker.widgetReloadHandler`), pinned by the new
+    `WatchComplicationRecoveryTests` (17 tests: decode-tolerance matrix,
+    absent/partial/current provider mapping, write→reload accounting).
+  - The watch widget provider logs snapshot load success/absence to the
+    `com.blaineam.Embr.watch.widgets` subsystem for on-hardware QA via
+    `log stream`.
 - **Siri voice invocation: App Shortcuts registration raced first-launch
   indexing** (root cause of the persistent "Embr hasn't added support for
   Siri", surviving build 5 and a device reboot). Forensics on the build-5

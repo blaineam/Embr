@@ -55,12 +55,24 @@ public enum WidgetTimelineBuilder {
         return SnapshotTimelineEntry(date: date, snapshot: snapshot, relevance: relevance)
     }
 
-    /// When the system should rebuild the timeline: at the next payment due
-    /// date if that comes first, otherwise at the next midnight (so countdown
-    /// text and relevance stay fresh day to day).
+    /// How soon to retry when no snapshot could be loaded at all — the app
+    /// may simply not have written one yet (fresh install, iCloud data still
+    /// syncing). 15 minutes keeps the complication self-healing instead of
+    /// camping on the empty state until the next midnight rebuild.
+    public static let missingSnapshotRetryInterval: TimeInterval = 15 * 60
+
+    /// When the system should rebuild the timeline: soon (~15 min) when there
+    /// is no snapshot to render yet, at the next payment due date if that
+    /// comes first, otherwise at the next midnight (so countdown text and
+    /// relevance stay fresh day to day).
     public static func nextRefreshDate(for snapshot: WidgetSnapshot?, after date: Date, calendar: Calendar = .current) -> Date {
+        guard let snapshot else {
+            // No data in the App Group container: retry shortly, never lock
+            // the empty state in until tomorrow.
+            return date.addingTimeInterval(missingSnapshotRetryInterval)
+        }
         let startOfTomorrow = calendar.startOfDay(for: date).addingTimeInterval(24 * 60 * 60)
-        guard let snapshot, let next = snapshot.nextPaymentDue(after: date, calendar: calendar) else {
+        guard let next = snapshot.nextPaymentDue(after: date, calendar: calendar) else {
             return startOfTomorrow
         }
         let candidate = min(next.dueDate, startOfTomorrow)

@@ -54,6 +54,15 @@ class DebtTracker: ObservableObject {
     /// uses this to (re)donate debts to Spotlight via CoreSpotlight.
     static var dataDidChangeHandler: (([Debt]) -> Void)?
 
+    /// Seam for the WidgetKit reload that follows every snapshot write.
+    /// Production keeps the default (reload all timelines); tests swap in a
+    /// spy so the write→reload contract is provable without WidgetKit.
+    static var widgetReloadHandler: () -> Void = {
+        #if canImport(WidgetKit)
+        WidgetCenter.shared.reloadAllTimelines()
+        #endif
+    }
+
     @Published  var debts: [Debt]
     @Published  var extraPayment: Double = 0.0
     @Published  var extraPaymentSchedule: ExtraPaymentSchedule = .monthly
@@ -203,10 +212,7 @@ class DebtTracker: ObservableObject {
             debts: infos
         )
         snapshotStore.save(snapshot)
-
-        #if canImport(WidgetKit)
-        WidgetCenter.shared.reloadAllTimelines()
-        #endif
+        Self.widgetReloadHandler()
     }
     
     @objc internal func notificationFromCloud(notification: NSNotification) {

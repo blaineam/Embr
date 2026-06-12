@@ -10,6 +10,10 @@
 
 import WidgetKit
 import SwiftUI
+import os
+
+/// QA-observable provider log: `log stream --predicate 'subsystem == "com.blaineam.Embr.watch.widgets"'`
+private let providerLog = Logger(subsystem: "com.blaineam.Embr.watch.widgets", category: "provider")
 
 @main
 struct EmbrWatchWidgetsBundle: WidgetBundle {
@@ -69,7 +73,13 @@ struct WatchSnapshotProvider: TimelineProvider {
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<WatchSnapshotEntry>) -> Void) {
-        let timeline = WidgetTimelineBuilder.timeline(from: store().load(), at: Date())
+        let snapshot = store().load()
+        if let snapshot {
+            providerLog.info("getTimeline: snapshot loaded — debts=\(snapshot.debts.count, privacy: .public) generatedAt=\(snapshot.generatedAt.description, privacy: .public)")
+        } else {
+            providerLog.error("getTimeline: NO snapshot in app group container — rendering empty state, will retry")
+        }
+        let timeline = WidgetTimelineBuilder.timeline(from: snapshot, at: Date())
         let entries = timeline.entries.map {
             WatchSnapshotEntry(date: $0.date, snapshot: $0.snapshot, relevance: $0.relevance)
         }

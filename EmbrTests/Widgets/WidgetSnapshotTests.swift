@@ -158,10 +158,12 @@ final class WidgetSnapshotTests: XCTestCase {
         XCTAssertNil(WidgetTimelineBuilder.relevanceScore(for: nil, at: Date()))
     }
 
-    func testNextRefreshDate_NoSnapshot_IsNextMidnight() {
+    func testNextRefreshDate_NoSnapshot_RetriesSoonInsteadOfMidnight() {
+        // Missing data is recoverable (the app may not have written yet) —
+        // retry on the short interval, never camp on the empty state all day.
         let now = date(2026, 6, 10)
         let refresh = WidgetTimelineBuilder.nextRefreshDate(for: nil, after: now)
-        XCTAssertEqual(refresh, Calendar.current.startOfDay(for: now).addingTimeInterval(86400))
+        XCTAssertEqual(refresh, now.addingTimeInterval(WidgetTimelineBuilder.missingSnapshotRetryInterval))
     }
 
     func testNextRefreshDate_NeverInThePast() {

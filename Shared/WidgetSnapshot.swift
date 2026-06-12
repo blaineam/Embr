@@ -38,6 +38,21 @@ public struct DebtWidgetInfo: Codable, Identifiable, Equatable {
         self.dueDay = dueDay
     }
 
+    /// Tolerant decode: a snapshot written by an older (or newer) app build
+    /// must never strict-fail the whole complication into a dead state.
+    /// Every missing field falls back to a harmless default; unknown extra
+    /// fields are ignored by JSONDecoder already. Encoding stays synthesized.
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = (try? container.decodeIfPresent(UUID.self, forKey: .id)) ?? UUID()
+        name = (try? container.decodeIfPresent(String.self, forKey: .name)) ?? ""
+        balance = (try? container.decodeIfPresent(Double.self, forKey: .balance)) ?? 0
+        startingBalance = (try? container.decodeIfPresent(Double.self, forKey: .startingBalance)) ?? 0
+        payoffDate = try? container.decodeIfPresent(Date.self, forKey: .payoffDate)
+        nextPaymentAmount = try? container.decodeIfPresent(Double.self, forKey: .nextPaymentAmount)
+        dueDay = (try? container.decodeIfPresent(Int.self, forKey: .dueDay)) ?? 0
+    }
+
     /// 0...1 payoff progress for this debt.
     public var progress: Double {
         guard startingBalance > 0 else { return balance <= 0 ? 1 : 0 }
@@ -82,6 +97,34 @@ public struct WidgetSnapshot: Codable, Equatable {
         self.debts = debts
     }
 
+    /// Tolerant decode (see `DebtWidgetInfo.init(from:)`): schema drift
+    /// between the writer (app) and reader (widget extension) degrades to
+    /// defaults — worst case the complication shows the empty state for one
+    /// refresh cycle instead of strict-decode-failing forever. A debt entry
+    /// that cannot be decoded at all is dropped rather than sinking the list.
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        generatedAt = (try? container.decodeIfPresent(Date.self, forKey: .generatedAt)) ?? .distantPast
+        totalBalance = (try? container.decodeIfPresent(Double.self, forKey: .totalBalance)) ?? 0
+        totalStartingBalance = (try? container.decodeIfPresent(Double.self, forKey: .totalStartingBalance)) ?? 0
+        projectedPayoffDate = try? container.decodeIfPresent(Date.self, forKey: .projectedPayoffDate)
+        if var list = try? container.nestedUnkeyedContainer(forKey: .debts) {
+            var decoded: [DebtWidgetInfo] = []
+            while !list.isAtEnd {
+                if let debt = try? list.decode(DebtWidgetInfo.self) {
+                    decoded.append(debt)
+                } else {
+                    // Consume (and skip) the malformed element so the
+                    // container keeps advancing instead of looping forever.
+                    _ = try? list.decode(DecodableBlackhole.self)
+                }
+            }
+            debts = decoded
+        } else {
+            debts = []
+        }
+    }
+
     /// 0...1 overall payoff progress.
     public var totalProgress: Double {
         guard totalStartingBalance > 0 else { return totalBalance <= 0 ? 1 : 0 }
@@ -101,6 +144,12 @@ public struct WidgetSnapshot: Codable, Equatable {
         guard let soonest = candidates.min(by: { $0.1 < $1.1 }) else { return nil }
         return (debt: soonest.0, dueDate: soonest.1)
     }
+}
+
+/// Decodes from ANY single JSON value without throwing — used to skip a
+/// malformed array element while still advancing the unkeyed container.
+private struct DecodableBlackhole: Decodable {
+    init(from decoder: Decoder) throws {}
 }
 
 /// Reads/writes the snapshot in the shared App Group container.
