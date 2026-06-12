@@ -91,55 +91,70 @@ class DebtTracker: ObservableObject {
         let scheduleString = store.string(forKey: "EmbrExtraPaymentSchedule") ?? ""
         self.extraPaymentSchedule = ExtraPaymentSchedule(rawValue: scheduleString) ?? .monthly
 
-        store.synchronize()
-        UserDefaults.standard.synchronize()
+        // In screenshot/demo mode (ScreenshotKeyValueStore), skip all
+        // persistent-storage loading — sampleDebts ARE the data. This also
+        // prevents the NSUbiquitousKeyValueStore KVS notification from racing
+        // and overwriting the demo debts with the user's real debt names.
+        let isScreenshotMode = !(store is NSUbiquitousKeyValueStore)
 
-        // Try to load encrypted data first
-        if let encryptedData = store.data(forKey: debtsKey) {
-            do {
-                debts = try EncryptionManager.shared.decrypt(encryptedData, as: [Debt].self)
-            } catch {
-                #if DEBUG
-                print("[DebtTracker] Failed to decrypt data: \(error)")
-                #endif
-                debts = sampleDebts
-            }
-        }
-        // Migration: Check for unencrypted data in iCloud
-        else if let legacyData = store.data(forKey: legacyDebtsKey) {
-            do {
-                debts = try PropertyListDecoder().decode([Debt].self, from: legacyData)
-                // Migrate to encrypted storage
-                migrateToEncrypted()
-                #if DEBUG
-                print("[DebtTracker] Migrated iCloud data to encrypted storage")
-                #endif
-            } catch {
-                #if DEBUG
-                print("[DebtTracker] Failed to decode legacy iCloud data: \(error)")
-                #endif
-                debts = sampleDebts
-            }
-        }
-        // Migration: Check for unencrypted data in UserDefaults
-        else if let legacyData = UserDefaults.standard.data(forKey: legacyDebtsKey) {
-            do {
-                debts = try PropertyListDecoder().decode([Debt].self, from: legacyData)
-                // Migrate to encrypted storage
-                migrateToEncrypted()
-                #if DEBUG
-                print("[DebtTracker] Migrated UserDefaults data to encrypted storage")
-                #endif
-            } catch {
-                #if DEBUG
-                print("[DebtTracker] Failed to decode legacy UserDefaults data: \(error)")
-                #endif
-                debts = sampleDebts
-            }
-        } else {
+        if isScreenshotMode {
             debts = sampleDebts
+        } else {
+            store.synchronize()
+            UserDefaults.standard.synchronize()
+
+            // Try to load encrypted data first
+            if let encryptedData = store.data(forKey: debtsKey) {
+                do {
+                    debts = try EncryptionManager.shared.decrypt(encryptedData, as: [Debt].self)
+                } catch {
+                    #if DEBUG
+                    print("[DebtTracker] Failed to decrypt data: \(error)")
+                    #endif
+                    debts = sampleDebts
+                }
+            }
+            // Migration: Check for unencrypted data in iCloud
+            else if let legacyData = store.data(forKey: legacyDebtsKey) {
+                do {
+                    debts = try PropertyListDecoder().decode([Debt].self, from: legacyData)
+                    // Migrate to encrypted storage
+                    migrateToEncrypted()
+                    #if DEBUG
+                    print("[DebtTracker] Migrated iCloud data to encrypted storage")
+                    #endif
+                } catch {
+                    #if DEBUG
+                    print("[DebtTracker] Failed to decode legacy iCloud data: \(error)")
+                    #endif
+                    debts = sampleDebts
+                }
+            }
+            // Migration: Check for unencrypted data in UserDefaults
+            else if let legacyData = UserDefaults.standard.data(forKey: legacyDebtsKey) {
+                do {
+                    debts = try PropertyListDecoder().decode([Debt].self, from: legacyData)
+                    // Migrate to encrypted storage
+                    migrateToEncrypted()
+                    #if DEBUG
+                    print("[DebtTracker] Migrated UserDefaults data to encrypted storage")
+                    #endif
+                } catch {
+                    #if DEBUG
+                    print("[DebtTracker] Failed to decode legacy UserDefaults data: \(error)")
+                    #endif
+                    debts = sampleDebts
+                }
+            } else {
+                debts = sampleDebts
+            }
         }
 
+        // Only subscribe to iCloud KVS notifications in normal (non-demo) mode.
+        // In screenshot mode the store is in-memory; subscribing with object:nil
+        // would still fire on NSUbiquitousKeyValueStore.default changes and
+        // overwrite the demo debts with the user's real debt names.
+        guard !isScreenshotMode else { return }
         NotificationCenter.default.addObserver(self, selector: #selector(notificationFromCloud(notification:)), name: NSUbiquitousKeyValueStore.didChangeExternallyNotification, object: nil)
 
         // Check for automatic key rotation after loading data
