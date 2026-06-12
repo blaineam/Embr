@@ -4,6 +4,34 @@ All notable changes to Embr are documented here.
 
 ## [Unreleased]
 
+### Added
+- **Watch complications now show real payoff data per family** (previously
+  every family rendered the same generic content). Circular: payoff
+  progress ring with a flame + "%" stacked center. Corner: progress ring
+  with the days-until-due countdown ("Due today" / "Due tomorrow" /
+  "Due in N days") curving along the dial edge, falling back to "% paid".
+  Rectangular: balance-left + % header, mini progress bar, and a
+  next-payment line ("Next $150 · Jun 15", else the projected debt-free
+  date). Inline: "Next: $150 · Jun 15". Every label comes from the new
+  `Shared/WatchComplicationFormat` (pure, locale-pinned, unit-tested under
+  the coverage gate), the empty state is a dignified flame + "Embr" on
+  every family, and the flame stays `widgetAccentable`/template-safe on
+  tinted and monochrome faces.
+- **Siri takes the payment amount — and the debt — in one utterance**:
+  "Log a fifty dollar payment in Embr", "Pay $200 toward Car Loan in
+  Embr", "When will Car Loan be paid off in Embr". App Shortcut phrases
+  can only interpolate enums/entities (never raw numbers), so
+  `AddPaymentIntent.amount` is now an optional `PaymentAmountEntity`:
+  Siri's `\(\.$amount)` vocabulary trains on common denominations plus
+  each active debt's regular payment, and its `EntityStringQuery` resolves
+  arbitrary CUSTOM amounts typed or spoken in follow-ups. The
+  parameterless phrases remain — without an amount the intent logs the
+  debt's regular (default/minimum) payment and only asks when none is
+  configured. The parameter vocabulary is re-pushed through the existing
+  deferred `AppShortcutsRegistrar` burst (the linkd first-launch lesson),
+  and `AppShortcutsMetadataTests` now pin the `${amount}`/`${debt}` phrase
+  tokens plus the surviving parameterless variants.
+
 ### Fixed
 - **Siri voice invocation: App Shortcuts registration raced first-launch
   indexing** (root cause of the persistent "Embr hasn't added support for
@@ -41,6 +69,11 @@ All notable changes to Embr are documented here.
   new phrases.
 
 ### Internal
+- **Build 7**: `CURRENT_PROJECT_VERSION` 6 → 7 across all shipping
+  targets/configs (app, Widgets, Watch app, Watch widgets).
+- **Local CI wrapper**: `scripts/local-ci-archive.sh` thin wrapper over the
+  shared `_shared/local-ci-archive.sh` (per-project tweaks live in
+  `.local-ci.conf`).
 - **Build 6**: `CURRENT_PROJECT_VERSION` 5 → 6 across all shipping
   targets/configs (app, Widgets, Watch app, Watch widgets).
 - **App Shortcuts test hardening**: `AppShortcutsMetadataTests` now also
