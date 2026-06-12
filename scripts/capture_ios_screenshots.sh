@@ -59,8 +59,11 @@ mute_off() {
 trap mute_off EXIT
 
 # ── Build (shared for both simulators) ───────────────────────────────────
-IPHONE_UDID="$(cap_resolve_udid "$IPHONE_NAME")"
-IPAD_UDID="$(cap_resolve_udid "$IPAD_NAME")"
+# EMBR_IPHONE_UDID / EMBR_IPAD_UDID override name resolution so captures can
+# run on dedicated simulators (shared-name sims get dirtied by other apps'
+# permission prompts when several automation jobs run at once).
+IPHONE_UDID="${EMBR_IPHONE_UDID:-$(cap_resolve_udid "$IPHONE_NAME")}"
+IPAD_UDID="${EMBR_IPAD_UDID:-$(cap_resolve_udid "$IPAD_NAME")}"
 
 echo "==> Building $SCHEME for iOS Simulator…"
 DERIVED="$PROJECT_ROOT/build/screenshots-ios-dd"
@@ -134,6 +137,12 @@ ipad_shot()   { cap_screenshot "$IPAD_UDID" "$IPAD_OUT/$1.png" 5; }
 
 # 1. Dashboard: wide iPad layout (HStack: chart left, debt list right)
 ipad_launch dashboard; ipad_shot 01-dashboard
+
+# 2. Payoff: projection chart in debt detail sheet
+ipad_launch payoff; ipad_shot 02-payoff
+
+# 3. Add payment: update-balance alert pre-opened
+ipad_launch addpayment; cap_screenshot "$IPAD_UDID" "$IPAD_OUT/03-addpayment.png" 4
 
 cap_teardown "$IPAD_UDID" "$BUNDLE_ID"
 
