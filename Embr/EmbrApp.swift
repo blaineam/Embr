@@ -112,7 +112,7 @@ enum AppScreenshotMode {
             Debt(name: "Student Loan",  balance: 11900, interestRate: 4.8,
                  monthlyPayment: 180,  startingBalance: 21500, dueDate: 22),
         ]
-        return DebtTracker(demoDebts, store: ScreenshotKeyValueStore())
+        return DebtTracker(demoDebts, store: ScreenshotKeyValueStore(), demoMode: true)
     }
 
     /// Root view for the requested scene.

@@ -4,6 +4,34 @@ All notable changes to Embr are documented here.
 
 ## [Unreleased]
 
+### Internal
+- **`DebtTracker` demo mode is an explicit flag, not a type sniff.** The
+  screenshot rig used to be detected as "any store that isn't
+  `NSUbiquitousKeyValueStore`", so the injected `MockKeyValueStore` in
+  `EmbrTests` was misread as demo mode: the tracker skipped
+  `store.synchronize()` and never loaded persisted debts, failing 3 of 294
+  tests. `init` now takes `demoMode:` and the screenshot rigs pass it
+  explicitly; the KVS-notification and key-rotation wiring stays gated on the
+  real iCloud store so injected doubles remain hermetic.
+  **No user-facing effect** — in shipping code the store is always
+  `NSUbiquitousKeyValueStore.default`, so the old type check already resolved
+  to the correct (non-demo) branch for every real user, and demo mode is
+  unreachable without the `-EmbrScreenshotScene` launch argument. The defect
+  was introduced after build 8 and therefore never reached the App Store.
+- **Coverage gate wired into Soren** (`coverage` suite, min 75%). Fixed two
+  defects that previously made it unrunnable: it now resolves a concrete
+  simulator UDID (identically-named devices across three iOS runtimes made the
+  destination ambiguous) and signs with the team instead of forcing
+  `CODE_SIGNING_REQUIRED=NO` (unsigned, the keychain-backed encryption tests
+  fail spuriously). Skips cleanly when no simulator or signing identity exists.
+
+## [1.2.0] — 2026-06-12 (builds 4–8)
+
+> These changes shipped to users. Build 8 is the build attached to the live
+> 1.2.0 on the App Store (uploaded 2026-06-12, READY_FOR_SALE). This section
+> was mislabelled `[Unreleased]` until 2026-07-18 even though every item in it
+> was already in customers' hands — do not read it as a pending backlog.
+
 ### Added
 - **Watch complications now show real payoff data per family** (previously
   every family rendered the same generic content). Circular: payoff
@@ -183,7 +211,7 @@ All notable changes to Embr are documented here.
 - **Watch add-payment layout**: the debt name no longer collides with the
   "Amount" navigation title on the crown amount screen.
 
-## [1.2.0] — 2026-06-11
+## [1.2.0] — 2026-06-11 (build 3, initial 1.2.0 submission)
 
 ### Added
 - **App Intents / Shortcuts**: Log a payment, get a debt's balance or payoff

@@ -53,40 +53,31 @@ export default {
       extraArgs: ['-only-testing:EmbrTests', '-parallel-testing-enabled', 'NO'],
       description: 'EmbrTests — payoff math, encryption, KVS sync, widgets, watch VM',
     },
-    // KNOWN RED (3 of 294, pre-existing, deterministic — NOT flaky, NOT caused by
-    // this wiring). DebtTrackerTests.testInitialization_CallsSynchronize,
-    // .testInitialization_LoadsFromStore and .testSave_MultipleDebts_AllPersisted
-    // cannot pass against today's app code. Root cause is one line in
-    // Shared/DebtTracker.swift:98 —
-    //     let isScreenshotMode = !(store is NSUbiquitousKeyValueStore)
-    // Screenshot/demo mode is inferred from the store's TYPE, so ANY injected store
-    // — including EmbrTests' MockKeyValueStore — is treated as demo mode. In that
-    // branch DebtTracker never calls store.synchronize() and never loads persisted
-    // debts, so the three assertions (synchronizeCalled, and 3 debts loaded back)
-    // are unreachable by construction. The tests are asserting the CORRECT
-    // behaviour; the type-sniffing is the bug. The fix is an explicit demo/screenshot
-    // FLAG on the initializer instead of a type check.
+    // ── The app-logic coverage ratchet (min 75% — the strictest of these apps, and
+    //    right for a financial calculator), and also the archive-time gate
+    //    (.local-ci.conf PREBUILD_CMD) — same script, one source of truth, so a drop
+    //    is caught here rather than at archive time. It runs EmbrTests a second time
+    //    with coverage on; that duplicate run is the price of the ratchet and is why
+    //    it is a separate suite rather than folded into `unit`.
     //
-    // Deliberately NOT skipped: unlike Luma's Photos hang, these fail fast and
-    // terminate, so the gate still works — it is correctly reporting a real defect.
-    // Embr will not go release-green until DebtTracker's mode detection is fixed.
-
-    // ── NOT WIRED: scripts/coverage-check.sh (app-logic coverage ratchet, min 75%
-    //    — the strictest of these four apps, and right for a financial calculator).
-    //    It is still the archive-time gate via .local-ci.conf PREBUILD_CMD, but it
-    //    is not a soren suite because it would fail here for two environmental
-    //    reasons that have nothing to do with the code:
-    //      1. it picks its simulator with `simctl list … | grep iPhone | head -1`
-    //         and passes it to xcodebuild by NAME with no OS pin — this machine has
+    //    Two defects had to be fixed in the script before it could be wired in:
+    //      1. it picked its simulator with `simctl list … | grep iPhone | head -1`
+    //         and passed it to xcodebuild by NAME with no OS pin — this machine has
     //         three iOS runtimes exposing identically-named devices, so the
-    //         destination is ambiguous and the run hangs or dies with
-    //         "Mach error -308 (ipc/mig) server died";
-    //      2. it forces CODE_SIGNING_REQUIRED=NO, which is exactly the unsigned
-    //         keychain trap described on the `unit` suite above — 10 encryption and
-    //         persistence tests fail before coverage is ever computed.
-    //    Fix both in the script (pin OS=latest, sign with the team) and this becomes
-    //    a legitimate third suite. The same defect exists in Deepsi's and
-    //    Mi Speaks's copies of the script.
+    //         destination was ambiguous and the run hung or died with
+    //         "Mach error -308 (ipc/mig) server died". It now resolves a concrete
+    //         device UDID, which is unambiguous by construction.
+    //      2. it forced CODE_SIGNING_REQUIRED=NO — exactly the unsigned keychain trap
+    //         described on the `unit` suite above, failing 10 encryption and
+    //         persistence tests before coverage was ever computed. It now signs with
+    //         team 8ZVSPZYSVF, and skips cleanly (exit 0) when the machine has no
+    //         codesigning identity at all, so the archive pipeline still works
+    //         elsewhere.
+    coverage: {
+      type: 'cmd',
+      cmd: './scripts/coverage-check.sh',
+      description: 'app-logic coverage ratchet (min 75%)',
+    },
 
     // ── The UI suite: page-object-driven XCUITests (EmbrUITests/{Pages,Flows,Helpers})
     //    covering add/edit/delete debt, the context menu, the zero-balance
@@ -126,5 +117,5 @@ export default {
   // must stay readable across a rotation. Those tests live in EmbrTests.
   migration: ['unit'],
 
-  release: { requireGreen: ['unit', 'ui'] },
+  release: { requireGreen: ['unit', 'ui', 'coverage'] },
 };

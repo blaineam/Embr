@@ -82,7 +82,11 @@ class DebtTracker: ObservableObject {
     /// Legacy storage key for unencrypted debt data (for migration)
     private let legacyDebtsKey = "EmbrDebts"
 
-    init(_ sampleDebts: [Debt] = [], store: KeyValueStoreProtocol = NSUbiquitousKeyValueStore.default, snapshotStore: WidgetSnapshotStore? = nil) {
+    /// - Parameter demoMode: `true` only for the screenshot/demo rigs. In demo
+    ///   mode `sampleDebts` ARE the data: nothing is loaded from the store and
+    ///   no iCloud KVS notification is observed. Callers that inject a test
+    ///   double must leave this `false` so the normal persistence path runs.
+    init(_ sampleDebts: [Debt] = [], store: KeyValueStoreProtocol = NSUbiquitousKeyValueStore.default, snapshotStore: WidgetSnapshotStore? = nil, demoMode: Bool = false) {
         self.store = store
         self.snapshotStore = snapshotStore
 
@@ -91,13 +95,9 @@ class DebtTracker: ObservableObject {
         let scheduleString = store.string(forKey: "EmbrExtraPaymentSchedule") ?? ""
         self.extraPaymentSchedule = ExtraPaymentSchedule(rawValue: scheduleString) ?? .monthly
 
-        // In screenshot/demo mode (ScreenshotKeyValueStore), skip all
-        // persistent-storage loading — sampleDebts ARE the data. This also
-        // prevents the NSUbiquitousKeyValueStore KVS notification from racing
-        // and overwriting the demo debts with the user's real debt names.
-        let isScreenshotMode = !(store is NSUbiquitousKeyValueStore)
-
-        if isScreenshotMode {
+        // In screenshot/demo mode, skip all persistent-storage loading —
+        // sampleDebts ARE the data.
+        if demoMode {
             debts = sampleDebts
         } else {
             store.synchronize()
@@ -151,10 +151,17 @@ class DebtTracker: ObservableObject {
         }
 
         // Only subscribe to iCloud KVS notifications in normal (non-demo) mode.
-        // In screenshot mode the store is in-memory; subscribing with object:nil
+        // In demo mode the store is in-memory; subscribing with object:nil
         // would still fire on NSUbiquitousKeyValueStore.default changes and
         // overwrite the demo debts with the user's real debt names.
-        guard !isScreenshotMode else { return }
+        guard !demoMode else { return }
+
+        // The remaining wiring only makes sense against the real iCloud-backed
+        // store: the notification is posted by NSUbiquitousKeyValueStore, and
+        // automatic key rotation re-encrypts genuinely persisted data. Injected
+        // test doubles get the full load/save path above but stay hermetic —
+        // no NotificationCenter registration, no keychain key rotation.
+        guard store is NSUbiquitousKeyValueStore else { return }
         NotificationCenter.default.addObserver(self, selector: #selector(notificationFromCloud(notification:)), name: NSUbiquitousKeyValueStore.didChangeExternallyNotification, object: nil)
 
         // Check for automatic key rotation after loading data
