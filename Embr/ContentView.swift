@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import MillerKit
 import Charts
 
 struct ContentView: View {
@@ -165,6 +166,9 @@ struct ContentView: View {
                                     .buttonStyle(.plain)
                                 }
                             }
+
+                            SupportSection(app: .embr)
+                            LoveThisAppSection(app: .embr)
                         }
                         .listStyle(.plain)
                     }

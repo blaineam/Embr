@@ -6,6 +6,13 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		521FE740FC8CEE602824065B /* MillerKit in Frameworks */ = {isa = PBXBuildFile; productRef = BC939693D8987D0D697AA4A7 /* MillerKit */; };
+		DDAA00000000000000000072 /* EmbrWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = DDAA00000000000000000001 /* EmbrWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		DDAA00000000000000000074 /* EmbrWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = DDAA00000000000000000002 /* EmbrWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		DDAA00000000000000000076 /* EmbrWatchWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = DDAA00000000000000000003 /* EmbrWatchWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+/* End PBXBuildFile section */
+
 /* Begin PBXContainerItemProxy section */
 		AABB11112CA7840F007C9A83 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -80,12 +87,6 @@
 		};
 /* End PBXCopyFilesBuildPhase section */
 
-/* Begin PBXBuildFile section */
-		DDAA00000000000000000072 /* EmbrWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = DDAA00000000000000000001 /* EmbrWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
-		DDAA00000000000000000074 /* EmbrWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = DDAA00000000000000000002 /* EmbrWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
-		DDAA00000000000000000076 /* EmbrWatchWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = DDAA00000000000000000003 /* EmbrWatchWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
-/* End PBXBuildFile section */
-
 /* Begin PBXFileReference section */
 		0D51DA852CA7840F007C9A83 /* Embr.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Embr.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		AABB33332CA7840F007C9A83 /* EmbrTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = EmbrTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -130,16 +131,22 @@
 		};
 		AABB55552CA7840F007C9A83 /* EmbrTests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+			);
 			path = EmbrTests;
 			sourceTree = "<group>";
 		};
 		AABB66662CA7840F007C9A83 /* EmbrUITests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+			);
 			path = EmbrUITests;
 			sourceTree = "<group>";
 		};
 		DDAA00000000000000000011 /* Shared */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+			);
 			path = Shared;
 			sourceTree = "<group>";
 		};
@@ -153,6 +160,8 @@
 		};
 		DDAA00000000000000000013 /* EmbrWatch */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+			);
 			path = EmbrWatch;
 			sourceTree = "<group>";
 		};
@@ -171,6 +180,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				521FE740FC8CEE602824065B /* MillerKit in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -264,10 +274,53 @@
 			);
 			name = Embr;
 			packageProductDependencies = (
+				BC939693D8987D0D697AA4A7 /* MillerKit */,
 			);
 			productName = Embr;
 			productReference = 0D51DA852CA7840F007C9A83 /* Embr.app */;
 			productType = "com.apple.product-type.application";
+		};
+		AABB99992CA7840F007C9A83 /* EmbrTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = AABBAAAA2CA7840F007C9A83 /* Build configuration list for PBXNativeTarget "EmbrTests" */;
+			buildPhases = (
+				AABBBBBB2CA7840F007C9A83 /* Sources */,
+				AABB77772CA7840F007C9A83 /* Frameworks */,
+				AABBCCCC2CA7840F007C9A83 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				AABBDDDD2CA7840F007C9A83 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				AABB55552CA7840F007C9A83 /* EmbrTests */,
+			);
+			name = EmbrTests;
+			productName = EmbrTests;
+			productReference = AABB33332CA7840F007C9A83 /* EmbrTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		AABBEEEE2CA7840F007C9A83 /* EmbrUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = AABBFFFF2CA7840F007C9A83 /* Build configuration list for PBXNativeTarget "EmbrUITests" */;
+			buildPhases = (
+				AACC00002CA7840F007C9A83 /* Sources */,
+				AABB88882CA7840F007C9A83 /* Frameworks */,
+				AACC11112CA7840F007C9A83 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				AACC22222CA7840F007C9A83 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				AABB66662CA7840F007C9A83 /* EmbrUITests */,
+			);
+			name = EmbrUITests;
+			productName = EmbrUITests;
+			productReference = AABB44442CA7840F007C9A83 /* EmbrUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
 		};
 		DDAA00000000000000000021 /* EmbrWidgets */ = {
 			isa = PBXNativeTarget;
@@ -286,8 +339,6 @@
 				DDAA00000000000000000011 /* Shared */,
 			);
 			name = EmbrWidgets;
-			packageProductDependencies = (
-			);
 			productName = EmbrWidgets;
 			productReference = DDAA00000000000000000001 /* EmbrWidgets.appex */;
 			productType = "com.apple.product-type.app-extension";
@@ -311,8 +362,6 @@
 				DDAA00000000000000000011 /* Shared */,
 			);
 			name = EmbrWatch;
-			packageProductDependencies = (
-			);
 			productName = EmbrWatch;
 			productReference = DDAA00000000000000000002 /* EmbrWatch.app */;
 			productType = "com.apple.product-type.application";
@@ -334,57 +383,9 @@
 				DDAA00000000000000000011 /* Shared */,
 			);
 			name = EmbrWatchWidgets;
-			packageProductDependencies = (
-			);
 			productName = EmbrWatchWidgets;
 			productReference = DDAA00000000000000000003 /* EmbrWatchWidgets.appex */;
 			productType = "com.apple.product-type.app-extension";
-		};
-		AABB99992CA7840F007C9A83 /* EmbrTests */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = AABBAAAA2CA7840F007C9A83 /* Build configuration list for PBXNativeTarget "EmbrTests" */;
-			buildPhases = (
-				AABBBBBB2CA7840F007C9A83 /* Sources */,
-				AABB77772CA7840F007C9A83 /* Frameworks */,
-				AABBCCCC2CA7840F007C9A83 /* Resources */,
-			);
-			buildRules = (
-			);
-			dependencies = (
-				AABBDDDD2CA7840F007C9A83 /* PBXTargetDependency */,
-			);
-			fileSystemSynchronizedGroups = (
-				AABB55552CA7840F007C9A83 /* EmbrTests */,
-			);
-			name = EmbrTests;
-			packageProductDependencies = (
-			);
-			productName = EmbrTests;
-			productReference = AABB33332CA7840F007C9A83 /* EmbrTests.xctest */;
-			productType = "com.apple.product-type.bundle.unit-test";
-		};
-		AABBEEEE2CA7840F007C9A83 /* EmbrUITests */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = AABBFFFF2CA7840F007C9A83 /* Build configuration list for PBXNativeTarget "EmbrUITests" */;
-			buildPhases = (
-				AACC00002CA7840F007C9A83 /* Sources */,
-				AABB88882CA7840F007C9A83 /* Frameworks */,
-				AACC11112CA7840F007C9A83 /* Resources */,
-			);
-			buildRules = (
-			);
-			dependencies = (
-				AACC22222CA7840F007C9A83 /* PBXTargetDependency */,
-			);
-			fileSystemSynchronizedGroups = (
-				AABB66662CA7840F007C9A83 /* EmbrUITests */,
-			);
-			name = EmbrUITests;
-			packageProductDependencies = (
-			);
-			productName = EmbrUITests;
-			productReference = AABB44442CA7840F007C9A83 /* EmbrUITests.xctest */;
-			productType = "com.apple.product-type.bundle.ui-testing";
 		};
 /* End PBXNativeTarget section */
 
@@ -418,6 +419,9 @@
 			);
 			mainGroup = 0D51DA7C2CA7840F007C9A83;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				41E735CB48CE05F5F1CA2B6C /* XCLocalSwiftPackageReference "MillerKit" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 0D51DA862CA7840F007C9A83 /* Products */;
 			projectDirPath = "";
@@ -555,8 +559,6 @@
 		0D51DA912CA78410007C9A83 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				GCC_TREAT_WARNINGS_AS_ERRORS = YES;
-				SWIFT_TREAT_WARNINGS_AS_ERRORS = YES;
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
 				CLANG_ANALYZER_NONNULL = YES;
@@ -601,6 +603,7 @@
 					"DEBUG=1",
 					"$(inherited)",
 				);
+				GCC_TREAT_WARNINGS_AS_ERRORS = YES;
 				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
 				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
 				GCC_WARN_UNDECLARED_SELECTOR = YES;
@@ -616,14 +619,13 @@
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_TREAT_WARNINGS_AS_ERRORS = YES;
 			};
 			name = Debug;
 		};
 		0D51DA922CA78410007C9A83 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				GCC_TREAT_WARNINGS_AS_ERRORS = YES;
-				SWIFT_TREAT_WARNINGS_AS_ERRORS = YES;
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
 				CLANG_ANALYZER_NONNULL = YES;
@@ -662,6 +664,7 @@
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu17;
 				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_TREAT_WARNINGS_AS_ERRORS = YES;
 				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
 				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
 				GCC_WARN_UNDECLARED_SELECTOR = YES;
@@ -675,6 +678,7 @@
 				SDKROOT = iphoneos;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_TREAT_WARNINGS_AS_ERRORS = YES;
 				VALIDATE_PRODUCT = YES;
 			};
 			name = Release;
@@ -1044,6 +1048,21 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		41E735CB48CE05F5F1CA2B6C /* XCLocalSwiftPackageReference "MillerKit" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../../Libraries/MillerKit;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		BC939693D8987D0D697AA4A7 /* MillerKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 41E735CB48CE05F5F1CA2B6C /* XCLocalSwiftPackageReference "MillerKit" */;
+			productName = MillerKit;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 0D51DA7D2CA7840F007C9A83 /* Project object */;
 }
