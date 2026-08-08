@@ -59,7 +59,7 @@ struct DebtEntity: AppEntity, IndexedEntity {
     var attributeSet: CSSearchableItemAttributeSet {
         let attributes = CSSearchableItemAttributeSet(contentType: .content)
         attributes.title = name
-        attributes.contentDescription = "Debt in Embr — \(Locale.current.currencySymbol ?? "$")\(String(format: "%.2f", balance)) remaining"
+        attributes.contentDescription = String(localized: "Debt in Embr — \(Locale.current.currencySymbol ?? "$")\(String(format: "%.2f", balance)) remaining")
         attributes.keywords = ["debt", "loan", "payoff", name]
         return attributes
     }

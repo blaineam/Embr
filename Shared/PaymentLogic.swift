@@ -18,9 +18,9 @@ enum PaymentError: LocalizedError, Equatable {
 
     var errorDescription: String? {
         switch self {
-        case .invalidAmount: return "The payment amount must be greater than zero."
-        case .debtNotFound: return "That debt could not be found."
-        case .alreadyPaidOff: return "That debt is already paid off."
+        case .invalidAmount: return String(localized: "The payment amount must be greater than zero.")
+        case .debtNotFound: return String(localized: "That debt could not be found.")
+        case .alreadyPaidOff: return String(localized: "That debt is already paid off.")
         }
     }
 }

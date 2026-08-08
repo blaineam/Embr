@@ -275,7 +275,7 @@ class DebtTracker: ObservableObject {
 
         var validatedDebt = debt
         if debt.name.isEmpty {
-            validatedDebt.name = "Unnamed Debt"
+            validatedDebt.name = String(localized: "Unnamed Debt")
         }
 
         if debt.startingBalance < debt.balance {
@@ -295,9 +295,9 @@ class DebtTracker: ObservableObject {
                 let allDebtsPayedOff = debts.allSatisfy { $0.balance <= 0.01 }
 
                 if allDebtsPayedOff {
-                    celebrationMessage = "You Did It!!! You're Debt Free!!!!"
+                    celebrationMessage = String(localized: "You Did It!!! You're Debt Free!!!!")
                 } else {
-                    celebrationMessage = "Congratulations on your progress towards debt freedom, keep up the great work!"
+                    celebrationMessage = String(localized: "Congratulations on your progress towards debt freedom, keep up the great work!")
                 }
                 showCelebration = true
             }
