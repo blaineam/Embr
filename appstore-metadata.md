@@ -36,11 +36,15 @@ https://wemiller.com/
 https://wemiller.com/privacy/
 
 ## whats_new
-Embr 1.2.0 lights up your wrist and your Shortcuts:
+Now fully localized in 8 languages: Simplified Chinese, Japanese, German, French, Spanish, Korean, Brazilian Portuguese, and Italian. Your whole debt payoff journey, from widgets to watch complications, now reads naturally in your language.
 
-• Watch complications now show real payoff data — progress rings, days until due, balance left, and your next payment on every complication family.
-• Siri payments in one sentence: "Pay $200 toward Car Loan in Embr" — custom amounts or your configured regular payment.
-• New home, lock screen, and watch widgets with payoff progress that deep-link straight into the right debt.
-• Find any debt with Spotlight search.
-• Faster, more reliable complication updates.
-• Bug fixes and polish throughout.
+New Feedback & Support:
+- Contact the developer directly from the app to ask a question or report an issue.
+- Spotted an awkward translation? Send translation feedback in one tap and help make Embr better in your language.
+
+Rating improvements:
+- The rate-Embr prompt now appears at a sensible moment and no longer disables itself forever after one dismissal.
+
+Also in this release:
+- Demo mode is now an explicit setting, so App Store screenshots can never leak into your real debt tracking.
+- Bug fixes and polish throughout.
