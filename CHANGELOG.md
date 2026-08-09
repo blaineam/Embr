@@ -2,6 +2,20 @@
 
 All notable changes to Embr are documented here.
 
+## v1.4.0 (build 10)
+
+Embr is a utility, and it was wired like a game: the only support surface was pinned to the bottom of the debt list, where most people never saw it.
+
+### Added
+- **An About & Support screen** (`AboutView`), presented from a new info button in the header. The header is the one piece of chrome present in every state, so support is now reachable on a fresh install with no debts, in landscape/iPad, and without scrolling past every debt card. It carries `MillerKit`'s `AboutSection` (version, privacy policy, app page), `SupportSection` (report a bug / suggest a feature / ask a question / translation feedback), and `LoveThisAppSection` (rate it, other apps).
+
+### Fixed
+- **The support and rating sections were effectively unreachable.** `SupportSection`/`LoveThisAppSection` were rendered only in `ContentView`'s portrait branch, at the tail of the debt `List`. That meant: nothing at all when `debtTracker.debts.isEmpty` (the empty state is a bare `VStack`), nothing in the landscape branch, and otherwise below every debt card. They've moved to `AboutView` and are gone from the list.
+- **The version can't go stale.** `AboutView` reads it via `MillerKit.AppVersion` from the app bundle rather than having a number typed in.
+
+### Changed
+- MillerKit 1.1.0, for `AboutSection` / `AppVersion` and a support catalog that's complete in all eight languages.
+
 ## [Unreleased]
 
 ### Internal

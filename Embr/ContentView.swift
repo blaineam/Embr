@@ -21,6 +21,7 @@ struct ContentView: View {
     @State private var presentPayDebt = false
     @State private var presentDeleteConfirmation = false
     @State private var showPaidOffDebts = false
+    @State private var showAbout = false
 
     /// Widget deep links that arrived before their debt was loaded (cold
     /// launch from a widget tap can beat the iCloud KVS sync). Drained from
@@ -45,7 +46,22 @@ struct ContentView: View {
         GeometryReader { proxy in
             VStack {
                 HStack(alignment: .center) {
-                    Color.clear.frame(width: 30, height: 30)
+                    // Was a 30×30 clear spacer, there only to keep the logo
+                    // centered. It's now the way into About & Support: the
+                    // header is the one piece of chrome on screen in every
+                    // state (empty, portrait, landscape), so support and the
+                    // rating ask stop depending on having debts and scrolling
+                    // past all of them.
+                    Button {
+                        showAbout = true
+                    } label: {
+                        Image(systemName: "info.circle")
+                            .imageScale(.large)
+                            .foregroundStyle(.tint)
+                    }
+                    .frame(width: 30, height: 30)
+                    .accessibilityLabel("About & Support")
+                    .accessibilityIdentifier("info.circle")
                     Spacer()
                     Image("logo")
                         .resizable()
@@ -167,8 +183,11 @@ struct ContentView: View {
                                 }
                             }
 
-                            SupportSection(app: .embr)
-                            LoveThisAppSection(app: .embr)
+                            // Support and the rating ask used to live here, at
+                            // the tail of the portrait list — below every debt
+                            // card, absent in landscape, absent on an empty
+                            // install. They're in AboutView now, one tap from
+                            // the header in every state.
                         }
                         .listStyle(.plain)
                     }
@@ -224,6 +243,9 @@ struct ContentView: View {
                     DebtDetailView(debt: debt, debtTracker: debtTracker)
 
                 })
+            .sheet(isPresented: $showAbout) {
+                AboutView()
+            }
             .overlay(
                 Group {
                     if debtTracker.showCelebration, let message = debtTracker.celebrationMessage {

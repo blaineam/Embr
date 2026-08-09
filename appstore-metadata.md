@@ -36,15 +36,14 @@ https://wemiller.com/
 https://wemiller.com/privacy/
 
 ## whats_new
-Now fully localized in 8 languages: Simplified Chinese, Japanese, German, French, Spanish, Korean, Brazilian Portuguese, and Italian. Your whole debt payoff journey, from widgets to watch complications, now reads naturally in your language.
+Support and ratings are now one tap away.
 
-New Feedback & Support:
-- Contact the developer directly from the app to ask a question or report an issue.
-- Spotted an awkward translation? Send translation feedback in one tap and help make Embr better in your language.
+Embr is a utility, and it was missing the one screen every utility needs. There's now an About & Support screen, reachable from the info button in the header on every screen — including a fresh install with no debts yet, and landscape on iPad.
 
-Rating improvements:
-- The rate-Embr prompt now appears at a sensible moment and no longer disables itself forever after one dismissal.
+From it you can:
+- Report a bug, suggest a feature, or ask a question — straight to the developer.
+- Send translation feedback if something reads awkwardly in your language.
+- Rate Embr, or see the other apps.
+- Check the app version, and read the privacy policy.
 
-Also in this release:
-- Demo mode is now an explicit setting, so App Store screenshots can never leak into your real debt tracking.
-- Bug fixes and polish throughout.
+Previously these lived at the very bottom of the debt list, below every card, and never appeared at all if you had no debts yet.
