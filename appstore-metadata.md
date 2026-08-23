@@ -47,3 +47,13 @@ From it you can:
 - Check the app version, and read the privacy policy.
 
 Previously these lived at the very bottom of the debt list, below every card, and never appeared at all if you had no debts yet.
+
+## availability
+<!-- Store policy — applied by: rocket territories "Embr" --apply   (_shared/rocket/docs/compliance.md)
+     monetised app — out of the EU (DSA trader status not declared), France (ANSSI crypto filing) and China (ICP filing) -->
+exclude: eu, france, china
+new_territories: yes
+
+## price
+<!-- Base-territory (USA) customer price — applied by: rocket price "Embr" --apply -->
+3.99
