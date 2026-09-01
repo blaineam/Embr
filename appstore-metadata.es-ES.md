@@ -29,17 +29,7 @@ Un agradecimiento especial a mi mejor amigo, Austin Buck, que creó los iconos d
 bola de nieve deudas,pagar deudas,planificador,gráfico,previsión,privado
 
 ## whats_new
-El soporte y las valoraciones están ahora a un solo toque.
-
-Embr es una utilidad y le faltaba la pantalla que toda utilidad necesita. Ya hay una pantalla de Información y soporte, accesible desde el botón de información de la cabecera en todas las pantallas, incluso en una instalación nueva sin deudas todavía y en horizontal en el iPad.
-
-Desde ella puedes:
-- Informar de un error, sugerir una función o hacer una consulta, directamente al desarrollador.
-- Enviar tus comentarios sobre la traducción si algo chirría en tu idioma.
-- Valorar Embr o descubrir las otras apps.
-- Consultar la versión de la app y leer la política de privacidad.
-
-Antes todo esto estaba al final de la lista de deudas, debajo de todas las tarjetas, y no aparecía en absoluto si aún no tenías ninguna deuda.
+Pequeñas correcciones y mejoras internas.
 
 ## marketing_url
 https://wemiller.com/apps/embr/

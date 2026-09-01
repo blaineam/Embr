@@ -16,6 +16,10 @@ Embr is a utility, and it was wired like a game: the only support surface was pi
 ### Changed
 - MillerKit 1.1.0, for `AboutSection` / `AppVersion` and a support catalog that's complete in all eight languages.
 
+## [1.4.1] — 2026-09-01
+
+Maintenance release: refreshed, fully localized App Store screenshots across all eight additional languages, and small under-the-hood refinements. The screenshot rig's demo mode also became an explicit flag (below).
+
 ## [Unreleased]
 
 ### Internal

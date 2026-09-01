@@ -129,6 +129,7 @@ if [ -n "$(cap_locales)" ]; then
     iphone_launch dashboard; cap_screenshot "$IPHONE_UDID" "$IPHONE_OUT/$LOCALE/01-hero-dark.png" 5
     xcrun simctl ui "$IPHONE_UDID" appearance light
     iphone_launch payoff;    cap_screenshot "$IPHONE_UDID" "$IPHONE_OUT/$LOCALE/02-payoff.png" 5
+    iphone_launch addpayment; cap_screenshot "$IPHONE_UDID" "$IPHONE_OUT/$LOCALE/03-addpayment.png" 4
     unset CAP_EXTRA_LAUNCH_ARGS
   done
 fi

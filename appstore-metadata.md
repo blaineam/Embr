@@ -36,17 +36,7 @@ https://wemiller.com/
 https://wemiller.com/privacy/
 
 ## whats_new
-Support and ratings are now one tap away.
-
-Embr is a utility, and it was missing the one screen every utility needs. There's now an About & Support screen, reachable from the info button in the header on every screen — including a fresh install with no debts yet, and landscape on iPad.
-
-From it you can:
-- Report a bug, suggest a feature, or ask a question — straight to the developer.
-- Send translation feedback if something reads awkwardly in your language.
-- Rate Embr, or see the other apps.
-- Check the app version, and read the privacy policy.
-
-Previously these lived at the very bottom of the debt list, below every card, and never appeared at all if you had no debts yet.
+Small fixes and refinements under the hood.
 
 ## availability
 <!-- Store policy — applied by: rocket territories "Embr" --apply   (_shared/rocket/docs/compliance.md)

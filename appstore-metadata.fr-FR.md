@@ -29,17 +29,7 @@ Un grand merci à mon meilleur ami, Austin Buck, qui a créé les icônes de l'a
 boule de neige,remboursement dettes,budget,dettes,échéancier,prévision,graphique,privé
 
 ## whats_new
-Assistance et évaluations : désormais à portée de doigt.
-
-Embr est un utilitaire, et il lui manquait l'écran indispensable à tout utilitaire. Un écran À propos et assistance fait donc son apparition, accessible depuis le bouton d'information de l'en-tête sur tous les écrans — y compris après une nouvelle installation, sans aucune dette enregistrée, et en mode paysage sur iPad.
-
-Depuis cet écran, vous pouvez :
-- Signaler un bug, suggérer une fonctionnalité ou poser une question — directement au développeur.
-- Envoyer vos remarques si une traduction sonne mal dans votre langue.
-- Noter Embr, ou découvrir les autres apps.
-- Consulter la version de l'app et lire la politique de confidentialité.
-
-Auparavant, ces options se cachaient tout en bas de la liste des dettes, sous la dernière carte, et n'apparaissaient tout simplement pas si vous n'aviez encore aucune dette.
+Petites corrections et améliorations internes.
 
 ## marketing_url
 https://wemiller.com/apps/embr/

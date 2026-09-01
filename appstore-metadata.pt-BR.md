@@ -29,17 +29,7 @@ Um agradecimento especial ao meu melhor amigo, Austin Buck, que criou os ícones
 bola de neve,quitar dívidas,pagar dívida,planejador,gráfico,previsão,orçamento,juros
 
 ## whats_new
-Suporte e avaliações agora ficam a um toque de distância.
-
-O Embr é um utilitário, e faltava nele a única tela que todo utilitário precisa ter. Agora existe uma tela Sobre e Suporte, acessível pelo botão de informações no cabeçalho de todas as telas — inclusive numa instalação nova, sem nenhuma dívida cadastrada, e no modo paisagem do iPad.
-
-Por ela você pode:
-- Relatar um problema, sugerir um recurso ou tirar uma dúvida — direto com o desenvolvedor.
-- Enviar feedback de tradução se algo soar estranho no seu idioma.
-- Avaliar o Embr ou conhecer os outros apps.
-- Conferir a versão do app e ler a política de privacidade.
-
-Antes, tudo isso ficava lá no fim da lista de dívidas, abaixo de todos os cartões, e nem aparecia se você ainda não tivesse nenhuma dívida.
+Pequenas correções e melhorias internas.
 
 ## marketing_url
 https://wemiller.com/apps/embr/

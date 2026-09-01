@@ -29,17 +29,7 @@ Un ringraziamento speciale al mio migliore amico, Austin Buck, che ha creato le 
 piano debiti,estinzione debiti,rimborso,pianificatore,grafico,previsione,privato
 
 ## whats_new
-Assistenza e valutazioni ora a portata di tocco.
-
-Embr è un'utility, e le mancava l'unica schermata che ogni utility deve avere. Ora c'è una schermata Info e assistenza, raggiungibile dal pulsante info nell'intestazione di ogni schermata — anche a installazione appena effettuata, senza debiti inseriti, e in orizzontale su iPad.
-
-Da lì puoi:
-- Segnalare un problema, proporre una funzionalità o fare una domanda — direttamente allo sviluppatore.
-- Inviare un feedback sulla traduzione se qualcosa nella tua lingua si legge male.
-- Valutare Embr o scoprire le altre app.
-- Controllare la versione dell'app e leggere l'informativa sulla privacy.
-
-Prima queste voci si trovavano in fondo all'elenco dei debiti, sotto ogni scheda, e non comparivano affatto se non avevi ancora inserito alcun debito.
+Piccole correzioni e miglioramenti interni.
 
 ## marketing_url
 https://wemiller.com/apps/embr/

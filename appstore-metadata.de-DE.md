@@ -34,17 +34,7 @@ Ein besonderer Dank geht an meinen besten Freund Austin Buck, der die App-Icons 
 Schuldenplaner,Schulden tilgen,Tilgungsplan,Schuldenabbau,Budget,Prognose,Diagramm,Finanzplaner
 
 ## whats_new
-Support und Bewertungen sind jetzt nur einen Tipp entfernt.
-
-Embr ist ein Utility – und ihm fehlte genau der eine Bildschirm, den jedes Utility braucht. Es gibt jetzt einen Bereich „Info & Support", erreichbar über die Info-Schaltfläche in der Kopfzeile auf jedem Bildschirm – auch bei einer frischen Installation ohne Schulden und im Querformat auf dem iPad.
-
-Von dort aus kannst du:
-- Einen Fehler melden, eine Funktion vorschlagen oder eine Frage stellen – direkt an den Entwickler.
-- Übersetzungs-Feedback senden, wenn etwas in deiner Sprache holprig klingt.
-- Embr bewerten oder die anderen Apps entdecken.
-- Die App-Version prüfen und die Datenschutzerklärung lesen.
-
-Bisher fand sich all das ganz unten in der Schuldenübersicht, unterhalb sämtlicher Karten – und tauchte gar nicht erst auf, wenn du noch keine Schulden erfasst hattest.
+Kleine Korrekturen und Verfeinerungen unter der Haube.
 
 ## marketing_url
 https://wemiller.com/apps/embr/
