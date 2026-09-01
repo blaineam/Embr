@@ -32,6 +32,12 @@ cd "$PROJECT_ROOT"
 source "$PROJECT_ROOT/../../_shared/screenshots/capture-lib.sh"
 
 BUNDLE_ID="com.blaineam.Embr"
+# iPadOS prints the FOREGROUND app's own name in the status bar — name it so
+# the OCR leak guard only rejects OTHER apps' names (Embr iPad legs were
+# false-positiving on their own name).
+export CAP_APP_NAME="Embr"
+# Narrow the OCR leak-guard band (Kern precedent): the dashboard's top stats ("Lt:6") enter the default 6% strip.
+export CAP_STATUSBAR_STRIP=0.03
 SCHEME="Embr"
 PROJECT="Embr.xcodeproj"
 ROUTE_FLAG="EmbrScreenshotScene"
@@ -112,6 +118,20 @@ iphone_launch payoff; iphone_shot 02-payoff
 
 # 3. Add payment: update-balance alert pre-opened (light)
 iphone_launch addpayment; cap_screenshot "$IPHONE_UDID" "$IPHONE_OUT/03-addpayment.png" 4
+
+# Localized hero captures (CAP_LOCALES=big8) → iphone-17-pro/<locale>/
+if [ -n "$(cap_locales)" ]; then
+  for LOCALE in $(cap_locales); do
+    echo "  — locale $LOCALE"
+    mkdir -p "$IPHONE_OUT/$LOCALE"
+    export CAP_EXTRA_LAUNCH_ARGS="$(cap_locale_args "$LOCALE")"
+    xcrun simctl ui "$IPHONE_UDID" appearance dark
+    iphone_launch dashboard; cap_screenshot "$IPHONE_UDID" "$IPHONE_OUT/$LOCALE/01-hero-dark.png" 5
+    xcrun simctl ui "$IPHONE_UDID" appearance light
+    iphone_launch payoff;    cap_screenshot "$IPHONE_UDID" "$IPHONE_OUT/$LOCALE/02-payoff.png" 5
+    unset CAP_EXTRA_LAUNCH_ARGS
+  done
+fi
 
 cap_teardown "$IPHONE_UDID" "$BUNDLE_ID"
 
