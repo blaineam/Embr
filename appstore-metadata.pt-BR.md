@@ -5,7 +5,7 @@
      source-hashes: name=34d4745b117b subtitle=5e15de1aaae0 description=6b9eb6436d1d keywords=6ac867aaee26 whats_new=545877ef42d6 -->
 
 ## name
-Embr - Queime suas Dívidas
+Embr Queime suas Dívidas
 
 ## subtitle
 Planejador de dívidas

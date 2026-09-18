@@ -3,7 +3,7 @@
 <!-- Pulled from App Store Connect. Edit, then: rocket meta Embr -->
 
 ## name
-Embr - Burn Your Debts
+Embr Burn Your Debts
 
 ## subtitle
 Debt payoff planner
