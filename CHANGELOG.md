@@ -22,6 +22,13 @@ Maintenance release: refreshed, fully localized App Store screenshots across all
 
 ## [Unreleased]
 
+### Fixed
+- Apple's **Files** and **Shortcuts** apps are now called by their local names in
+  every translation (文件 / Dateien / Fichiers…, 快捷指令 / Kurzbefehle /
+  Raccourcis…). The translation tool had treated both as untranslatable brand
+  names, but Apple ships them translated, so strings like "从 Files 打开" didn't
+  match what people see on their home screen.
+
 ### Internal
 - **`DebtTracker` demo mode is an explicit flag, not a type sniff.** The
   screenshot rig used to be detected as "any store that isn't

@@ -4303,52 +4303,52 @@
     },
     "Returns all of your debts so they can be used in other Shortcuts actions.": {
       "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "返回你的所有债务，以便在其他 Shortcuts 操作中使用。"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ほかの Shortcuts アクションで使用できるように、すべての借金を返します。"
-          }
-        },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gibt alle deine Schulden zurück, damit sie in anderen Shortcuts-Aktionen verwendet werden können."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Renvoie toutes vos dettes afin qu'elles puissent être utilisées dans d'autres actions Shortcuts."
+            "value": "Gibt alle deine Schulden zurück, damit sie in anderen Kurzbefehl-Aktionen verwendet werden können."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Devuelve todas tus deudas para que puedas usarlas en otras acciones de Shortcuts."
+            "value": "Devuelve todas tus deudas para poder usarlas en otras acciones de Atajos."
           }
         },
-        "ko": {
+        "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "모든 부채를 반환하여 다른 Shortcuts 동작에서 사용할 수 있도록 합니다."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Retorna todas as suas dívidas para que possam ser usadas em outras ações do Shortcuts."
+            "value": "Renvoie toutes vos dettes pour les utiliser dans d'autres actions Raccourcis."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Restituisce tutti i tuoi debiti, in modo da poterli usare in altre azioni Shortcuts."
+            "value": "Restituisce tutti i tuoi debiti per poterli usare in altre azioni dei Comandi rapidi."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すべての負債を返し、他のショートカットのアクションで使用できるようにします。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모든 부채를 반환하여 다른 단축어 동작에서 사용할 수 있도록 합니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retorna todas as suas dívidas para que possam ser usadas em outras ações dos Atalhos."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "返回你的所有债务，以便在其他快捷指令操作中使用。"
           }
         }
       }
@@ -5083,34 +5083,34 @@
     },
     "That setting is private and can't be read from Shortcuts.": {
       "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "该设置项为私密内容，无法通过 Shortcuts 读取。"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "その設定は非公開のため、Shortcuts から読み取れません。"
-          }
-        },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Diese Einstellung ist privat und kann nicht über Shortcuts gelesen werden."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ce paramètre est privé et ne peut pas être lu depuis Shortcuts."
+            "value": "Diese Einstellung ist privat und kann nicht aus Kurzbefehle gelesen werden."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ese ajuste es privado y no se puede leer desde Shortcuts."
+            "value": "Ese ajuste es privado y no se puede leer desde Atajos."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce réglage est privé et illisible depuis Raccourcis."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questa impostazione è privata e non può essere letta dai Comandi rapidi."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この設定は非公開のため、ショートカットから読み取れません。"
           }
         },
         "ko": {
@@ -5122,13 +5122,13 @@
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Esse ajuste é privado e não pode ser lido pelo Shortcuts."
+            "value": "Essa configuração é privada e não pode ser lida pelos Atalhos."
           }
         },
-        "it": {
+        "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "Questa impostazione è privata e non può essere letta da Shortcuts."
+            "value": "该设置为私密内容，快捷指令无法读取。"
           }
         }
       }
