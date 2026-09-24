@@ -40,13 +40,13 @@ struct ChartView: View {
                                    Text(item.month, format: .dateTime.month().year())
                                                .font(.headline)
                                    
-                                   Text("Balance" + (dataCollection.data.filter({$0.month == item.month}).count > 1 ? "s" : ""))
+                                   Text(dataCollection.data.filter({$0.month == item.month}).count > 1 ? "Balances" : "Balance")
                                                .font(.headline)
                                            Divider()
                                    
                                    ForEach(dataCollection.data.filter({$0.month == item.month})) { point in
                                                
-                                       Text("\(point.category.rawValue)")
+                                       Text(point.category.localizedName)
                                        Text("\(point.amount, format: .currency(code: currencyRegion))")
                                     }
                                 }.padding()
@@ -66,8 +66,8 @@ struct ChartView: View {
         // audit on the card background. Use primary-colored labels instead.
         .chartLegend(position: .bottom, alignment: .leading) {
             HStack(spacing: 12) {
-                legendItem(ChartCategory.payingExtra.rawValue, color: .blue)
-                legendItem(ChartCategory.payingMinimums.rawValue, color: .green)
+                legendItem(ChartCategory.payingExtra.localizedName, color: .blue)
+                legendItem(ChartCategory.payingMinimums.localizedName, color: .green)
             }
         }
         .chartYAxis {

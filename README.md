@@ -9,6 +9,7 @@ It features:
 * Siri & Shortcuts support — log payments and look up balances hands-free
 * Home screen and lock screen widgets for payoff progress and the next payment due — Ember Glow themed, with tappable per-debt rows that deep link straight to each debt's details
 * An Apple Watch app with payoff rings, a Smart Stack complication, and payment logging from the wrist
+* Available in English, Simplified Chinese, Japanese, German, French, Spanish, Korean, Brazilian Portuguese and Italian — on iPhone, iPad, Apple Watch and in the widgets
 
 Simple add the details about your debts in the app and instantly see two possible payoff plans to help motivate you to get out of debt fast.
 Want to focus on an individual debt first, drag and reorder the debts around and see the calculations instantly update.
@@ -27,6 +28,18 @@ The "Paying Extra" plan uses the order of your debts and carries the minnimum mo
 | `EmbrWatch/` | watchOS app | Progress rings + Digital Crown payment flow |
 | `EmbrWatchWidgets/` | watchOS widget extension | Smart Stack / complication families |
 | `EmbrTests/`, `EmbrUITests/` | tests | Run with `xcodebuild test -scheme Embr` (parallel testing off) |
+
+Localization: one String Catalog, `Embr/Localizable.xcstrings`, is a member of
+all four targets (app, widgets, watch app, watch widgets) — a bundle without it
+renders English. Values persisted as English identifiers (payment schedules,
+chart series) are shown through `Shared/LocalizedDisplay.swift`, never via
+`rawValue`.
+
+App Store screenshots: `./scripts/update-screenshots.sh --no-upload` runs both
+capture rigs (watch, then iPhone + iPad) and captures the complete scene set in
+every listing language (`screenshots/<device>/<locale>/`). Point the rigs at
+dedicated simulators with `EMBR_WATCH_UDID`, `EMBR_IPHONE_UDID` and
+`EMBR_IPAD_UDID`.
 
 Data flow: debts are AES-GCM encrypted and synced through iCloud Key-Value
 Storage; the encryption key lives in iCloud Keychain (shared with the watch

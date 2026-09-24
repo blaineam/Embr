@@ -101,10 +101,15 @@ struct TotalProgressRingView: View {
                         Text("paid")
                             .font(.caption2)
                             .foregroundStyle(.secondary)
+                            // Longer translations ("remboursé") must stay
+                            // inside the ring's 64pt opening.
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.6)
+                            .frame(maxWidth: 58)
                     }
                 }
                 .frame(width: 84, height: 84)
-                Text("\(currency)\(balance, specifier: "%.0f") to go")
+                Text("\(balance.embrWholeCurrencyText) to go")
                     .font(.caption2)
                     .foregroundStyle(.secondary)
             }
@@ -138,7 +143,7 @@ struct DebtRingRowView: View {
                 Text(debt.name)
                     .font(.caption)
                     .lineLimit(1)
-                Text("\(currency)\(debt.balance, specifier: "%.2f")")
+                Text(verbatim: debt.balance.embrCurrencyText)
                     .font(.caption2)
                     .foregroundStyle(.secondary)
             }

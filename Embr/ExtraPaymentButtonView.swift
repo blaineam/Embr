@@ -26,7 +26,10 @@ struct ExtraPaymentButtonView: View {
             if debtTracker.getExtraPayment().isZero {
                 Text("With extra payments, you can pay off your debts faster.")
             } else {
-                Text("Your extra \(debtTracker.extraPaymentSchedule.rawValue.lowercased()) payment of \(debtTracker.getExtraPayment(), specifier: currency + "%.2f") will allow you to pay off your debts at least \(debtTracker.calculatePayOffImprovement()) early.")
+                Text(debtTracker.extraPaymentSchedule.improvementSentence(
+                    amount: debtTracker.getExtraPayment().embrCurrencyText,
+                    improvement: debtTracker.calculatePayOffImprovement()
+                ))
             }
         }
         .frame(maxWidth: .infinity).padding().background(Color(uiColor: .secondarySystemBackground)).cornerRadius(10)
@@ -50,7 +53,7 @@ struct ExtraPaymentButtonView: View {
                             .font(.headline)
                         Picker("Schedule", selection: $selectedSchedule) {
                             ForEach(ExtraPaymentSchedule.allCases, id: \.self) { schedule in
-                                Text(schedule.rawValue).tag(schedule)
+                                Text(schedule.localizedName).tag(schedule)
                             }
                         }
                         .pickerStyle(SegmentedPickerStyle())

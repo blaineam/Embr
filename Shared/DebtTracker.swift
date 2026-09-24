@@ -408,9 +408,14 @@ class DebtTracker: ObservableObject {
         #if DEBUG
         print([earliestDate, latestDate])
         #endif
-        let formatter = RelativeDateTimeFormatter()
+        // A plain localized duration ("2 years", "2 Jahre"). This used to strip
+        // " ago"/"in " off a RelativeDateTimeFormatter phrase, which only works
+        // in English; every other language kept its "vor"/"dans"/"後".
+        let formatter = DateComponentsFormatter()
         formatter.unitsStyle = .full
-        return formatter.localizedString(for: latestDate  , relativeTo: earliestDate).replacingOccurrences(of: " ago", with: "").replacingOccurrences(of: "in ", with: "")
+        formatter.allowedUnits = [.year, .month, .day]
+        formatter.maximumUnitCount = 1
+        return formatter.string(from: min(earliestDate, latestDate), to: max(earliestDate, latestDate)) ?? ""
     }
     public func calculatePayOffDate() -> Date {
         let extraDebts = generateChartData().extraDebts.map({

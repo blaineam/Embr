@@ -41,7 +41,7 @@ public enum WatchComplicationFormat {
     public static func percentPaidText(for snapshot: WidgetSnapshot, locale: Locale = .current) -> String {
         let percent = snapshot.totalProgress
             .formatted(.percent.precision(.fractionLength(0)).locale(locale))
-        return "\(percent) paid"
+        return String(localized: "\(percent) paid")
     }
 
     /// "$5,200" — remaining total balance, whole units, grouped.
@@ -82,9 +82,9 @@ public enum WatchComplicationFormat {
             return percentPaidText(for: snapshot, locale: locale)
         }
         switch daysUntilDue(from: now, to: next.dueDate, calendar: calendar) {
-        case 0: return "Due today"
-        case 1: return "Due tomorrow"
-        case let days: return "Due in \(days) days"
+        case 0: return String(localized: "Due today")
+        case 1: return String(localized: "Due tomorrow")
+        case let days: return String(localized: "Due in \(days) days")
         }
     }
 
@@ -114,7 +114,7 @@ public enum WatchComplicationFormat {
         locale: Locale = .current
     ) -> String {
         if let payment = nextPaymentText(for: snapshot, at: now, calendar: calendar, locale: locale) {
-            return "Next: \(payment)"
+            return String(localized: "Next: \(payment)")
         }
         return percentPaidText(for: snapshot, locale: locale)
     }

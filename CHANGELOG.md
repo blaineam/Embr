@@ -2,6 +2,62 @@
 
 All notable changes to Embr are documented here.
 
+## [1.4.3] — 2026-09-23
+
+Localization release: the parts of Embr that still spoke English in the other
+eight languages now speak the user's language, and the App Store screenshots are
+localized for every device the app ships on.
+
+### Fixed
+- **English left inside translated screens.** Several strings never reached the
+  String Catalog, so they stayed English in every language:
+  - Sentences built around an amount (`Text("Next Payment: \(x, specifier:
+    currency + "%.2f")")`, "… Paid so far!", the extra-payment summary) got a
+    runtime catalog key like `Next Payment: €%.2f` that matched nothing. Amounts
+    are now formatted first (`Double.embrCurrencyText`, locale-grouped), which
+    gives each sentence a stable `%@` key.
+  - The chart legend and tooltip ("Paying Extra" / "Paying Minimums"), the
+    payment-schedule picker (Monthly / Bi-weekly / Quarterly / Annually) and the
+    debt editor's "<schedule> Payment:" header displayed enum raw values. They now
+    use `localizedName` / `paymentHeader` (`Shared/LocalizedDisplay.swift`); the
+    raw values are unchanged because they are persisted and key the chart series.
+  - The extra-payment summary spliced a lowercased schedule word into an English
+    sentence; each schedule now has its own full sentence, and the "how much
+    earlier" span is a localized duration instead of an English relative-date
+    phrase with " ago"/"in " cut off (which left "vor"/"dans"/"後" in place).
+- **The Apple Watch app, iPhone widgets and watch complications were English in
+  every language.** The String Catalog was a member of the iOS app target only, so
+  those bundles shipped without any `.lproj`. It is now in all four targets, and
+  the watch/complication strings ("to go", "paid", "Due tomorrow", "Next: …") are
+  translated. The watch also formats amounts in the locale ("1.840,00 €" grouping).
+- Apple's **Files** and **Shortcuts** apps are now called by their local names in
+  every translation (文件 / Dateien / Fichiers…, 快捷指令 / Kurzbefehle /
+  Raccourcis…). The translation tool had treated both as untranslatable brand
+  names, but Apple ships them translated, so strings like "从 Files 打开" didn't
+  match what people see on their home screen.
+
+### Changed
+- App Store screenshots for iPhone, iPad and Apple Watch are captured in all nine
+  listing languages (the iPad and Watch sets were English everywhere). The capture
+  rigs now take the complete scene set per locale, switch the simulator's system
+  language, and wait for two identical frames before keeping one.
+
+- The watch's payment amount crown is bounded by the debt's balance instead of
+  running to 100,000 and snapping back, and it only writes when the value changes.
+
+### Internal
+- `ConfettiView` imports Combine explicitly (cleared two compiler warnings).
+- Watch screenshot flow: the "payment" scene is pushed with a value-based
+  navigation path. The old `navigationDestination(isPresented: .constant(true))`
+  re-created `AddPaymentView` on every frame under watchOS 27, so the app never
+  left its launch splash and the rig captured the splash. Launch-argument gated;
+  no effect on normal runs.
+
+## [1.4.2] — 2026-09-18
+
+Store-only change carried on a version: the App Store name lost its hyphen
+("Embr Burn Your Debts").
+
 ## v1.4.0 (build 10)
 
 Embr is a utility, and it was wired like a game: the only support surface was pinned to the bottom of the debt list, where most people never saw it.
@@ -21,13 +77,6 @@ Embr is a utility, and it was wired like a game: the only support surface was pi
 Maintenance release: refreshed, fully localized App Store screenshots across all eight additional languages, and small under-the-hood refinements. The screenshot rig's demo mode also became an explicit flag (below).
 
 ## [Unreleased]
-
-### Fixed
-- Apple's **Files** and **Shortcuts** apps are now called by their local names in
-  every translation (文件 / Dateien / Fichiers…, 快捷指令 / Kurzbefehle /
-  Raccourcis…). The translation tool had treated both as untranslatable brand
-  names, but Apple ships them translated, so strings like "从 Files 打开" didn't
-  match what people see on their home screen.
 
 ### Internal
 - **`DebtTracker` demo mode is an explicit flag, not a type sniff.** The

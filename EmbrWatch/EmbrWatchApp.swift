@@ -21,6 +21,9 @@ struct EmbrWatchApp: App {
     @Environment(\.scenePhase) private var scenePhase
     @StateObject private var debtTracker: DebtTracker
     @StateObject private var screenshotPaymentVM: WatchPaymentViewModel
+    /// Screenshot scene "payment" starts with the payment screen pushed.
+    @State private var screenshotPath: [String] =
+        WatchScreenshotMode.scene == "payment" ? ["payment"] : []
 
     init() {
         // App Store screenshot automation (gated; never set in normal runs):
@@ -47,15 +50,17 @@ struct EmbrWatchApp: App {
 
     var body: some Scene {
         WindowGroup {
-            NavigationStack {
+            NavigationStack(path: $screenshotPath) {
                 WatchDashboardView(debtTracker: debtTracker)
                     // Screenshot scene "payment": land on the add-payment
                     // screen *pushed*, exactly as a user reaches it (root
                     // presentation would draw the large nav title over the
-                    // crown amount UI). Inert (.constant(false)) otherwise.
-                    .navigationDestination(
-                        isPresented: .constant(WatchScreenshotMode.scene == "payment")
-                    ) {
+                    // crown amount UI). Value-based on purpose: a
+                    // `navigationDestination(isPresented:)` push re-created
+                    // AddPaymentView on every frame under watchOS 27 — a
+                    // render loop that never left the launch splash. The path
+                    // is empty in normal runs, so this is inert there.
+                    .navigationDestination(for: String.self) { _ in
                         AddPaymentView(viewModel: screenshotPaymentVM)
                     }
             }

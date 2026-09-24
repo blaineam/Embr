@@ -36,7 +36,7 @@ struct DebtSummaryCardView: View {
             }
             if debtTracker.calculateAmountPaid() >= 0.0 {
                 Divider()
-                Text("\(debtTracker.calculateAmountPaid(), specifier: currency + "%.2f") Paid so far!")
+                Text("\(debtTracker.calculateAmountPaid().embrCurrencyText) Paid so far!")
                 ProgressView(value: debtTracker.calculateAmountPaid(), total: debtTracker.calculateStartingBalance())
                     .accessibilityRespondsToUserInteraction(false)
             }

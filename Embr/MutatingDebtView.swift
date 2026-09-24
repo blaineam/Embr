@@ -97,7 +97,7 @@ struct MutatingDebtView: View {
                                     .accessibilityIdentifier("debt-starting-balance-field")
                             }
                         }
-                        Section("\(debt.paymentSchedule.rawValue) Payment:") {
+                        Section(debt.paymentSchedule.paymentHeader) {
                             HStack {
                                 Text(currency)
                                 TextField("0", text: $monthlyPayment)
@@ -124,7 +124,7 @@ struct MutatingDebtView: View {
                         Section("Payment Schedule:") {
                             Picker("Payment Schedule", selection: $debt.paymentSchedule) {
                                 ForEach(PaymentSchedule.allCases, id: \.self) { schedule in
-                                    Text(schedule.rawValue).tag(schedule)
+                                    Text(schedule.localizedName).tag(schedule)
                                 }
                             }
                             .pickerStyle(SegmentedPickerStyle())

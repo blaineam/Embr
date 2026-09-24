@@ -22,10 +22,10 @@ struct DebtCardView: View {
                     .font(.title3)
                     .foregroundStyle(.accent)
                     // Read as "<name>, balance $X" instead of a bare amount.
-                    .accessibilityLabel(Text("Balance \((debtTracker.getDebt(cardDebt.id)?.balance ?? cardDebt.balance), specifier: currency + "%.2f")"))
+                    .accessibilityLabel(Text("Balance \((debtTracker.getDebt(cardDebt.id)?.balance ?? cardDebt.balance).embrCurrencyText)"))
             }
             HStack {
-                Text("Next Payment: \(debtTracker.calculateNextPaymentAmount(cardDebt) ?? cardDebt.monthlyPayment, specifier: currency + "%.2f")")
+                Text("Next Payment: \((debtTracker.calculateNextPaymentAmount(cardDebt) ?? cardDebt.monthlyPayment).embrCurrencyText)")
                     .font(.caption)
                 Spacer()
                 Text("Interest Rate: \(debtTracker.getDebt(cardDebt.id)?.interestRate ?? cardDebt.interestRate, specifier: "%.2f")%")

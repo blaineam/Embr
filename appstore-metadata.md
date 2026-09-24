@@ -36,7 +36,7 @@ https://wemiller.com/
 https://wemiller.com/privacy/
 
 ## whats_new
-Small fixes and refinements under the hood.
+Embr now speaks your language everywhere. The Apple Watch app, the widgets, the watch complications and a few remaining screens (the payoff chart legend, payment schedules and payment summaries) still showed English in other languages; they are now fully translated. Amounts on the watch follow your region's number format.
 
 ## availability
 <!-- Store policy — applied by: rocket territories "Embr" --apply

@@ -14,8 +14,6 @@ struct AddPaymentView: View {
     @StateObject var viewModel: WatchPaymentViewModel
     @Environment(\.dismiss) private var dismiss
 
-    private var currency: String { Locale.current.currencySymbol ?? "$" }
-
     var body: some View {
         switch viewModel.step {
         case .pickDebt:
@@ -38,7 +36,7 @@ struct AddPaymentView: View {
                     Text(debt.name)
                         .font(.caption)
                         .lineLimit(1)
-                    Text("\(currency)\(debt.balance, specifier: "%.2f")")
+                    Text(verbatim: debt.balance.embrCurrencyText)
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                 }
@@ -52,17 +50,25 @@ struct AddPaymentView: View {
             Text(viewModel.selectedDebt?.name ?? "")
                 .font(.caption)
                 .lineLimit(1)
-            Text("\(currency)\(viewModel.amount, specifier: "%.2f")")
+            Text(verbatim: viewModel.amount.embrCurrencyText)
                 .font(.title2.bold())
                 .foregroundStyle(.orange)
                 .focusable(true)
+                // Bounded by the debt's balance so the crown never turns past
+                // what the clamp allows (it used to run to 100,000 and snap
+                // back), and only a value that actually changed is assigned —
+                // @Published re-renders on every assignment, equal or not.
                 .digitalCrownRotation(
                     Binding(
                         get: { viewModel.amount },
-                        set: { viewModel.amount = viewModel.clampAmount($0) }
+                        set: { proposed in
+                            let clamped = viewModel.clampAmount(proposed)
+                            if clamped != viewModel.amount { viewModel.amount = clamped }
+                        }
                     ),
                     from: viewModel.minimumAmount,
-                    through: viewModel.maximumAmount,
+                    through: max(viewModel.minimumAmount + 1,
+                                 min(viewModel.maximumAmount, viewModel.selectedDebt?.balance ?? viewModel.maximumAmount)),
                     by: 1.0,
                     sensitivity: .medium,
                     isContinuous: false,
@@ -98,7 +104,7 @@ struct AddPaymentView: View {
             Text(result.paidOff ? "\(result.debtName) paid off!" : "Payment logged")
                 .font(.headline)
                 .multilineTextAlignment(.center)
-            Text("\(currency)\(result.amountApplied, specifier: "%.2f") → \(currency)\(result.newBalance, specifier: "%.2f") left")
+            Text("\(result.amountApplied.embrCurrencyText) → \(result.newBalance.embrCurrencyText) left")
                 .font(.caption2)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
