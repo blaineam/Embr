@@ -18,7 +18,11 @@
 //
 
 import XCTest
+#if os(watchOS)
+@testable import EmbrWatch   // also compiled into EmbrWatchTests
+#else
 @testable import Embr
+#endif
 
 final class WatchComplicationRecoveryTests: XCTestCase {
 
@@ -218,7 +222,7 @@ final class WatchComplicationRecoveryTests: XCTestCase {
         var reloads = 0
         DebtTracker.widgetReloadHandler = { reloads += 1 }
 
-        let tracker = DebtTracker([], store: MockKeyValueStore(), snapshotStore: store)
+        let tracker = DebtTracker([], store: MockKeyValueStore(), snapshotStore: store, encryption: makeIsolatedEncryption().0)
         tracker.save(DebtFixtures.simpleDebt(name: "Card", balance: 400.0, monthlyPayment: 100.0, startingBalance: 1000.0))
 
         XCTAssertNotNil(store.load(), "snapshot must land in the app group store")
@@ -234,7 +238,7 @@ final class WatchComplicationRecoveryTests: XCTestCase {
         var reloads = 0
         DebtTracker.widgetReloadHandler = { reloads += 1 }
 
-        let tracker = DebtTracker([], store: MockKeyValueStore(), snapshotStore: store)
+        let tracker = DebtTracker([], store: MockKeyValueStore(), snapshotStore: store, encryption: makeIsolatedEncryption().0)
         tracker.refreshWidgetSnapshot()
 
         XCTAssertNotNil(store.load())
@@ -251,7 +255,7 @@ final class WatchComplicationRecoveryTests: XCTestCase {
         var reloads = 0
         DebtTracker.widgetReloadHandler = { reloads += 1 }
 
-        let tracker = DebtTracker([], store: MockKeyValueStore())
+        let tracker = DebtTracker([], store: MockKeyValueStore(), encryption: makeIsolatedEncryption().0)
         tracker.refreshWidgetSnapshot()
 
         XCTAssertEqual(reloads, 0)

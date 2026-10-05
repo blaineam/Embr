@@ -49,6 +49,13 @@
 			remoteGlobalIDString = DDAA00000000000000000023;
 			remoteInfo = EmbrWatchWidgets;
 		};
+		FFEE00000000000000000007 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 0D51DA7D2CA7840F007C9A83 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = DDAA00000000000000000022;
+			remoteInfo = EmbrWatch;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -94,6 +101,7 @@
 		DDAA00000000000000000001 /* EmbrWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = EmbrWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		DDAA00000000000000000002 /* EmbrWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = EmbrWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		DDAA00000000000000000003 /* EmbrWatchWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = EmbrWatchWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		FFEE00000000000000000001 /* EmbrWatchTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = EmbrWatchTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -139,6 +147,29 @@
 			);
 			target = DDAA00000000000000000023 /* EmbrWatchWidgets */;
 		};
+		FFEE00000000000000000003 /* Exceptions for "EmbrTests" folder in "EmbrWatchTests" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Extensions/DateExtensionTests.swift,
+				Fixtures/DebtFixtures.swift,
+				Logic/ChartGenerationTests.swift,
+				Logic/CloudSyncTests.swift,
+				Logic/DebtCalculationTests.swift,
+				Logic/DebtTrackerPersistenceSafetyTests.swift,
+				Logic/EncryptionKeyLifecycleTests.swift,
+				Logic/LegacyMigrationTests.swift,
+				Logic/PaymentLogicTests.swift,
+				Logic/PayoffSummaryTests.swift,
+				Mocks/InMemoryKeychain.swift,
+				Mocks/MockKeyValueStore.swift,
+				Models/DebtModelTests.swift,
+				Models/PaymentScheduleTests.swift,
+				Watch/WatchPaymentViewModelTests.swift,
+				Widgets/DeepLinkTests.swift,
+				Widgets/WatchComplicationRecoveryTests.swift,
+			);
+			target = FFEE00000000000000000012 /* EmbrWatchTests */;
+		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -156,6 +187,7 @@
 		AABB55552CA7840F007C9A83 /* EmbrTests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
+				FFEE00000000000000000003 /* Exceptions for "EmbrTests" folder in "EmbrWatchTests" target */,
 			);
 			path = EmbrTests;
 			sourceTree = "<group>";
@@ -195,6 +227,11 @@
 				DDAA00000000000000000016 /* Exceptions for "EmbrWatchWidgets" folder in "EmbrWatchWidgets" target */,
 			);
 			path = EmbrWatchWidgets;
+			sourceTree = "<group>";
+		};
+		FFEE00000000000000000002 /* EmbrWatchTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = EmbrWatchTests;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -243,6 +280,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		FFEE00000000000000000005 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -256,6 +300,7 @@
 				DDAA00000000000000000014 /* EmbrWatchWidgets */,
 				AABB55552CA7840F007C9A83 /* EmbrTests */,
 				AABB66662CA7840F007C9A83 /* EmbrUITests */,
+				FFEE00000000000000000002 /* EmbrWatchTests */,
 				0D51DA862CA7840F007C9A83 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -269,6 +314,7 @@
 				DDAA00000000000000000001 /* EmbrWidgets.appex */,
 				DDAA00000000000000000002 /* EmbrWatch.app */,
 				DDAA00000000000000000003 /* EmbrWatchWidgets.appex */,
+				FFEE00000000000000000001 /* EmbrWatchTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -411,6 +457,27 @@
 			productReference = DDAA00000000000000000003 /* EmbrWatchWidgets.appex */;
 			productType = "com.apple.product-type.app-extension";
 		};
+		FFEE00000000000000000012 /* EmbrWatchTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = FFEE00000000000000000009 /* Build configuration list for PBXNativeTarget "EmbrWatchTests" */;
+			buildPhases = (
+				FFEE00000000000000000004 /* Sources */,
+				FFEE00000000000000000005 /* Frameworks */,
+				FFEE00000000000000000006 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				FFEE00000000000000000008 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				FFEE00000000000000000002 /* EmbrWatchTests */,
+			);
+			name = EmbrWatchTests;
+			productName = EmbrWatchTests;
+			productReference = FFEE00000000000000000001 /* EmbrWatchTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -431,6 +498,10 @@
 					AABBEEEE2CA7840F007C9A83 = {
 						CreatedOnToolsVersion = 16.0;
 						TestTargetID = 0D51DA842CA7840F007C9A83;
+					};
+					FFEE00000000000000000012 = {
+						CreatedOnToolsVersion = 26.0;
+						TestTargetID = DDAA00000000000000000022;
 					};
 				};
 			};
@@ -465,6 +536,7 @@
 				DDAA00000000000000000021 /* EmbrWidgets */,
 				DDAA00000000000000000022 /* EmbrWatch */,
 				DDAA00000000000000000023 /* EmbrWatchWidgets */,
+				FFEE00000000000000000012 /* EmbrWatchTests */,
 			);
 		};
 /* End PBXProject section */
@@ -506,6 +578,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		DDAA00000000000000000039 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		FFEE00000000000000000006 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -557,6 +636,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		FFEE00000000000000000004 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -584,6 +670,11 @@
 			isa = PBXTargetDependency;
 			target = DDAA00000000000000000023 /* EmbrWatchWidgets */;
 			targetProxy = DDAA00000000000000000065 /* PBXContainerItemProxy */;
+		};
+		FFEE00000000000000000008 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = DDAA00000000000000000022 /* EmbrWatch */;
+			targetProxy = FFEE00000000000000000007 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -1013,6 +1104,44 @@
 			};
 			name = Release;
 		};
+		FFEE00000000000000000010 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.blaineam.EmbrWatchTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/EmbrWatch.app/EmbrWatch";
+				WATCHOS_DEPLOYMENT_TARGET = 11.0;
+			};
+			name = Debug;
+		};
+		FFEE00000000000000000011 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.blaineam.EmbrWatchTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/EmbrWatch.app/EmbrWatch";
+				WATCHOS_DEPLOYMENT_TARGET = 11.0;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -1075,6 +1204,15 @@
 			buildConfigurations = (
 				DDAA00000000000000000055 /* Debug */,
 				DDAA00000000000000000056 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		FFEE00000000000000000009 /* Build configuration list for PBXNativeTarget "EmbrWatchTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				FFEE00000000000000000010 /* Debug */,
+				FFEE00000000000000000011 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

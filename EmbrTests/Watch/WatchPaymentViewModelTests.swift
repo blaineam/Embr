@@ -7,7 +7,11 @@
 //
 
 import XCTest
+#if os(watchOS)
+@testable import EmbrWatch   // also compiled into EmbrWatchTests
+#else
 @testable import Embr
+#endif
 
 final class WatchPaymentViewModelTests: XCTestCase {
 
@@ -18,7 +22,7 @@ final class WatchPaymentViewModelTests: XCTestCase {
     override func setUp() {
         super.setUp()
         mockStore = MockKeyValueStore()
-        tracker = DebtTracker([], store: mockStore)
+        tracker = DebtTracker([], store: mockStore, encryption: makeIsolatedEncryption().0)
         sut = WatchPaymentViewModel(tracker: tracker)
     }
 

@@ -9,7 +9,11 @@
 //
 
 import XCTest
+#if os(watchOS)
+@testable import EmbrWatch   // also compiled into EmbrWatchTests
+#else
 @testable import Embr
+#endif
 
 final class DeepLinkTests: XCTestCase {
 

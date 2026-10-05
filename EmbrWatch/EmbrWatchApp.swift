@@ -36,9 +36,7 @@ struct EmbrWatchApp: App {
         // complications. (Build 7 regression: a bare DebtTracker() here has
         // snapshotStore == nil, so the watch never published a snapshot and
         // every complication sat in the empty state forever.)
-        let tracker = WatchScreenshotMode.isActive
-            ? WatchScreenshotMode.makeDemoTracker()
-            : DebtTracker.shared
+        let tracker = WatchScreenshotMode.launchTracker()
         _debtTracker = StateObject(wrappedValue: tracker)
 
         let paymentVM = WatchPaymentViewModel(tracker: tracker)
@@ -92,6 +90,13 @@ enum WatchScreenshotMode {
         guard let flag = args.firstIndex(of: "-EmbrScreenshotScene"),
               args.indices.contains(flag + 1) else { return nil }
         return args[flag + 1]
+    }
+
+    /// The tracker the watch app runs on: the in-memory demo tracker in
+    /// screenshot mode, otherwise `DebtTracker.shared` (the one wired to the
+    /// App Group snapshot store — see the build-7 note in `EmbrWatchApp.init`).
+    static func launchTracker() -> DebtTracker {
+        isActive ? makeDemoTracker() : DebtTracker.shared
     }
 
     /// Fictional, PII-free demo debts in an in-memory store (nothing persists,

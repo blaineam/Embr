@@ -28,6 +28,7 @@ The "Paying Extra" plan uses the order of your debts and carries the minnimum mo
 | `EmbrWatch/` | watchOS app | Progress rings + Digital Crown payment flow |
 | `EmbrWatchWidgets/` | watchOS widget extension | Smart Stack / complication families |
 | `EmbrTests/`, `EmbrUITests/` | tests | Run with `xcodebuild test -scheme Embr` (parallel testing off) |
+| `EmbrWatchTests/` | watchOS tests | Hosted by EmbrWatch; also compiles the shared `EmbrTests` logic suites. Run with `xcodebuild test -scheme EmbrWatch -only-testing:EmbrWatchTests` on a watchOS simulator (by UDID) |
 
 Localization: one String Catalog, `Embr/Localizable.xcstrings`, is a member of
 all four targets (app, widgets, watch app, watch widgets) — a bundle without it

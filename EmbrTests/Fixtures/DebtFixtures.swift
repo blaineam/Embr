@@ -6,7 +6,11 @@
 //
 
 import Foundation
+#if os(watchOS)
+@testable import EmbrWatch   // also compiled into EmbrWatchTests
+#else
 @testable import Embr
+#endif
 
 /// Factory for creating test debt objects with various configurations
 enum DebtFixtures {
