@@ -189,11 +189,12 @@ final class PayoffSummaryTests: XCTestCase {
         }
     }
 
-    func testImprovement_NoExtra_IsZeroDuration() {
+    func testImprovement_NoExtra_IsZeroDuration() throws {
+        // The expected text is English; on a non-English simulator this test
+        // would otherwise assert nothing and pass silently, so skip visibly.
+        try XCTSkipUnless(Locale.current.language.languageCode == .english,
+                          "known-answer text is English; simulator locale is \(Locale.current.identifier)")
         tracker.save(flatDebt("Card", balance: 1200, payment: 100))
-        let text = tracker.calculatePayOffImprovement()
-        if Locale.current.language.languageCode == .english {
-            XCTAssertEqual(text, "0 days")
-        }
+        XCTAssertEqual(tracker.calculatePayOffImprovement(), "0 days")
     }
 }
