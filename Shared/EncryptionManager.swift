@@ -24,15 +24,27 @@ public final class EncryptionManager {
     public static let shared = EncryptionManager()
 
     /// Key rotation interval in seconds (90 days)
-    private let keyRotationInterval: TimeInterval = 90 * 24 * 60 * 60
+    let keyRotationInterval: TimeInterval = 90 * 24 * 60 * 60
 
     /// Keychain key for storing key creation timestamp
-    private static let keyTimestampIdentifier = "embr-encryption-key-timestamp"
+    static let keyTimestampIdentifier = "embr-encryption-key-timestamp"
 
     /// Keychain key for storing the previous key (used during rotation)
-    private static let previousKeyIdentifier = "embr-encryption-key-previous"
+    static let previousKeyIdentifier = "embr-encryption-key-previous"
 
-    private init() {}
+    /// Where the key, its timestamp and the previous key live. Production is
+    /// always `KeychainManager.shared`; tests inject an in-memory keychain so
+    /// the key lifecycle (locked reads, aged keys, rotation) is provable
+    /// without touching the real iCloud Keychain.
+    private let keychain: KeychainStoring
+
+    /// Clock seam for the 90-day rotation check.
+    private let now: () -> Date
+
+    init(keychain: KeychainStoring = KeychainManager.shared, now: @escaping () -> Date = Date.init) {
+        self.keychain = keychain
+        self.now = now
+    }
 
     // MARK: - Key Management
 
@@ -40,7 +52,7 @@ public final class EncryptionManager {
     /// Key is stored in iCloud Keychain and syncs across devices
     public func getOrCreateKey() -> SymmetricKey {
         // Try to load existing key from Keychain
-        if let keyData = KeychainManager.shared.getData(forKey: KeychainManager.encryptionKeyIdentifier) {
+        if let keyData = keychain.getData(forKey: KeychainManager.encryptionKeyIdentifier) {
             return SymmetricKey(data: keyData)
         }
 
@@ -56,39 +68,39 @@ public final class EncryptionManager {
     private func generateNewKey() -> SymmetricKey {
         let newKey = SymmetricKey(size: .bits256)
         let keyData = newKey.withUnsafeBytes { Data($0) }
-        KeychainManager.shared.setData(keyData, forKey: KeychainManager.encryptionKeyIdentifier)
+        keychain.setData(keyData, forKey: KeychainManager.encryptionKeyIdentifier)
 
         // Store key creation timestamp
-        let timestampData = withUnsafeBytes(of: Date().timeIntervalSince1970) { Data($0) }
-        KeychainManager.shared.setData(timestampData, forKey: Self.keyTimestampIdentifier)
+        let timestampData = withUnsafeBytes(of: now().timeIntervalSince1970) { Data($0) }
+        keychain.setData(timestampData, forKey: Self.keyTimestampIdentifier)
 
         return newKey
     }
 
     /// Check if an encryption key exists
     public func hasKey() -> Bool {
-        return KeychainManager.shared.exists(forKey: KeychainManager.encryptionKeyIdentifier)
+        return keychain.exists(forKey: KeychainManager.encryptionKeyIdentifier)
     }
 
     /// Check if the key needs rotation
     public func needsKeyRotation() -> Bool {
-        guard let timestampData = KeychainManager.shared.getData(forKey: Self.keyTimestampIdentifier),
+        guard let timestampData = keychain.getData(forKey: Self.keyTimestampIdentifier),
               timestampData.count == MemoryLayout<TimeInterval>.size else {
             // No timestamp means key was created before rotation was implemented
             // Set timestamp to now and don't rotate yet (give it a full rotation period)
-            let timestampData = withUnsafeBytes(of: Date().timeIntervalSince1970) { Data($0) }
-            KeychainManager.shared.setData(timestampData, forKey: Self.keyTimestampIdentifier)
+            let timestampData = withUnsafeBytes(of: now().timeIntervalSince1970) { Data($0) }
+            keychain.setData(timestampData, forKey: Self.keyTimestampIdentifier)
             return false
         }
 
         let timestamp = timestampData.withUnsafeBytes { $0.load(as: TimeInterval.self) }
-        let keyAge = Date().timeIntervalSince1970 - timestamp
+        let keyAge = now().timeIntervalSince1970 - timestamp
         return keyAge >= keyRotationInterval
     }
 
     /// Get the previous key (used during decryption fallback)
     private func getPreviousKey() -> SymmetricKey? {
-        guard let keyData = KeychainManager.shared.getData(forKey: Self.previousKeyIdentifier) else {
+        guard let keyData = keychain.getData(forKey: Self.previousKeyIdentifier) else {
             return nil
         }
         return SymmetricKey(data: keyData)
@@ -182,8 +194,8 @@ public final class EncryptionManager {
     /// Internal method to perform key rotation
     private func performKeyRotation(reEncryptBlock: () throws -> Void) -> Bool {
         // Store current key as previous key (for fallback decryption during sync)
-        if let currentKeyData = KeychainManager.shared.getData(forKey: KeychainManager.encryptionKeyIdentifier) {
-            KeychainManager.shared.setData(currentKeyData, forKey: Self.previousKeyIdentifier)
+        if let currentKeyData = keychain.getData(forKey: KeychainManager.encryptionKeyIdentifier) {
+            keychain.setData(currentKeyData, forKey: Self.previousKeyIdentifier)
         }
 
         // Generate new key
@@ -211,8 +223,8 @@ public final class EncryptionManager {
             print("[EncryptionManager] Key rotation: re-encryption failed: \(error)")
             #endif
             // Rollback: restore previous key as current key
-            if let previousKeyData = KeychainManager.shared.getData(forKey: Self.previousKeyIdentifier) {
-                KeychainManager.shared.setData(previousKeyData, forKey: KeychainManager.encryptionKeyIdentifier)
+            if let previousKeyData = keychain.getData(forKey: Self.previousKeyIdentifier) {
+                keychain.setData(previousKeyData, forKey: KeychainManager.encryptionKeyIdentifier)
                 #if DEBUG
                 print("[EncryptionManager] Key rotation: rolled back to previous key")
                 #endif
@@ -223,7 +235,7 @@ public final class EncryptionManager {
 
     /// Clean up the previous key after rotation grace period
     private func cleanupPreviousKey() {
-        KeychainManager.shared.delete(forKey: Self.previousKeyIdentifier)
+        keychain.delete(forKey: Self.previousKeyIdentifier)
         #if DEBUG
         print("[EncryptionManager] Cleaned up previous encryption key")
         #endif
@@ -235,9 +247,9 @@ public final class EncryptionManager {
     /// This will make all previously encrypted data unreadable
     /// Only call this after decrypting and re-encrypting all data with the new key
     public func resetKey() {
-        KeychainManager.shared.delete(forKey: KeychainManager.encryptionKeyIdentifier)
-        KeychainManager.shared.delete(forKey: Self.keyTimestampIdentifier)
-        KeychainManager.shared.delete(forKey: Self.previousKeyIdentifier)
+        keychain.delete(forKey: KeychainManager.encryptionKeyIdentifier)
+        keychain.delete(forKey: Self.keyTimestampIdentifier)
+        keychain.delete(forKey: Self.previousKeyIdentifier)
         _ = getOrCreateKey() // Generate new key
         #if DEBUG
         print("[EncryptionManager] Encryption key has been reset")

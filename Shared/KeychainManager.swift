@@ -9,8 +9,19 @@
 import Foundation
 import Security
 
+/// The keychain operations EncryptionManager depends on. `KeychainManager`
+/// is the only production conformer; tests inject an in-memory fake.
+protocol KeychainStoring: AnyObject {
+    @discardableResult
+    func setData(_ data: Data, forKey key: String) -> Bool
+    func getData(forKey key: String) -> Data?
+    @discardableResult
+    func delete(forKey key: String) -> Bool
+    func exists(forKey key: String) -> Bool
+}
+
 /// Manages secure storage in iCloud Keychain
-public final class KeychainManager {
+public final class KeychainManager: KeychainStoring {
 
     public static let shared = KeychainManager()
 

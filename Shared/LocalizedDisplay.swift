@@ -20,24 +20,28 @@ import Foundation
 extension Double {
     /// The amount with the locale's currency symbol and two decimals, grouped
     /// the way the locale groups numbers ("$1,840.00", "€1.840,00").
-    var embrCurrencyText: String {
+    var embrCurrencyText: String { embrCurrencyText(in: .current) }
+
+    /// Same, rounded to whole units ("$21,090") for tight spaces like the watch.
+    var embrWholeCurrencyText: String { embrWholeCurrencyText(in: .current) }
+
+    func embrCurrencyText(in locale: Locale) -> String {
         let formatter = NumberFormatter()
-        formatter.locale = .current
+        formatter.locale = locale
         formatter.numberStyle = .decimal
         formatter.minimumFractionDigits = 2
         formatter.maximumFractionDigits = 2
         let number = formatter.string(from: NSNumber(value: self)) ?? String(format: "%.2f", self)
-        return (Locale.current.currencySymbol ?? "$") + number
+        return (locale.currencySymbol ?? "$") + number
     }
 
-    /// Same, rounded to whole units ("$21,090") for tight spaces like the watch.
-    var embrWholeCurrencyText: String {
+    func embrWholeCurrencyText(in locale: Locale) -> String {
         let formatter = NumberFormatter()
-        formatter.locale = .current
+        formatter.locale = locale
         formatter.numberStyle = .decimal
         formatter.maximumFractionDigits = 0
         let number = formatter.string(from: NSNumber(value: self.rounded())) ?? String(format: "%.0f", self)
-        return (Locale.current.currencySymbol ?? "$") + number
+        return (locale.currencySymbol ?? "$") + number
     }
 }
 

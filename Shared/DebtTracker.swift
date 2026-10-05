@@ -74,7 +74,16 @@ class DebtTracker: ObservableObject {
 
     /// Where widget/complication snapshots get written (nil in unit tests
     /// that don't exercise widgets, so tests stay hermetic).
-    private let snapshotStore: WidgetSnapshotStore?
+    /// (Internal, not private, so tests can guard the build-7 regression:
+    /// the watch app's tracker must have one.)
+    let snapshotStore: WidgetSnapshotStore?
+
+    /// Encrypts/decrypts the persisted debt list. Always `.shared` in
+    /// production; tests inject one backed by an in-memory keychain.
+    private let encryption: EncryptionManager
+
+    /// Where pre-iCloud builds kept the plaintext debt list (migration only).
+    private let defaults: UserDefaults
 
     /// Storage key for encrypted debt data
     private let debtsKey = "EmbrDebtsEncrypted"
@@ -86,9 +95,11 @@ class DebtTracker: ObservableObject {
     ///   mode `sampleDebts` ARE the data: nothing is loaded from the store and
     ///   no iCloud KVS notification is observed. Callers that inject a test
     ///   double must leave this `false` so the normal persistence path runs.
-    init(_ sampleDebts: [Debt] = [], store: KeyValueStoreProtocol = NSUbiquitousKeyValueStore.default, snapshotStore: WidgetSnapshotStore? = nil, demoMode: Bool = false) {
+    init(_ sampleDebts: [Debt] = [], store: KeyValueStoreProtocol = NSUbiquitousKeyValueStore.default, snapshotStore: WidgetSnapshotStore? = nil, demoMode: Bool = false, encryption: EncryptionManager = .shared, defaults: UserDefaults = .standard) {
         self.store = store
         self.snapshotStore = snapshotStore
+        self.encryption = encryption
+        self.defaults = defaults
 
         // Initialize extraPayment and extraPaymentSchedule from store
         self.extraPayment = store.double(forKey: "EmbrMonthlyExtraPayment")
@@ -101,12 +112,12 @@ class DebtTracker: ObservableObject {
             debts = sampleDebts
         } else {
             store.synchronize()
-            UserDefaults.standard.synchronize()
+            defaults.synchronize()
 
             // Try to load encrypted data first
             if let encryptedData = store.data(forKey: debtsKey) {
                 do {
-                    debts = try EncryptionManager.shared.decrypt(encryptedData, as: [Debt].self)
+                    debts = try encryption.decrypt(encryptedData, as: [Debt].self)
                 } catch {
                     #if DEBUG
                     print("[DebtTracker] Failed to decrypt data: \(error)")
@@ -131,7 +142,7 @@ class DebtTracker: ObservableObject {
                 }
             }
             // Migration: Check for unencrypted data in UserDefaults
-            else if let legacyData = UserDefaults.standard.data(forKey: legacyDebtsKey) {
+            else if let legacyData = defaults.data(forKey: legacyDebtsKey) {
                 do {
                     debts = try PropertyListDecoder().decode([Debt].self, from: legacyData)
                     // Migrate to encrypted storage
@@ -176,7 +187,7 @@ class DebtTracker: ObservableObject {
         // Clear legacy unencrypted data
         store.removeObject(forKey: legacyDebtsKey)
         store.synchronize()
-        UserDefaults.standard.removeObject(forKey: legacyDebtsKey)
+        defaults.removeObject(forKey: legacyDebtsKey)
     }
 
     /// Re-encrypt all data (called during key rotation)
@@ -187,7 +198,7 @@ class DebtTracker: ObservableObject {
 
     /// Check and perform key rotation if needed
     public func performKeyRotationIfNeeded() {
-        EncryptionManager.shared.rotateKeyIfNeeded { [weak self] in
+        encryption.rotateKeyIfNeeded { [weak self] in
             try self?.reEncryptAllData()
         }
     }
@@ -195,7 +206,7 @@ class DebtTracker: ObservableObject {
     /// Save debts with encryption
     private func saveDebtsEncrypted() {
         do {
-            let encryptedData = try EncryptionManager.shared.encrypt(debts)
+            let encryptedData = try encryption.encrypt(debts)
             store.set(encryptedData, forKey: debtsKey)
             store.synchronize()
         } catch {
@@ -244,7 +255,7 @@ class DebtTracker: ObservableObject {
             // Try encrypted data first
             if let encryptedData = self.store.data(forKey: self.debtsKey) {
                 do {
-                    self.debts = try EncryptionManager.shared.decrypt(encryptedData, as: [Debt].self)
+                    self.debts = try self.encryption.decrypt(encryptedData, as: [Debt].self)
                 } catch {
                     #if DEBUG
                     print("[DebtTracker] Failed to decrypt cloud data: \(error)")

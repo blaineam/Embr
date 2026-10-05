@@ -6,7 +6,11 @@
 //
 
 import Foundation
+#if os(watchOS)
+@testable import EmbrWatch   // also compiled into EmbrWatchTests
+#else
 @testable import Embr
+#endif
 
 /// Mock key-value store for testing that simulates NSUbiquitousKeyValueStore behavior
 class MockKeyValueStore: KeyValueStoreProtocol {
@@ -70,6 +74,11 @@ class MockKeyValueStore: KeyValueStoreProtocol {
     /// Resets the mock store to initial state
     func reset() {
         storage.removeAll()
+        synchronizeCallCount = 0
+    }
+
+    /// Zeroes the synchronize counter without clearing stored values.
+    func resetSynchronizeCount() {
         synchronizeCallCount = 0
     }
 
