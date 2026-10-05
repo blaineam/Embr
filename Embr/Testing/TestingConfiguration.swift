@@ -70,8 +70,13 @@ struct TestingConfiguration {
         AppStoreRatingManager.shared.resetForTesting()
     }
 
+    /// Fixed identities for the preloaded sample debts so UI tests can open
+    /// widget deep links (embr://debt/<uuid>) to a known debt.
+    static let sampleCreditCardID = UUID(uuidString: "E3B0C442-98FC-1C14-9AFB-F4C8996FB924")!
+    static let sampleCarLoanID = UUID(uuidString: "6E340B9C-FFB3-4A1F-8B5E-2C1D9C0F7A11")!
+
     private static func preloadSampleDebts() {
-        let sampleDebts = [
+        var sampleDebts = [
             Debt(
                 name: "Sample Credit Card",
                 balance: 2500.0,
@@ -89,6 +94,8 @@ struct TestingConfiguration {
                 dueDate: 1
             )
         ]
+        sampleDebts[0].id = sampleCreditCardID
+        sampleDebts[1].id = sampleCarLoanID
 
         if let encryptedData = try? EncryptionManager.shared.encrypt(sampleDebts) {
             NSUbiquitousKeyValueStore.default.set(encryptedData, forKey: "EmbrDebtsEncrypted")
