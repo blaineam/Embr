@@ -40,9 +40,11 @@ set -euo pipefail
 
 # ── The ratchet. Only raise, never lower. ──
 # Measured 77.1% app-logic on 2026-06-11 (after EncryptionManager tests
-# lifted that file 39.5% → 80.2%). MIN sits ~2% under the measurement to
-# absorb host-app-launch coverage noise in DebtTracker/managers.
-MIN_COVERAGE="${MIN_COVERAGE:-75}"
+# lifted that file 39.5% → 80.2%), then 86.2% on 2026-10-05 (key lifecycle,
+# keychain, legacy migration, cloud sync, PaymentLogic, payoff summary,
+# localized display and Spotlight entity tests). MIN sits ~2% under the
+# measurement to absorb host-app-launch coverage noise in DebtTracker/managers.
+MIN_COVERAGE="${MIN_COVERAGE:-84}"
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 SCHEME="Embr"

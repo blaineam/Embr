@@ -19,6 +19,34 @@
 // "Mach error -308 (ipc/mig) server died" before a single test runs.
 
 import { fileURLToPath } from 'node:url';
+import { execFileSync } from 'node:child_process';
+
+// watchOS simulator for the `watch` suite, resolved to a concrete UDID at
+// config load. A NAMED watch destination ("name=Apple Watch Series 11 (46mm)")
+// does not resolve in xcodebuild — the parenthesised size breaks the matcher
+// (Tri-Add hit the same thing) — and this machine has the same watch name on
+// two watchOS runtimes, so a UDID is the only unambiguous pin. Newest runtime
+// wins, then the preferred model, then a stable UDID tiebreak.
+function watchDestination() {
+  const preferred = ['Apple Watch Series 11 (46mm)', 'Apple Watch Series 12 (46mm)', 'Apple Watch Ultra 3 (49mm)'];
+  try {
+    const { devices } = JSON.parse(execFileSync('xcrun', ['simctl', 'list', 'devices', 'available', '--json'], { encoding: 'utf8' }));
+    let best = null;
+    for (const [runtime, devs] of Object.entries(devices)) {
+      const m = runtime.match(/SimRuntime\.watchOS-(\d+)-(\d+)/);
+      if (!m) continue;
+      const version = Number(m[1]) * 1000 + Number(m[2]);
+      for (const d of devs) {
+        if (!d.isAvailable || !preferred.includes(d.name)) continue;
+        const key = [version, -preferred.indexOf(d.name), d.udid];
+        const better = !best || key[0] > best.key[0] || (key[0] === best.key[0] && (key[1] > best.key[1] || (key[1] === best.key[1] && key[2] > best.key[2])));
+        if (better) best = { key, udid: d.udid };
+      }
+    }
+    if (best) return `platform=watchOS Simulator,id=${best.udid}`;
+  } catch { /* no Xcode / simctl on this host — soren reports the suite skipped */ }
+  return 'platform=watchOS Simulator,name=Apple Watch Series 11 (46mm),OS=latest';
+}
 
 export default {
   name: 'Embr',
@@ -53,7 +81,7 @@ export default {
       extraArgs: ['-only-testing:EmbrTests', '-parallel-testing-enabled', 'NO'],
       description: 'EmbrTests — payoff math, encryption, KVS sync, widgets, watch VM',
     },
-    // ── The app-logic coverage ratchet (min 75% — the strictest of these apps, and
+    // ── The app-logic coverage ratchet (min 84% — the strictest of these apps, and
     //    right for a financial calculator), and also the archive-time gate
     //    (.local-ci.conf PREBUILD_CMD) — same script, one source of truth, so a drop
     //    is caught here rather than at archive time. It runs EmbrTests a second time
@@ -76,7 +104,7 @@ export default {
     coverage: {
       type: 'cmd',
       cmd: './scripts/coverage-check.sh',
-      description: 'app-logic coverage ratchet (min 75%)',
+      description: 'app-logic coverage ratchet (min 84%)',
     },
 
     // ── The UI suite: page-object-driven XCUITests (EmbrUITests/{Pages,Flows,Helpers})
@@ -102,10 +130,41 @@ export default {
       extraArgs: ['-only-testing:EmbrUITests', '-parallel-testing-enabled', 'NO'],
       description: 'EmbrUITests (signed — keychain + App Group entitlements)',
     },
+
+    // ── watchOS-native unit tests: EmbrWatchTests is hosted by the EmbrWatch
+    //    app and compiles the watch build of Shared/ — the payoff math, the
+    //    encryption key lifecycle, legacy migration, KVS sync, PaymentLogic,
+    //    the Digital Crown payment view model and the complication snapshot
+    //    decoding — and runs it on the watchOS simulator (the `unit` suite only
+    //    ever ran that code on iOS). It shares those test files with EmbrTests
+    //    through folder membership exceptions, plus EmbrWatchTests/ for watch-
+    //    only guards (the build-7 "watch tracker has no snapshot store" bug).
+    //    Signed for the same keychain reason as `unit`.
+    watch: {
+      type: 'xcodebuild-test',
+      project: 'Embr.xcodeproj',
+      scheme: 'EmbrWatch',
+      destination: watchDestination(),
+      signing: { team: '8ZVSPZYSVF' },
+      extraArgs: ['-only-testing:EmbrWatchTests', '-parallel-testing-enabled', 'NO'],
+      description: 'EmbrWatchTests — watchOS-native shared logic + watch VM + build-7 guard',
+    },
+
+    // ── Localization gate: every catalog key translated (state `translated`)
+    //    in all 8 shipped non-English locales, format specifiers consistent
+    //    with the source, and Localizable.xcstrings a member of all four
+    //    text-bearing targets (app, watch, widgets, watch widgets). Pure node,
+    //    no simulator, ~0.1 s.
+    l10n: {
+      type: 'cmd',
+      cmd: 'node',
+      args: ['scripts/check-xcstrings.mjs'],
+      description: 'xcstrings completeness (9 locales) + specifiers + target membership',
+    },
   },
 
-  // No separate build-only gate for the EmbrWatch / EmbrWidgets / EmbrWatchWidgets
-  // schemes. Unlike Haven's HavenMac — a genuinely separate app that nothing else
+  // No separate build-only gate for the EmbrWidgets / EmbrWatchWidgets schemes
+  // (EmbrWatch now has its own test suite, `watch`, above). Unlike Haven's HavenMac — a genuinely separate app that nothing else
   // compiles — all three of Embr's satellite targets are PBXTargetDependencies of
   // the Embr app and are copied in by its "Embed Watch Content" / "Embed Foundation
   // Extensions" phases, so building the `Embr` scheme already compiles every one of
@@ -114,8 +173,10 @@ export default {
 
   // Embr DOES have a real migration surface: the encryption key rolls every 90 days
   // with transparent re-encryption of previously stored payloads, so old-key data
-  // must stay readable across a rotation. Those tests live in EmbrTests.
+  // must stay readable across a rotation, and pre-encryption plaintext debts are
+  // migrated on first launch. Those tests (EncryptionKeyLifecycleTests,
+  // LegacyMigrationTests, EncryptionManagerTests) live in EmbrTests.
   migration: ['unit'],
 
-  release: { requireGreen: ['unit', 'ui', 'coverage'] },
+  release: { requireGreen: ['unit', 'ui', 'coverage', 'watch', 'l10n'] },
 };
