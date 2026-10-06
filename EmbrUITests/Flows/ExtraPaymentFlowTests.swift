@@ -9,66 +9,69 @@
 
 import XCTest
 
-final class ExtraPaymentFlowTests: XCTestCase {
+let extraPaymentPitch = "With extra payments, you can pay off your debts faster."
 
-    private var app: XCUIApplication!
+final class ExtraPaymentFlowTests: EmbrUITestCase {
 
-    override func setUp() {
-        super.setUp()
-        continueAfterFailure = false
-        app = XCUIApplication()
-        app.launchForTesting(resetState: true, preloadData: true)
-    }
+    private var amountField: XCUIElement { app.textFields["extra.amount"] }
 
-    override func tearDown() {
-        app = nil
-        super.tearDown()
-    }
-
-    private var pitch: XCUIElement {
-        app.buttons["With extra payments, you can pay off your debts faster."]
-    }
-
-    private func sentence(_ fragment: String) -> XCUIElement {
-        app.buttons.matching(NSPredicate(format: "label CONTAINS %@", fragment)).firstMatch
-    }
-
-    private func openSheetAndSave(amount: String, schedule: String?) {
-        XCTAssertTrue(pitch.waitForExistence(timeout: 10), "fresh state shows the extra-payment pitch")
-        pitch.tap()
-        let field = app.textFields["Amount"]
-        XCTAssertTrue(field.waitForExistence(timeout: 5))
-        field.clearAndEnterText(amount)
-        if let schedule {
-            app.buttons[schedule].tap()
-        }
-        app.navigationBars["Extra Payments"].buttons["Save"].tap()
+    private func openSheet() {
+        XCTAssertTrue(dashboard.extraPaymentButton.waitForExistence(timeout: 10))
+        dashboard.extraPaymentButton.tap()
+        XCTAssertTrue(amountField.waitForExistence(timeout: 10))
+        XCTAssertTrue(app.navigationBars["Extra Payments"].exists)
     }
 
     func testMonthlyExtraPayment_ShowsImprovementSentence() {
-        openSheetAndSave(amount: "250", schedule: nil)
+        XCTAssertEqual(dashboard.extraPaymentButton.label, extraPaymentPitch)
+        openSheet()
+        amountField.replaceText("250")
+        app.buttons["extra.save"].tap()
 
-        let text = sentence("Your extra monthly payment of $250.00")
-        XCTAssertTrue(text.waitForExistence(timeout: 10))
-        XCTAssertTrue(text.label.contains("early"), text.label)
-        XCTAssertFalse(pitch.exists)
+        XCTAssertTrue(dashboard.extraPaymentButton.waitForLabel("BEGINSWITH", "Your extra monthly payment of $250.00"))
+        XCTAssertTrue(dashboard.extraPaymentButton.label.hasSuffix("early."), dashboard.extraPaymentButton.label)
+        XCTAssertTrue(dashboard.totalMonthly.label.contains("$700.00"), "summary includes the extra payment: \(dashboard.totalMonthly.label)")
     }
 
     func testQuarterlySchedule_UsesQuarterlySentence() {
-        openSheetAndSave(amount: "900", schedule: "Quarterly")
+        openSheet()
+        amountField.replaceText("900")
+        app.segmentedControls["extra.schedule"].buttons["Quarterly"].tap()
+        app.buttons["extra.save"].tap()
 
-        XCTAssertTrue(sentence("Your extra quarterly payment of $900.00").waitForExistence(timeout: 10))
+        XCTAssertTrue(dashboard.extraPaymentButton.waitForLabel("BEGINSWITH", "Your extra quarterly payment of $900.00"))
+        // $900 a quarter is $300 a month on top of $450.
+        XCTAssertTrue(dashboard.totalMonthly.label.contains("$750.00"), dashboard.totalMonthly.label)
     }
 
     func testCancel_DoesNotSave() {
-        XCTAssertTrue(pitch.waitForExistence(timeout: 10))
-        pitch.tap()
-        let field = app.textFields["Amount"]
-        XCTAssertTrue(field.waitForExistence(timeout: 5))
-        field.clearAndEnterText("500")
-        app.navigationBars["Extra Payments"].buttons["Cancel"].tap()
+        openSheet()
+        amountField.replaceText("500")
+        app.buttons["extra.cancel"].tap()
 
-        XCTAssertTrue(pitch.waitForExistence(timeout: 5))
-        XCTAssertFalse(sentence("$500.00").exists)
+        XCTAssertTrue(amountField.waitForNonExistence(timeout: 10))
+        XCTAssertEqual(dashboard.extraPaymentButton.label, extraPaymentPitch)
+        XCTAssertTrue(dashboard.totalMonthly.label.contains("$450.00"), dashboard.totalMonthly.label)
+    }
+}
+
+/// Starting from a saved $250/month extra payment.
+final class SavedExtraPaymentTests: EmbrUITestCase {
+    override var fixture: Fixture { .extra }
+
+    func testSavedExtraPayment_ShowsSentenceAndSummary() {
+        XCTAssertTrue(dashboard.extraPaymentButton.waitForLabel("BEGINSWITH", "Your extra monthly payment of $250.00"))
+        XCTAssertTrue(dashboard.totalMonthly.label.contains("$700.00"), dashboard.totalMonthly.label)
+    }
+
+    func testSavingZero_RestoresThePitch() {
+        dashboard.extraPaymentButton.tap()
+        let field = app.textFields["extra.amount"]
+        XCTAssertTrue(field.waitForExistence(timeout: 10))
+        field.replaceText("0")
+        app.buttons["extra.save"].tap()
+
+        XCTAssertTrue(dashboard.extraPaymentButton.waitForLabel("==", extraPaymentPitch))
+        XCTAssertTrue(dashboard.totalMonthly.label.contains("$450.00"), dashboard.totalMonthly.label)
     }
 }

@@ -2,103 +2,70 @@
 //  DashboardPage.swift
 //  EmbrUITests
 //
-//  Page Object for the main dashboard screen.
+//  Page object for ContentView (the dashboard).
 //
 
 import XCTest
 
-/// Page Object representing the main dashboard/ContentView
-class DashboardPage {
-
+final class DashboardPage {
     let app: XCUIApplication
+    init(_ app: XCUIApplication) { self.app = app }
 
-    // MARK: - Elements
+    // MARK: Header
+    var addButton: XCUIElement { app.buttons["plus.rectangle.fill"] }
+    var aboutButton: XCUIElement { app.buttons["info.circle"] }
 
-    var logoImage: XCUIElement {
-        app.images["logo"]
+    // MARK: Body
+    var emptyState: XCUIElement { app.staticTexts["dashboard.emptyState"] }
+    var extraPaymentButton: XCUIElement { app.buttons["dashboard.extraPayment"] }
+    var chart: XCUIElement { app.anyElement("dashboard.chart") }
+    var totalBalance: XCUIElement { app.anyElement("summary.totalBalance") }
+    var totalMonthly: XCUIElement { app.anyElement("summary.totalMonthly") }
+    var payoffDate: XCUIElement { app.anyElement("summary.payoffDate") }
+    var amountPaid: XCUIElement { app.staticTexts["summary.amountPaid"] }
+    var paidOffHeader: XCUIElement { app.buttons["dashboard.paidOffHeader"] }
+
+    /// Every debt card on screen.
+    var cards: XCUIElementQuery {
+        app.descendants(matching: .any).matching(NSPredicate(format: "identifier MATCHES %@", "debt-card-[0-9A-F-]{36}"))
     }
 
-    var addDebtButton: XCUIElement {
-        app.buttons["plus.rectangle.fill"]
+    /// The card for a fixture debt.
+    func card(_ id: String) -> XCUIElement { app.anyElement("debt-card-\(id)") }
+
+    /// The card whose name label is `name` (debts added during a test).
+    func card(named name: String) -> XCUIElement {
+        cards.containing(NSPredicate(format: "identifier == 'debt-card-name' AND label == %@", name)).firstMatch
     }
 
-    var emptyStateText: XCUIElement {
-        app.staticTexts["Currently you don't have any debts."]
-    }
+    func balance(of card: XCUIElement) -> XCUIElement { card.staticTexts["debt-card-balance"] }
 
-    var addFirstDebtButton: XCUIElement {
-        app.buttons["Add your first debt!"]
-    }
-
-    var debtList: XCUIElement {
-        app.collectionViews.firstMatch
-    }
-
-    var continueButton: XCUIElement {
-        app.buttons["Continue"]
-    }
-
-    // MARK: - Initializer
-
-    init(_ app: XCUIApplication) {
-        self.app = app
-    }
-
-    // MARK: - Actions
-
-    func tapAddDebt() {
-        if addDebtButton.exists {
-            addDebtButton.tap()
-        } else if addFirstDebtButton.exists {
-            addFirstDebtButton.tap()
+    /// Scroll the dashboard list until `element` is on screen (the List is
+    /// lazy, so rows below the fold don't exist until scrolled to).
+    func scrollTo(_ element: XCUIElement, maxSwipes: Int = 6) {
+        var swipes = 0
+        while !(element.exists && element.isHittable) && swipes < maxSwipes {
+            app.swipeUp(velocity: .slow)
+            swipes += 1
         }
     }
 
-    func tapDebtCard(named name: String) {
-        app.staticTexts[name].tap()
+    /// Long-press a card and wait for its context menu.
+    func openContextMenu(on card: XCUIElement) {
+        XCTAssertTrue(card.waitForExistence(timeout: 10), "card to long-press")
+        card.press(forDuration: 1.2)
+        XCTAssertTrue(app.buttons["Details"].waitForExistence(timeout: 10), "context menu opened")
     }
 
-    func longPressDebtCard(named name: String) {
-        app.staticTexts[name].press(forDuration: 1.0)
-    }
-
-    func dismissCelebration() {
-        if continueButton.waitForExistence(timeout: 2) {
-            continueButton.tap()
-        }
-    }
-
-    func swipeToDeleteDebt(named name: String) {
-        let cell = app.cells.containing(.staticText, identifier: name).firstMatch
-        cell.swipeLeft()
-    }
-
-    // MARK: - Assertions
-
-    func verifyEmptyState() -> Bool {
-        return emptyStateText.exists || addFirstDebtButton.exists
-    }
-
-    func verifyDebtExists(named name: String) -> Bool {
-        let text = app.staticTexts[name]
-        if text.waitForExistence(timeout: 2) { return true }
-
-        // The dashboard List is lazy: cards below the fold aren't in the
-        // accessibility hierarchy until scrolled into view.
-        for _ in 0..<3 {
-            app.swipeUp()
-            if text.waitForExistence(timeout: 1) { return true }
-        }
-        return false
-    }
-
-    func verifyDebtCount(_ count: Int) -> Bool {
-        // Wait a moment for UI to update
-        Thread.sleep(forTimeInterval: 0.5)
-        return app.cells.count == count
-    }
-
-    func verifyCelebrationShown() -> Bool {
-        return continueButton.waitForExistence(timeout: 2)
+    /// Context menu → Update Balance → type → Save.
+    func updateBalance(of card: XCUIElement, to amount: String) {
+        openContextMenu(on: card)
+        app.buttons["Update Balance"].tap()
+        let alert = app.alerts.firstMatch
+        XCTAssertTrue(alert.waitForExistence(timeout: 10), "update balance alert")
+        let field = alert.textFields.firstMatch
+        field.typeText(amount)
+        alert.buttons["Save"].tap()
+        XCTAssertTrue(alert.waitForNonExistence(timeout: 10))
     }
 }
