@@ -48,6 +48,31 @@ function watchDestination() {
   return 'platform=watchOS Simulator,name=Apple Watch Series 11 (46mm),OS=latest';
 }
 
+// DEDICATED UI SIMULATOR. The default "iPhone 17 Pro Max" is shared by every
+// app's suites, and several agents (and Hopps) run them at once. On 2026-10-05
+// Embr's `ui` lost a test to exactly that: a second Embr run launched the app on
+// the same device mid-test, and the runner waited 18 minutes for a launch that
+// never completed. `ui` therefore runs on a simulator only it uses, created on
+// first use on the newest iOS runtime and shut down afterwards.
+function dedicatedSimulator(name, deviceType) {
+  try {
+    const list = (...a) => JSON.parse(execFileSync('xcrun', ['simctl', 'list', ...a, '--json'], { encoding: 'utf8' }));
+    for (const devs of Object.values(list('devices').devices)) {
+      const hit = devs.find((d) => d.name === name && d.isAvailable);
+      if (hit) return `platform=iOS Simulator,id=${hit.udid}`;
+    }
+    const runtime = list('runtimes').runtimes
+      .filter((r) => r.platform === 'iOS' && r.isAvailable)
+      .sort((x, y) => x.version.localeCompare(y.version, undefined, { numeric: true }))
+      .pop();
+    if (runtime) {
+      const udid = execFileSync('xcrun', ['simctl', 'create', name, deviceType, runtime.identifier], { encoding: 'utf8' }).trim();
+      return `platform=iOS Simulator,id=${udid}`;
+    }
+  } catch { /* no simctl on this host — fall through */ }
+  return null;
+}
+
 export default {
   name: 'Embr',
   root: fileURLToPath(new URL('.', import.meta.url)),
@@ -125,7 +150,9 @@ export default {
       type: 'xcodebuild-test',
       project: 'Embr.xcodeproj',
       scheme: 'Embr',
-      destination: 'platform=iOS Simulator,name=iPhone 17 Pro Max,OS=latest',
+      destination: dedicatedSimulator('Embr UI iPhone 17 Pro Max', 'com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro-Max')
+        ?? 'platform=iOS Simulator,name=iPhone 17 Pro Max,OS=latest',
+      shutdownSimulator: true,
       signing: { team: '8ZVSPZYSVF' },
       extraArgs: ['-only-testing:EmbrUITests', '-parallel-testing-enabled', 'NO'],
       description: 'EmbrUITests (signed — keychain + App Group entitlements)',
