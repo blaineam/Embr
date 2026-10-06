@@ -54,20 +54,20 @@ function watchDestination() {
 // the same device mid-test, and the runner waited 18 minutes for a launch that
 // never completed. `ui` therefore runs on a simulator only it uses, created on
 // first use on the newest iOS runtime and shut down afterwards.
-function dedicatedSimulator(name, deviceType) {
+function dedicatedSimulator(name, deviceType, platform = 'iOS') {
   try {
     const list = (...a) => JSON.parse(execFileSync('xcrun', ['simctl', 'list', ...a, '--json'], { encoding: 'utf8' }));
     for (const devs of Object.values(list('devices').devices)) {
       const hit = devs.find((d) => d.name === name && d.isAvailable);
-      if (hit) return `platform=iOS Simulator,id=${hit.udid}`;
+      if (hit) return `platform=${platform} Simulator,id=${hit.udid}`;
     }
     const runtime = list('runtimes').runtimes
-      .filter((r) => r.platform === 'iOS' && r.isAvailable)
+      .filter((r) => r.platform === platform && r.isAvailable)
       .sort((x, y) => x.version.localeCompare(y.version, undefined, { numeric: true }))
       .pop();
     if (runtime) {
       const udid = execFileSync('xcrun', ['simctl', 'create', name, deviceType, runtime.identifier], { encoding: 'utf8' }).trim();
-      return `platform=iOS Simulator,id=${udid}`;
+      return `platform=${platform} Simulator,id=${udid}`;
     }
   } catch { /* no simctl on this host — fall through */ }
   return null;
@@ -142,8 +142,13 @@ export default {
     },
 
     // ── The UI suite: page-object-driven XCUITests (EmbrUITests/{Pages,Flows,Helpers})
-    //    covering add/edit/delete debt, the context menu, the zero-balance
-    //    celebration, and an accessibility audit. Real tests, not a screenshot rig —
+    //    covering the dashboard summary and cards, add/edit/delete debt, the
+    //    detail sheet, the context menu, the zero-balance celebration, the
+    //    Paid Off section, extra payments, About, widget deep links, the
+    //    landscape layout, and an accessibility audit. Each test launches the
+    //    app with --uitesting -UITestFixture <name>: a DEBUG-only in-memory
+    //    store + keychain (Shared/Testing/UITestFixtures.swift), so nothing
+    //    touches the developer's real iCloud data. Real tests, not a screenshot rig —
     //    the screenshot rigs are separate shell entry points
     //    (scripts/capture_screenshots.sh, scripts/capture_ios_screenshots.sh) and are
     //    intentionally NOT suites: they are capture tools, not tests.
@@ -166,6 +171,39 @@ export default {
       signing: { team: '8ZVSPZYSVF' },
       extraArgs: ['-only-testing:EmbrUITests', '-parallel-testing-enabled', 'NO'],
       description: 'EmbrUITests (signed — keychain + App Group entitlements)',
+    },
+
+    // ── The same EmbrUITests on an iPad: the iPad layouts (side-by-side
+    //    chart + list in landscape, sheets as form sheets) and every flow at
+    //    iPad size. Dedicated simulator for the same reason as `ui`.
+    'ui-ipad': {
+      type: 'xcodebuild-test',
+      project: 'Embr.xcodeproj',
+      scheme: 'Embr',
+      destination: pinned('EMBR_IPAD_SIM_UDID', 'iOS')
+        ?? dedicatedSimulator('Embr UI iPad Pro 11 M5', 'com.apple.CoreSimulator.SimDeviceType.iPad-Pro-11-inch-M5-12GB')
+        ?? 'platform=iOS Simulator,name=iPad Pro 11-inch (M5),OS=latest',
+      shutdownSimulator: true,
+      signing: { team: '8ZVSPZYSVF' },
+      extraArgs: ['-only-testing:EmbrUITests', '-parallel-testing-enabled', 'NO'],
+      description: 'EmbrUITests on iPad (signed)',
+    },
+
+    // ── watchOS UI tests (EmbrWatchUITests): the watch dashboard's empty /
+    //    populated / all-paid-off states and the Log Payment flow, on the same
+    //    hermetic --uitesting fixtures as the iOS UI tests. Dedicated watch
+    //    simulator, shut down afterwards.
+    'ui-watch': {
+      type: 'xcodebuild-test',
+      project: 'Embr.xcodeproj',
+      scheme: 'EmbrWatch',
+      destination: pinned('EMBR_WATCH_SIM_UDID', 'watchOS')
+        ?? dedicatedSimulator('Embr UI Watch S11 46mm', 'com.apple.CoreSimulator.SimDeviceType.Apple-Watch-Series-11-46mm', 'watchOS')
+        ?? watchDestination(),
+      shutdownSimulator: true,
+      signing: { team: '8ZVSPZYSVF' },
+      extraArgs: ['-only-testing:EmbrWatchUITests', '-parallel-testing-enabled', 'NO'],
+      description: 'EmbrWatchUITests — watch dashboard + Log Payment flow',
     },
 
     // ── watchOS-native unit tests: EmbrWatchTests is hosted by the EmbrWatch
