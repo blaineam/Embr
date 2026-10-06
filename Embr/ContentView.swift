@@ -136,6 +136,7 @@ struct ContentView: View {
                                                 Image(systemName: showPaidOffDebts ? "chevron.up" : "chevron.down")
                                                     .foregroundStyle(.secondary)
                                             }
+                                            .contentShape(Rectangle())
                                         }
                                         .buttonStyle(.plain)
                                         .accessibilityIdentifier("dashboard.paidOffHeader")
@@ -184,6 +185,10 @@ struct ContentView: View {
                                             Image(systemName: showPaidOffDebts ? "chevron.up" : "chevron.down")
                                                 .foregroundStyle(.secondary)
                                         }
+                                        // The whole header row toggles, not
+                                        // just the text and chevron: a plain
+                                        // button's Spacer is not hit-testable.
+                                        .contentShape(Rectangle())
                                     }
                                     .buttonStyle(.plain)
                                     .accessibilityIdentifier("dashboard.paidOffHeader")
