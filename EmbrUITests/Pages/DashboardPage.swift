@@ -50,6 +50,13 @@ final class DashboardPage {
         }
     }
 
+    /// Whether a card is in the list, scrolling to it if needed (on an iPad
+    /// in portrait the chart pushes the second card below the fold).
+    func isListed(_ card: XCUIElement) -> Bool {
+        scrollTo(card)
+        return card.exists
+    }
+
     /// Long-press a card and wait for its context menu.
     func openContextMenu(on card: XCUIElement) {
         XCTAssertTrue(card.waitForExistence(timeout: 10), "card to long-press")

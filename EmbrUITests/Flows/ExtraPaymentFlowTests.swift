@@ -36,11 +36,15 @@ final class ExtraPaymentFlowTests: EmbrUITestCase {
 
     func testQuarterlySchedule_UsesQuarterlySentence() {
         openSheet()
+        // Schedule first: with the iPad keyboard up, a tap only dismisses it.
+        let quarterly = app.segmentedControls["extra.schedule"].buttons["Quarterly"]
+        quarterly.tap()
+        XCTAssertTrue(quarterly.isSelected)
         amountField.replaceText("900")
-        app.segmentedControls["extra.schedule"].buttons["Quarterly"].tap()
         app.buttons["extra.save"].tap()
 
-        XCTAssertTrue(dashboard.extraPaymentButton.waitForLabel("BEGINSWITH", "Your extra quarterly payment of $900.00"))
+        XCTAssertTrue(dashboard.extraPaymentButton.waitForLabel("BEGINSWITH", "Your extra quarterly payment of $900.00"),
+                      dashboard.extraPaymentButton.label)
         // $900 a quarter is $300 a month on top of $450.
         XCTAssertTrue(dashboard.totalMonthly.label.contains("$750.00"), dashboard.totalMonthly.label)
     }

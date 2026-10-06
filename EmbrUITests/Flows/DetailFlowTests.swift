@@ -29,13 +29,14 @@ final class DetailFlowTests: EmbrUITestCase {
     }
 
     func testClose_ReturnsToDashboard() {
+        dashboard.scrollTo(carLoan)
         carLoan.tap()
         XCTAssertTrue(detail.waitUntilShown())
         XCTAssertTrue(detail.remainingBalance.label.contains("$8,000.00"), detail.remainingBalance.label)
         detail.close()
 
         XCTAssertTrue(dashboard.addButton.isHittable)
-        XCTAssertEqual(dashboard.cards.count, 2)
+        XCTAssertTrue(carLoan.isHittable, "back on the dashboard where the sheet was opened")
     }
 
     func testUpdateBalanceInDetail_RefreshesTheHeader() {
@@ -75,6 +76,6 @@ final class DetailFlowTests: EmbrUITestCase {
 
         XCTAssertTrue(detail.title.waitForNonExistence(timeout: 10), "detail dismisses after deleting")
         XCTAssertTrue(creditCard.waitForNonExistence(timeout: 10))
-        XCTAssertEqual(dashboard.cards.count, 1)
+        XCTAssertTrue(dashboard.isListed(carLoan), "the other debt stays")
     }
 }

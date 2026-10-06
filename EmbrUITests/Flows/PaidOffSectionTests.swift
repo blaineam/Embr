@@ -34,6 +34,7 @@ final class PaidOffSectionTests: EmbrUITestCase {
         XCTAssertTrue(dashboard.amountPaid.waitForExistence(timeout: 10))
         // $21,200 started − $10,500 left.
         XCTAssertEqual(dashboard.amountPaid.label, "$10,700.00 Paid so far!")
-        XCTAssertEqual(dashboard.cards.count, 2, "only the active debts are listed")
+        XCTAssertTrue(dashboard.card(FixtureID.creditCard).exists)
+        XCTAssertFalse(dashboard.card(FixtureID.oldStoreCard).exists, "the paid-off debt is collapsed")
     }
 }

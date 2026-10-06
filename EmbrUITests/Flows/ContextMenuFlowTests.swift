@@ -56,7 +56,7 @@ final class ContextMenuFlowTests: EmbrUITestCase {
 
         XCTAssertTrue(alert.waitForNonExistence(timeout: 10))
         XCTAssertTrue(creditCard.exists)
-        XCTAssertEqual(dashboard.cards.count, 2)
+        XCTAssertTrue(dashboard.isListed(dashboard.card(FixtureID.carLoan)))
     }
 
     func testDelete_ConfirmRemovesTheCard() {

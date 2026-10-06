@@ -12,6 +12,8 @@ import XCTest
 
 final class DeepLinkFlowTests: EmbrUITestCase {
 
+    private var creditCardIsListed: Bool { dashboard.card(FixtureID.creditCard).exists }
+
     private let carLoanURL = URL(string: "embr://debt/\(FixtureID.carLoan)")!
 
     func testDebtLink_OpensThatDebtsDetail() {
@@ -48,6 +50,6 @@ final class DeepLinkFlowTests: EmbrUITestCase {
         // Give the link the same window a real one gets, then check nothing opened.
         XCTAssertFalse(detail.title.waitForExistence(timeout: 3))
         XCTAssertTrue(dashboard.addButton.isHittable)
-        XCTAssertEqual(dashboard.cards.count, 2)
+        XCTAssertTrue(creditCardIsListed, "dashboard unchanged")
     }
 }

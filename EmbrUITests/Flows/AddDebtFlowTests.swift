@@ -48,10 +48,9 @@ final class AddDebtFlowTests: EmbrUITestCase {
         form.fill(name: "Debt Two", balance: "2000", starting: "2000", payment: "100", rate: "15")
         form.save()
 
-        XCTAssertTrue(dashboard.card(named: "Debt Two").waitForExistence(timeout: 10))
-        XCTAssertTrue(dashboard.card(named: "Debt One").exists)
-        XCTAssertEqual(dashboard.cards.count, 2)
-        XCTAssertTrue(dashboard.totalBalance.label.contains("$3,000.00"), dashboard.totalBalance.label)
+        XCTAssertTrue(dashboard.totalBalance.waitForLabel("CONTAINS", "$3,000.00"), dashboard.totalBalance.label)
+        XCTAssertTrue(dashboard.isListed(dashboard.card(named: "Debt One")))
+        XCTAssertTrue(dashboard.isListed(dashboard.card(named: "Debt Two")))
     }
 
     func testCancel_LeavesEmptyState() {
@@ -76,16 +75,20 @@ final class AddDebtFlowTests: EmbrUITestCase {
 
     func testDueDayAndQuarterlySchedule_AreSaved() {
         openForm()
-        form.fill(name: "Quarterly Loan", balance: "3000", starting: "3000", payment: "600")
-        form.schedulePicker.buttons["Quarterly"].tap()
-        XCTAssertTrue(app.staticTexts["Quarterly Payment:"].waitForExistence(timeout: 5), "payment header follows the schedule")
-        XCTAssertFalse(app.staticTexts["Monthly Payment:"].exists)
-
+        // Pick the due day and schedule before typing: with the keyboard up
+        // (iPad), the first tap only dismisses it.
         form.dueDatePicker.tap()
         let day = app.buttons["20"]
         XCTAssertTrue(day.waitForExistence(timeout: 5), "due-day menu opened")
         day.tap()
-        XCTAssertTrue(form.dueDatePicker.waitForLabel("CONTAINS", "20"))
+        XCTAssertTrue(form.dueDatePicker.waitForLabel("BEGINSWITH", "20"), form.dueDatePicker.label)
+
+        form.schedulePicker.buttons["Quarterly"].tap()
+        XCTAssertTrue(form.schedulePicker.buttons["Quarterly"].isSelected)
+        XCTAssertTrue(app.staticTexts["Quarterly Payment:"].waitForExistence(timeout: 5), "payment header follows the schedule")
+        XCTAssertFalse(app.staticTexts["Monthly Payment:"].exists)
+
+        form.fill(name: "Quarterly Loan", balance: "3000", starting: "3000", payment: "600")
         form.save()
 
         let card = dashboard.card(named: "Quarterly Loan")
