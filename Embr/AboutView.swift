@@ -37,6 +37,7 @@ struct AboutView: View {
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Done") { dismiss() }
+                        .accessibilityIdentifier("about.done")
                 }
             }
         }

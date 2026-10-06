@@ -32,6 +32,7 @@ struct ExtraPaymentButtonView: View {
                 ))
             }
         }
+        .accessibilityIdentifier("dashboard.extraPayment")
         .frame(maxWidth: .infinity).padding().background(Color(uiColor: .secondarySystemBackground)).cornerRadius(10)
         .listRowSeparator(.hidden)
         .sheet(isPresented: $presentExtraPayment) {
@@ -43,6 +44,7 @@ struct ExtraPaymentButtonView: View {
                         TextField("Amount", text: $extraPayment)
                             .keyboardType(.decimalPad)
                             .textFieldStyle(RoundedBorderTextFieldStyle())
+                            .accessibilityIdentifier("extra.amount")
                         Text("Enter an amount you can make on top of your minimum payments.")
                             .font(.caption)
                             .foregroundColor(.secondary)
@@ -57,6 +59,7 @@ struct ExtraPaymentButtonView: View {
                             }
                         }
                         .pickerStyle(SegmentedPickerStyle())
+                        .accessibilityIdentifier("extra.schedule")
                     }
                     
                     Spacer()
@@ -69,12 +72,14 @@ struct ExtraPaymentButtonView: View {
                         extraPayment = String(format: "%.2f", debtTracker.getExtraPayment())
                         selectedSchedule = debtTracker.extraPaymentSchedule
                         presentExtraPayment = false
-                    },
+                    }
+                    .accessibilityIdentifier("extra.cancel"),
                     trailing: Button("Save") {
                         debtTracker.updateExtraPayment(Double(extraPayment) ?? 0)
                         debtTracker.updateExtraPaymentSchedule(selectedSchedule)
                         presentExtraPayment = false
                     }
+                    .accessibilityIdentifier("extra.save")
                 )
             }
         }

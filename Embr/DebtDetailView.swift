@@ -30,9 +30,10 @@ struct DebtDetailView: View {
                         .foregroundStyle(.tint)
                 }
                 .accessibilityLabel("Close")
-                .accessibilityIdentifier("xmark.circle.fill")
+                .accessibilityIdentifier("detail.close")
                 Spacer()
                 Text("Debt Details")
+                    .accessibilityIdentifier("detail.title")
                 Spacer()
                 Color.clear.frame(width: 30, height: 30)
             }.padding()
@@ -45,16 +46,22 @@ struct DebtDetailView: View {
                         Text("Remaining Balance")
                         Text("\(debt.balance, specifier: currency + "%.2f")")
                     }
+                    .accessibilityElement(children: .combine)
+                    .accessibilityIdentifier("detail.remainingBalance")
                     Spacer()
                     VStack {
                         Text("Monthly Payment")
                         Text("\(debtTracker.calculateNextPaymentAmount(debt) ?? debt.monthlyPayment, specifier: currency + "%.2f")")
                     }
+                    .accessibilityElement(children: .combine)
+                    .accessibilityIdentifier("detail.monthlyPayment")
                     Spacer()
                     VStack {
                         Text("Payoff Date")
                         Text(debtTracker.calculatePayOffDate(debt) ?? Date(), format: .dateTime.month().year())
                     }
+                    .accessibilityElement(children: .combine)
+                    .accessibilityIdentifier("detail.payoffDate")
                 }.padding().background(Color(uiColor: .secondarySystemBackground)).cornerRadius(10)
                 DebtCardView(cardDebt: debt, debtTracker: debtTracker)
                 HStack {
@@ -65,7 +72,8 @@ struct DebtDetailView: View {
                             Image(systemName: "dollarsign.circle.fill")
                             Text("Update Balance")
                         }
-                    }.frame(maxWidth: .infinity).padding().background(Color(uiColor: .secondarySystemBackground)).cornerRadius(10)
+                    }
+                    .accessibilityIdentifier("detail.updateBalance").frame(maxWidth: .infinity).padding().background(Color(uiColor: .secondarySystemBackground)).cornerRadius(10)
                     Button {
                         focusedDebt = debtTracker.getDebt(debt.id)
                     } label: {
@@ -73,7 +81,8 @@ struct DebtDetailView: View {
                             Image(systemName: "pencil.circle.fill")
                             Text("Edit Debt")
                         }
-                    }.frame(maxWidth: .infinity).padding().background(Color(uiColor: .secondarySystemBackground)).cornerRadius(10)
+                    }
+                    .accessibilityIdentifier("detail.edit").frame(maxWidth: .infinity).padding().background(Color(uiColor: .secondarySystemBackground)).cornerRadius(10)
                 }
                 Divider()
                 Button {
@@ -83,7 +92,9 @@ struct DebtDetailView: View {
                         Image(systemName: "trash.circle.fill")
                         Text("Delete Debt")
                     }
-                }.padding()
+                }
+                .accessibilityIdentifier("detail.delete")
+                .padding()
             }.padding()
         }.alert("Update Balance for \(debtTracker.getDebt(debt.id)?.name ?? debt.name)", isPresented: $presentPayDebt, actions: {
             TextField("New balance", text: $debtPayment)

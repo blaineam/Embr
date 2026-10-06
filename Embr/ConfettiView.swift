@@ -274,6 +274,7 @@ struct CelebrationView: View {
                     .foregroundColor(.green)
 
                 Text(message)
+                    .accessibilityIdentifier("celebration.message")
                     .font(.title2)
                     .fontWeight(.bold)
                     .multilineTextAlignment(.center)
@@ -288,6 +289,7 @@ struct CelebrationView: View {
                         .background(Color.blue)
                         .cornerRadius(10)
                 }
+                .accessibilityIdentifier("celebration.continue")
             }
             .padding(30)
             .background(Color(uiColor: .systemBackground))

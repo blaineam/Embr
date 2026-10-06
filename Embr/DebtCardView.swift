@@ -15,6 +15,7 @@ struct DebtCardView: View {
         VStack(alignment: .leading) {
             HStack {
                 Text(debtTracker.getDebt(cardDebt.id)?.name ?? cardDebt.name)
+                    .accessibilityIdentifier("debt-card-name")
                     .font(.headline)
                     .foregroundStyle(.primary)
                 Spacer()
@@ -23,9 +24,11 @@ struct DebtCardView: View {
                     .foregroundStyle(.accent)
                     // Read as "<name>, balance $X" instead of a bare amount.
                     .accessibilityLabel(Text("Balance \((debtTracker.getDebt(cardDebt.id)?.balance ?? cardDebt.balance).embrCurrencyText)"))
+                    .accessibilityIdentifier("debt-card-balance")
             }
             HStack {
                 Text("Next Payment: \((debtTracker.calculateNextPaymentAmount(cardDebt) ?? cardDebt.monthlyPayment).embrCurrencyText)")
+                    .accessibilityIdentifier("debt-card-nextPayment")
                     .font(.caption)
                 Spacer()
                 Text("Interest Rate: \(debtTracker.getDebt(cardDebt.id)?.interestRate ?? cardDebt.interestRate, specifier: "%.2f")%")
@@ -34,6 +37,7 @@ struct DebtCardView: View {
             }
             HStack {
                 Text("Due Day: \(debtTracker.getDebt(cardDebt.id)?.dueDate ?? cardDebt.dueDate)")
+                    .accessibilityIdentifier("debt-card-dueDay")
                     .font(.caption)
                 Spacer()
                 HStack {

@@ -32,6 +32,7 @@ struct WatchDashboardView: View {
                         .foregroundStyle(.orange)
                     Text("No debts yet")
                         .font(.headline)
+                        .accessibilityIdentifier("watch.empty")
                     Text("Add debts in Embr on your iPhone. They'll sync here through iCloud.")
                         .font(.caption2)
                         .foregroundStyle(.secondary)
@@ -46,16 +47,19 @@ struct WatchDashboardView: View {
                             balance: debtTracker.calculateCurrentBalance(),
                             currency: currency
                         )
+                        .accessibilityIdentifier("watch.totalRing")
                         .listRowBackground(Color.clear)
                     }
 
                     Section("Debts") {
                         ForEach(activeDebts) { debt in
                             DebtRingRowView(debt: debt, currency: currency)
+                                .accessibilityIdentifier("watch-debt-row-\(debt.id.uuidString)")
                         }
                         if activeDebts.isEmpty {
                             Text("All paid off! 🎉")
                                 .font(.headline)
+                                .accessibilityIdentifier("watch.allPaidOff")
                         }
                     }
                 }
@@ -70,6 +74,7 @@ struct WatchDashboardView: View {
                     Label("Log Payment", systemImage: "dollarsign.circle.fill")
                 }
                 .disabled(activeDebts.isEmpty)
+                .accessibilityIdentifier("watch.logPayment")
             }
         }
         .onAppear {

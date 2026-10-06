@@ -41,6 +41,7 @@ struct AddPaymentView: View {
                         .foregroundStyle(.secondary)
                 }
             }
+            .accessibilityIdentifier("watch.pick-\(debt.id.uuidString)")
         }
         .navigationTitle("Pick a Debt")
     }
@@ -77,7 +78,9 @@ struct AddPaymentView: View {
                 .accessibilityIdentifier("payment-amount")
             HStack {
                 Button("-10") { viewModel.amount = viewModel.clampAmount(viewModel.amount - 10) }
+                    .accessibilityIdentifier("watch.amount.minus10")
                 Button("+10") { viewModel.amount = viewModel.clampAmount(viewModel.amount + 10) }
+                    .accessibilityIdentifier("watch.amount.plus10")
             }
             .font(.caption2)
             Button {
@@ -88,6 +91,7 @@ struct AddPaymentView: View {
             .buttonStyle(.borderedProminent)
             .tint(.orange)
             .disabled(viewModel.amount <= 0)
+            .accessibilityIdentifier("watch.confirm")
         }
         // Clear the navigation bar: without this the debt name collides with
         // the "Amount" title (the VStack isn't a scroll view, so watchOS
@@ -103,12 +107,15 @@ struct AddPaymentView: View {
                 .foregroundStyle(.green)
             Text(result.paidOff ? "\(result.debtName) paid off!" : "Payment logged")
                 .font(.headline)
+                .accessibilityIdentifier("watch.result.title")
                 .multilineTextAlignment(.center)
             Text("\(result.amountApplied.embrCurrencyText) → \(result.newBalance.embrCurrencyText) left")
                 .font(.caption2)
+                .accessibilityIdentifier("watch.result.detail")
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
             Button("Done") { dismiss() }
+                .accessibilityIdentifier("watch.done")
         }
         .padding()
     }
@@ -121,6 +128,7 @@ struct AddPaymentView: View {
                 .font(.caption)
                 .multilineTextAlignment(.center)
             Button("Try Again") { viewModel.reset() }
+                .accessibilityIdentifier("watch.tryAgain")
         }
         .padding()
     }

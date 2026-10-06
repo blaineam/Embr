@@ -87,6 +87,7 @@ struct ContentView: View {
                     Spacer()
                     VStack {
                         Text("Currently you don't have any debts.")
+                            .accessibilityIdentifier("dashboard.emptyState")
                         Text("Add your first debt to get started.")
                     }
                     Spacer()
@@ -95,6 +96,8 @@ struct ContentView: View {
                         HStack {
                             VStack {
                                 ChartView(dataCollection: ChartData(debtTracker.generateChartData().chartData)).background(Color(uiColor: .secondarySystemBackground)).cornerRadius(10)
+                                    .accessibilityElement(children: .contain)
+                                    .accessibilityIdentifier("dashboard.chart")
                                     .padding()
                             }
                             List {
@@ -135,6 +138,7 @@ struct ContentView: View {
                                             }
                                         }
                                         .buttonStyle(.plain)
+                                        .accessibilityIdentifier("dashboard.paidOffHeader")
                                     }
                                 }
                             }
@@ -145,6 +149,8 @@ struct ContentView: View {
                             Section.init {
                                 ExtraPaymentButtonView(debtTracker: debtTracker)
                                 ChartView(dataCollection: ChartData(debtTracker.generateChartData().chartData)).aspectRatio(contentMode: .fit).background(Color(uiColor: .secondarySystemBackground)).cornerRadius(10)
+                                    .accessibilityElement(children: .contain)
+                                    .accessibilityIdentifier("dashboard.chart")
                                     .listRowSeparator(.hidden)
                                 DebtSummaryCardView(debtTracker: debtTracker).padding().background(Color(uiColor: .secondarySystemBackground)).cornerRadius(10)
                                         .listRowSeparator(.hidden)
@@ -180,6 +186,7 @@ struct ContentView: View {
                                         }
                                     }
                                     .buttonStyle(.plain)
+                                    .accessibilityIdentifier("dashboard.paidOffHeader")
                                 }
                             }
 
@@ -302,6 +309,8 @@ struct ContentView: View {
     @ViewBuilder
     private func debtCardView(for debt: Debt) -> some View {
         DebtCardView(cardDebt: debt, debtTracker: debtTracker)
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier("debt-card-\(debt.id.uuidString)")
             .onTapGesture {
                 debtDetail = debt
             }

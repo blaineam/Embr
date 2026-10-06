@@ -33,6 +33,7 @@ struct MutatingDebtView: View {
                 .accessibilityIdentifier("xmark.circle.fill")
                 Spacer()
                 Text("Debt")
+                    .accessibilityIdentifier("form.title")
                 Spacer()
                 Button {
                     #if DEBUG
@@ -120,6 +121,7 @@ struct MutatingDebtView: View {
                                     Text(String(day)).tag(day)
                                 }
                             }.pickerStyle(.automatic)
+                            .accessibilityIdentifier("form.dueDate")
                         }
                         Section("Payment Schedule:") {
                             Picker("Payment Schedule", selection: $debt.paymentSchedule) {
@@ -128,6 +130,7 @@ struct MutatingDebtView: View {
                                 }
                             }
                             .pickerStyle(SegmentedPickerStyle())
+                            .accessibilityIdentifier("form.schedule")
                         }
 //                        Section {
 //                            Toggle(isOn: $debt.reminder) {
