@@ -17,6 +17,13 @@ struct DebtDetailView: View {
     @State private var debtPayment: String = ""
     @State private var presentDeleteConfirmation = false
     let currency: String = Locale.current.currencySymbol ?? "$"
+
+    /// The debt as the tracker has it now. `debt` is the snapshot the sheet
+    /// was opened with; rendering it left the header (balance, payment,
+    /// payoff date) and the delete prompt stale after an Update Balance or an
+    /// Edit made from this sheet.
+    private var current: Debt { debtTracker.getDebt(debt.id) ?? debt }
+
     var body: some View {
         VStack {
             HStack {
@@ -38,27 +45,27 @@ struct DebtDetailView: View {
                 Color.clear.frame(width: 30, height: 30)
             }.padding()
             ScrollView {
-                let chartData = debtTracker.getDebtChartData(debt)
+                let chartData = debtTracker.getDebtChartData(current)
                 ChartView(dataCollection: ChartData(chartData)).aspectRatio(contentMode: .fit).background(Color(uiColor: .secondarySystemBackground)).cornerRadius(10)
                     .listRowSeparator(.hidden)
                 HStack {
                     VStack {
                         Text("Remaining Balance")
-                        Text("\(debt.balance, specifier: currency + "%.2f")")
+                        Text("\(current.balance, specifier: currency + "%.2f")")
                     }
                     .accessibilityElement(children: .combine)
                     .accessibilityIdentifier("detail.remainingBalance")
                     Spacer()
                     VStack {
                         Text("Monthly Payment")
-                        Text("\(debtTracker.calculateNextPaymentAmount(debt) ?? debt.monthlyPayment, specifier: currency + "%.2f")")
+                        Text("\(debtTracker.calculateNextPaymentAmount(current) ?? current.monthlyPayment, specifier: currency + "%.2f")")
                     }
                     .accessibilityElement(children: .combine)
                     .accessibilityIdentifier("detail.monthlyPayment")
                     Spacer()
                     VStack {
                         Text("Payoff Date")
-                        Text(debtTracker.calculatePayOffDate(debt) ?? Date(), format: .dateTime.month().year())
+                        Text(debtTracker.calculatePayOffDate(current) ?? Date(), format: .dateTime.month().year())
                     }
                     .accessibilityElement(children: .combine)
                     .accessibilityIdentifier("detail.payoffDate")
@@ -128,7 +135,7 @@ struct DebtDetailView: View {
                 
             })
         }, message: {
-            Text("Are you sure you want to delete \(debt.name)")
+            Text("Are you sure you want to delete \(current.name)")
         })
         .sheet(
             item: $focusedDebt, content: { debt in

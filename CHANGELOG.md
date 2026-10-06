@@ -9,6 +9,9 @@ All notable changes to Embr are documented here.
   starting amount and schedule straight from iCloud KVS instead of from the
   app's tracker, so the screenshot demo (and the UI tests) showed the device's
   real iCloud values. It now fills from the tracker each time it opens.
+- **The debt detail header went stale.** After Update Balance or Edit from the
+  detail sheet, Remaining Balance / Monthly Payment / Payoff Date (and the name
+  in the delete prompt) kept showing the values the sheet opened with.
 - **The "Paid Off (N)" header only toggled when its text was tapped.** Taps
   across the middle of the row landed on a non-hit-testable spacer; the whole
   row now toggles.

@@ -38,6 +38,33 @@ final class DetailFlowTests: EmbrUITestCase {
         XCTAssertEqual(dashboard.cards.count, 2)
     }
 
+    func testUpdateBalanceInDetail_RefreshesTheHeader() {
+        creditCard.tap()
+        XCTAssertTrue(detail.waitUntilShown())
+        detail.updateBalanceButton.tap()
+        XCTAssertTrue(alert.waitForExistence(timeout: 10))
+        alert.textFields.firstMatch.typeText("1500")
+        alert.buttons["Save"].tap()
+        XCTAssertTrue(alert.waitForNonExistence(timeout: 10))
+
+        XCTAssertTrue(detail.remainingBalance.waitForLabel("CONTAINS", "$1,500.00"),
+                      "header shows the new balance: \(detail.remainingBalance.label)")
+        detail.close()
+        XCTAssertEqual(dashboard.balance(of: creditCard).label, "Balance $1,500.00")
+    }
+
+    func testEditInDetail_RefreshesTheHeader() {
+        creditCard.tap()
+        XCTAssertTrue(detail.waitUntilShown())
+        detail.editButton.tap()
+        XCTAssertTrue(form.waitUntilShown())
+        form.fill(balance: "1200")
+        form.save()
+
+        XCTAssertTrue(detail.remainingBalance.waitForLabel("CONTAINS", "$1,200.00"),
+                      "header shows the edited balance: \(detail.remainingBalance.label)")
+    }
+
     func testDeleteFromDetail_RemovesDebtAndDismisses() {
         creditCard.tap()
         XCTAssertTrue(detail.waitUntilShown())
