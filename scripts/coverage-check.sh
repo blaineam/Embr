@@ -21,7 +21,7 @@
 #     watch/widget SwiftUI bodies (their shared logic lives in Shared/,
 #     which IS gated — WidgetSnapshot 93%, WidgetTimelineBuilder 92%,
 #     WatchPaymentViewModel 98%)
-#   - Embr/Testing/ (TestingConfiguration: screenshot/demo-mode plumbing
+#   - Embr/Testing/, Shared/Testing/ (TestingConfiguration, UITestFixtures: UI-test-mode plumbing
 #     that only executes under launch arguments)
 #   - Embr/Intents/EmbrAppShortcuts.swift (declarative AppShortcuts phrase
 #     list — no branching logic; Siri-exercised, not unit-testable)
@@ -161,7 +161,7 @@ EXCLUDE = [
     "*/Embr/DebtSummaryCardView.swift", "*/Embr/ExtraPaymentButtonView.swift",
     "*/Embr/MutatingDebtView.swift", "*/Embr/TextFieldDynamicWidth.swift",
     "*/EmbrWatch/*", "*/EmbrWidgets/*", "*/EmbrWatchWidgets/*",
-    "*/Embr/Testing/*",
+    "*/Embr/Testing/*", "*/Shared/Testing/*",
     "*/Embr/Intents/EmbrAppShortcuts.swift",
     "*/Shared/EmbrTheme.swift",
     "*/DerivedSources/*", "*GeneratedAssetSymbols*",

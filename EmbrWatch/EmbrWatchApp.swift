@@ -96,7 +96,13 @@ enum WatchScreenshotMode {
     /// screenshot mode, otherwise `DebtTracker.shared` (the one wired to the
     /// App Group snapshot store — see the build-7 note in `EmbrWatchApp.init`).
     static func launchTracker() -> DebtTracker {
-        isActive ? makeDemoTracker() : DebtTracker.shared
+        if isActive { return makeDemoTracker() }
+        #if DEBUG
+        // UI tests (`--uitesting`): the hermetic in-memory tracker from
+        // Shared/Testing/UITestFixtures (no snapshot store, no iCloud).
+        if let testTracker = UITestFixtures.makeTracker() { return testTracker }
+        #endif
+        return DebtTracker.shared
     }
 
     /// Fictional, PII-free demo debts in an in-memory store (nothing persists,

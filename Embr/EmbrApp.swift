@@ -22,8 +22,13 @@ struct EmbrApp: App {
             _debtTracker = StateObject(wrappedValue: AppScreenshotMode.makeDemoTracker())
         } else {
             #if DEBUG
-            // Configure for UI testing if needed
-            TestingConfiguration.configureForTesting()
+            // UI tests (`--uitesting`): a hermetic in-memory tracker, and none
+            // of the platform side effects below — no keychain key, no rating
+            // prompt, no Spotlight, no widget snapshot, no App Shortcuts.
+            if let testTracker = TestingConfiguration.makeTracker() {
+                _debtTracker = StateObject(wrappedValue: testTracker)
+                return
+            }
             #endif
 
             // Initialize encryption (generates key on first launch if needed)
@@ -61,6 +66,9 @@ struct EmbrApp: App {
             } else {
                 ContentView(debtTracker: debtTracker)
                     .task {
+                        #if DEBUG
+                        guard !TestingConfiguration.isUITesting else { return }
+                        #endif
                         // Donate debts to Spotlight and refresh widget snapshots
                         // with whatever state we launched with.
                         DebtSpotlightIndexer.reindex(DebtTracker.shared.getDebts())
@@ -69,6 +77,9 @@ struct EmbrApp: App {
             }
         }
         .onChange(of: scenePhase, initial: true) { _, phase in
+            #if DEBUG
+            guard !TestingConfiguration.isUITesting else { return }
+            #endif
             if phase == .active && !AppScreenshotMode.isActive {
                 // (Re-)register App Shortcuts with Siri every time we come
                 // to the foreground, with retries that outlast linkd's

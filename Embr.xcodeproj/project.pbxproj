@@ -170,6 +170,20 @@
 			);
 			target = FFEE00000000000000000012 /* EmbrWatchTests */;
 		};
+		EEBB00000000000000000004 /* Exceptions for "Shared" folder in "EmbrWidgets" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Testing/UITestFixtures.swift,
+			);
+			target = DDAA00000000000000000021 /* EmbrWidgets */;
+		};
+		EEBB00000000000000000005 /* Exceptions for "Shared" folder in "EmbrWatchWidgets" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Testing/UITestFixtures.swift,
+			);
+			target = DDAA00000000000000000023 /* EmbrWatchWidgets */;
+		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -202,6 +216,8 @@
 		DDAA00000000000000000011 /* Shared */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
+				EEBB00000000000000000004 /* Exceptions for "Shared" folder in "EmbrWidgets" target */,
+				EEBB00000000000000000005 /* Exceptions for "Shared" folder in "EmbrWatchWidgets" target */,
 			);
 			path = Shared;
 			sourceTree = "<group>";
