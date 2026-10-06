@@ -73,6 +73,15 @@ function dedicatedSimulator(name, deviceType) {
   return null;
 }
 
+// SIMULATOR OVERRIDES. A loaded machine (or an agent lane told to boot at most
+// one simulator) can pin every suite to a device it already has booted instead
+// of letting each suite pick/boot its own:
+//   EMBR_IOS_SIM_UDID    → unit, ui (and scripts/coverage-check.sh)
+//   EMBR_IPAD_SIM_UDID   → ui-ipad
+//   EMBR_WATCH_SIM_UDID  → watch, ui-watch
+// Unset, every suite keeps its normal destination below.
+const pinned = (env, platform) => (process.env[env] ? `platform=${platform} Simulator,id=${process.env[env]}` : null);
+
 export default {
   name: 'Embr',
   root: fileURLToPath(new URL('.', import.meta.url)),
@@ -101,7 +110,7 @@ export default {
       type: 'xcodebuild-test',
       project: 'Embr.xcodeproj',
       scheme: 'Embr',
-      destination: 'platform=iOS Simulator,name=iPhone 17 Pro Max,OS=latest',
+      destination: pinned('EMBR_IOS_SIM_UDID', 'iOS') ?? 'platform=iOS Simulator,name=iPhone 17 Pro Max,OS=latest',
       signing: { team: '8ZVSPZYSVF' },
       extraArgs: ['-only-testing:EmbrTests', '-parallel-testing-enabled', 'NO'],
       description: 'EmbrTests — payoff math, encryption, KVS sync, widgets, watch VM',
@@ -150,7 +159,8 @@ export default {
       type: 'xcodebuild-test',
       project: 'Embr.xcodeproj',
       scheme: 'Embr',
-      destination: dedicatedSimulator('Embr UI iPhone 17 Pro Max', 'com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro-Max')
+      destination: pinned('EMBR_IOS_SIM_UDID', 'iOS')
+        ?? dedicatedSimulator('Embr UI iPhone 17 Pro Max', 'com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro-Max')
         ?? 'platform=iOS Simulator,name=iPhone 17 Pro Max,OS=latest',
       shutdownSimulator: true,
       signing: { team: '8ZVSPZYSVF' },
@@ -171,7 +181,7 @@ export default {
       type: 'xcodebuild-test',
       project: 'Embr.xcodeproj',
       scheme: 'EmbrWatch',
-      destination: watchDestination(),
+      destination: pinned('EMBR_WATCH_SIM_UDID', 'watchOS') ?? watchDestination(),
       signing: { team: '8ZVSPZYSVF' },
       extraArgs: ['-only-testing:EmbrWatchTests', '-parallel-testing-enabled', 'NO'],
       description: 'EmbrWatchTests — watchOS-native shared logic + watch VM + build-7 guard',

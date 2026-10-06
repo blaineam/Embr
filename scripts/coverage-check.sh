@@ -89,8 +89,13 @@ for runtime, devs in devices.items():
 if best:
     print("%s\t%s" % (best[1], best[2]))
 '
-SIM_LINE="$(xcrun simctl list devices available --json 2>/dev/null \
-    | python3 -c "$SIM_SELECT_PY" 2>/dev/null || true)"
+# EMBR_IOS_SIM_UDID (shared with soren.config.mjs) pins a specific device.
+if [ -n "${EMBR_IOS_SIM_UDID:-}" ]; then
+    SIM_LINE="$EMBR_IOS_SIM_UDID	pinned by EMBR_IOS_SIM_UDID"
+else
+    SIM_LINE="$(xcrun simctl list devices available --json 2>/dev/null \
+        | python3 -c "$SIM_SELECT_PY" 2>/dev/null || true)"
+fi
 SIM_UDID="${SIM_LINE%%	*}"
 SIM_LABEL="${SIM_LINE#*	}"
 if [ -z "$SIM_UDID" ]; then
