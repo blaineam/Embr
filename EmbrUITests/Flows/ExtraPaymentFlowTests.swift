@@ -25,6 +25,7 @@ final class ExtraPaymentFlowTests: EmbrUITestCase {
     func testMonthlyExtraPayment_ShowsImprovementSentence() {
         XCTAssertEqual(dashboard.extraPaymentButton.label, extraPaymentPitch)
         openSheet()
+        XCTAssertTrue(app.segmentedControls["extra.schedule"].buttons["Monthly"].isSelected, "no saved schedule → Monthly")
         amountField.replaceText("250")
         app.buttons["extra.save"].tap()
 
@@ -62,6 +63,16 @@ final class SavedExtraPaymentTests: EmbrUITestCase {
     func testSavedExtraPayment_ShowsSentenceAndSummary() {
         XCTAssertTrue(dashboard.extraPaymentButton.waitForLabel("BEGINSWITH", "Your extra monthly payment of $250.00"))
         XCTAssertTrue(dashboard.totalMonthly.label.contains("$700.00"), dashboard.totalMonthly.label)
+    }
+
+    /// The sheet must open on the saved amount and schedule — read through
+    /// the app's tracker, not straight from iCloud KVS.
+    func testSheet_PrefillsTheSavedExtraPayment() {
+        dashboard.extraPaymentButton.tap()
+        let field = app.textFields["extra.amount"]
+        XCTAssertTrue(field.waitForExistence(timeout: 10))
+        XCTAssertEqual(field.value as? String, "250.00")
+        XCTAssertTrue(app.segmentedControls["extra.schedule"].buttons["Monthly"].isSelected)
     }
 
     func testSavingZero_RestoresThePitch() {

@@ -2,6 +2,22 @@
 
 All notable changes to Embr are documented here.
 
+## Unreleased
+
+### Fixed
+- **The extra-payment sheet could open on the wrong amount.** It read its
+  starting amount and schedule straight from iCloud KVS instead of from the
+  app's tracker, so the screenshot demo (and the UI tests) showed the device's
+  real iCloud values. It now fills from the tracker each time it opens.
+- **The "Paid Off (N)" header only toggled when its text was tapped.** Taps
+  across the middle of the row landed on a non-hit-testable spacer; the whole
+  row now toggles.
+
+### Testing
+- Hermetic UI-test mode (DEBUG only): `--uitesting -UITestFixture <name>` runs
+  the app on an in-memory store and keychain with fixed fixtures, instead of
+  clearing and seeding the developer's real iCloud data.
+
 ## [1.4.3] — 2026-09-23
 
 Localization release: the parts of Embr that still spoke English in the other

@@ -10,17 +10,20 @@ import SwiftUI
 struct ExtraPaymentButtonView: View {
     @ObservedObject var debtTracker: DebtTracker
     @State private var presentExtraPayment = false
-    @State private var extraPayment: String = String(format: "%.2f", NSUbiquitousKeyValueStore.default.double(forKey: "EmbrMonthlyExtraPayment"))
-    @State private var selectedSchedule: ExtraPaymentSchedule = {
-        let scheduleString = NSUbiquitousKeyValueStore.default.string(forKey: "EmbrExtraPaymentSchedule") ?? ""
-        return ExtraPaymentSchedule(rawValue: scheduleString) ?? .monthly
-    }()
+    // Filled from the tracker each time the sheet opens. (These used to be
+    // read straight from NSUbiquitousKeyValueStore.default, which bypassed
+    // the tracker's store: the screenshot demo and UI-test trackers showed
+    // the device's real iCloud values here.)
+    @State private var extraPayment: String = ""
+    @State private var selectedSchedule: ExtraPaymentSchedule = .monthly
     let currency: String = Locale.current.currencySymbol ?? "$"
     var body: some View {
         Button {
             #if DEBUG
             print("Configure Extra Payments Pressed")
             #endif
+            extraPayment = String(format: "%.2f", debtTracker.getExtraPayment())
+            selectedSchedule = debtTracker.extraPaymentSchedule
             presentExtraPayment = true
         } label: {
             if debtTracker.getExtraPayment().isZero {
