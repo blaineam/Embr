@@ -82,6 +82,10 @@ final class SavedExtraPaymentTests: EmbrUITestCase {
         dashboard.extraPaymentButton.tap()
         let field = app.textFields["extra.amount"]
         XCTAssertTrue(field.waitForExistence(timeout: 10))
+        // The sheet fills the saved amount in onAppear; wait for it, or
+        // replaceText can read the still-empty field, delete nothing, and
+        // append (iPad, under load).
+        XCTAssertTrue(field.waitForValue("250.00"), "prefilled: \(field.value ?? "nil")")
         field.replaceText("0")
         app.buttons["extra.save"].tap()
 
