@@ -169,8 +169,9 @@ export default {
         ?? 'platform=iOS Simulator,name=iPhone 17 Pro Max,OS=latest',
       shutdownSimulator: true,
       signing: { team: '8ZVSPZYSVF' },
-      extraArgs: ['-only-testing:EmbrUITests', '-parallel-testing-enabled', 'NO'],
-      description: 'EmbrUITests (signed — keychain + App Group entitlements)',
+      extraArgs: ['-only-testing:EmbrTests', '-only-testing:EmbrUITests', '-parallel-testing-enabled', 'NO'],
+      coverageExclude: [/^EmbrWatch(Widgets)?\.(app|appex)$/],
+      description: 'EmbrTests + EmbrUITests (signed — keychain + App Group entitlements)',
     },
 
     // ── The same EmbrUITests on an iPad: the iPad layouts (side-by-side
@@ -185,8 +186,9 @@ export default {
         ?? 'platform=iOS Simulator,name=iPad Pro 11-inch (M5),OS=latest',
       shutdownSimulator: true,
       signing: { team: '8ZVSPZYSVF' },
-      extraArgs: ['-only-testing:EmbrUITests', '-parallel-testing-enabled', 'NO'],
-      description: 'EmbrUITests on iPad (signed)',
+      extraArgs: ['-only-testing:EmbrTests', '-only-testing:EmbrUITests', '-parallel-testing-enabled', 'NO'],
+      coverageExclude: [/^EmbrWatch(Widgets)?\.(app|appex)$/],
+      description: 'EmbrTests + EmbrUITests on iPad (signed)',
     },
 
     // ── watchOS UI tests (EmbrWatchUITests): the watch dashboard's empty /
@@ -202,8 +204,9 @@ export default {
         ?? watchDestination(),
       shutdownSimulator: true,
       signing: { team: '8ZVSPZYSVF' },
-      extraArgs: ['-only-testing:EmbrWatchUITests', '-parallel-testing-enabled', 'NO'],
-      description: 'EmbrWatchUITests — watch dashboard + Log Payment flow',
+      extraArgs: ['-only-testing:EmbrWatchTests', '-only-testing:EmbrWatchUITests', '-parallel-testing-enabled', 'NO'],
+      coverageExclude: [/^Embr(Widgets)?\.(app|appex)$/],
+      description: 'EmbrWatchTests + EmbrWatchUITests — watch dashboard + Log Payment flow',
     },
 
     // ── watchOS-native unit tests: EmbrWatchTests is hosted by the EmbrWatch
