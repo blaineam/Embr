@@ -37,7 +37,7 @@ final class ContextMenuFlowTests: EmbrUITestCase {
         XCTAssertTrue(alert.waitForExistence(timeout: 10))
         XCTAssertTrue(alert.staticTexts["Update Balance for Sample Credit Card"].exists)
         alert.textFields.firstMatch.typeText("10")
-        alert.buttons["Cancel"].tap()
+        alert.tapAlertButton("Cancel")
         XCTAssertTrue(alert.waitForNonExistence(timeout: 10))
         XCTAssertEqual(dashboard.balance(of: creditCard).label, "Balance $2,500.00")
 
@@ -46,7 +46,7 @@ final class ContextMenuFlowTests: EmbrUITestCase {
         XCTAssertTrue(alert.waitForExistence(timeout: 10))
         XCTAssertTrue(alert.staticTexts["Delete Debt?"].exists)
         XCTAssertTrue(alert.staticTexts["Are you sure you want to delete Sample Credit Card"].exists)
-        alert.buttons["Cancel"].tap()
+        alert.tapAlertButton("Cancel")
         XCTAssertTrue(alert.waitForNonExistence(timeout: 10))
         XCTAssertTrue(creditCard.exists)
         XCTAssertEqual(dashboard.balance(of: creditCard).label, "Balance $2,500.00")
@@ -57,7 +57,7 @@ final class ContextMenuFlowTests: EmbrUITestCase {
         dashboard.openContextMenu(on: creditCard)
         app.buttons["Delete Debt"].tap()
         XCTAssertTrue(alert.waitForExistence(timeout: 10))
-        alert.buttons["Delete"].tap()
+        alert.tapAlertButton("Delete")
 
         XCTAssertTrue(creditCard.waitForNonExistence(timeout: 10))
         XCTAssertTrue(dashboard.card(FixtureID.carLoan).exists, "the other debt stays")

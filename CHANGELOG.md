@@ -20,6 +20,10 @@ All notable changes to Embr are documented here.
 - Hermetic UI-test mode (DEBUG only): `--uitesting -UITestFixture <name>` runs
   the app on an in-memory store and keychain with fixed fixtures, instead of
   clearing and seeding the developer's real iCloud data.
+- UI tests: the Update Balance alert no longer flakes on iPad. The tests now
+  press its buttons through one helper that submits Save with Return while the
+  iPad keyboard is up, and taps other buttons only once the alert has stopped
+  moving.
 
 ## [1.4.3] — 2026-09-23
 

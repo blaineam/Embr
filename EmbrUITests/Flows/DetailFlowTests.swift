@@ -46,7 +46,7 @@ final class DetailFlowTests: EmbrUITestCase {
         detail.updateBalanceButton.tap()
         XCTAssertTrue(alert.waitForExistence(timeout: 10))
         alert.textFields.firstMatch.typeText("1500")
-        alert.buttons["Save"].tap()
+        alert.tapAlertButton("Save")
         XCTAssertTrue(alert.waitForNonExistence(timeout: 10))
 
         XCTAssertTrue(detail.remainingBalance.waitForLabel("CONTAINS", "$1,500.00"),
@@ -73,7 +73,7 @@ final class DetailFlowTests: EmbrUITestCase {
         detail.deleteButton.tap()
         XCTAssertTrue(alert.waitForExistence(timeout: 10))
         XCTAssertTrue(alert.staticTexts["Are you sure you want to delete Sample Credit Card"].exists)
-        alert.buttons["Delete"].tap()
+        alert.tapAlertButton("Delete")
 
         XCTAssertTrue(detail.title.waitForNonExistence(timeout: 10), "detail dismisses after deleting")
         XCTAssertTrue(creditCard.waitForNonExistence(timeout: 10))

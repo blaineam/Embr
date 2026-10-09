@@ -72,7 +72,7 @@ final class DashboardPage {
         XCTAssertTrue(alert.waitForExistence(timeout: 10), "update balance alert")
         let field = alert.textFields.firstMatch
         field.typeText(amount)
-        alert.buttons["Save"].tap()
+        alert.tapAlertButton("Save")
         XCTAssertTrue(alert.waitForNonExistence(timeout: 10))
     }
 }

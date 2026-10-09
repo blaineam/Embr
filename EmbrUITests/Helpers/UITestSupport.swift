@@ -77,6 +77,42 @@ extension XCUIElement {
         return XCTWaiter().wait(for: [expectation], timeout: timeout) == .completed
     }
 
+    /// Press a button of this alert, robustly on iPad.
+    ///
+    /// iPad, text-field alert: about a second after the software keyboard
+    /// comes up, the pointer-UI overlay (pointeruid) takes XCUITest's hit
+    /// tests over the alert, so its buttons stop being hittable and taps
+    /// there stop landing; and a tap caught while the alert is still moving
+    /// for the keyboard gets an invalid activation point, after which
+    /// XCTest's interruption handler cancels the app's own alert. So:
+    ///  - a non-Cancel button with the iPad keyboard up is pressed with
+    ///    Return, which submits the alert through its default action (Save);
+    ///  - otherwise the button is tapped as soon as its frame sits inside
+    ///    the alert and holds still between two consecutive snapshots
+    ///    (a tight snapshot loop, well inside that one-second window).
+    /// iPhone (no Hide-keyboard key) always takes the tap path.
+    func tapAlertButton(_ label: String, file: StaticString = #filePath, line: UInt = #line) {
+        let keyboard = XCUIApplication().keyboards.firstMatch
+        let field = textFields.firstMatch
+        if label != "Cancel", field.exists, keyboard.exists, keyboard.buttons["Hide keyboard"].exists {
+            field.typeText("\n")
+            return
+        }
+        let button = buttons[label]
+        var lastFrame = CGRect.null
+        var settled = false
+        for _ in 0..<100 where exists && button.exists {
+            let frame = button.frame
+            if !frame.isEmpty && self.frame.contains(frame) && frame == lastFrame {
+                settled = true
+                break
+            }
+            lastFrame = frame
+        }
+        XCTAssertTrue(settled, "alert button \(label) never settled inside its alert", file: file, line: line)
+        button.tap()
+    }
+
     /// Wait until the element's value equals `text`.
     @discardableResult
     func waitForValue(_ text: String, timeout: TimeInterval = 10) -> Bool {
