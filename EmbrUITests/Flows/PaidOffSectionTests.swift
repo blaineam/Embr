@@ -10,7 +10,12 @@ import XCTest
 final class PaidOffSectionTests: EmbrUITestCase {
     override var fixture: Fixture { .paidoff }
 
-    func testHeaderTogglesPaidOffCards() {
+    func testAmountPaidCounted_HeaderTogglesPaidOffCards() {
+        XCTAssertTrue(dashboard.amountPaid.waitForExistence(timeout: 10))
+        // $21,200 started − $10,500 left.
+        XCTAssertEqual(dashboard.amountPaid.label, "$10,700.00 Paid so far!")
+        XCTAssertTrue(dashboard.card(FixtureID.creditCard).exists)
+
         let header = dashboard.paidOffHeader
         dashboard.scrollTo(header)
         XCTAssertTrue(header.exists)
@@ -30,11 +35,4 @@ final class PaidOffSectionTests: EmbrUITestCase {
         XCTAssertTrue(oldCard.waitForNonExistence(timeout: 10), "collapsed again")
     }
 
-    func testPaidOffDebtCountsTowardsAmountPaid() {
-        XCTAssertTrue(dashboard.amountPaid.waitForExistence(timeout: 10))
-        // $21,200 started − $10,500 left.
-        XCTAssertEqual(dashboard.amountPaid.label, "$10,700.00 Paid so far!")
-        XCTAssertTrue(dashboard.card(FixtureID.creditCard).exists)
-        XCTAssertFalse(dashboard.card(FixtureID.oldStoreCard).exists, "the paid-off debt is collapsed")
-    }
 }

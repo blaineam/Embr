@@ -3,7 +3,8 @@
 //  EmbrUITests
 //
 //  When the window is wider than tall (iPhone landscape, iPad landscape) the
-//  dashboard puts the chart on the left and the list on the right.
+//  dashboard puts the chart on the left and the list on the right. (The
+//  portrait chart-above-list check lives in SampleDashboardTests.)
 //
 
 import XCTest
@@ -28,13 +29,4 @@ final class LayoutTests: EmbrUITestCase {
         XCTAssertTrue(dashboard.totalBalance.frame.minX >= chart.frame.maxX, "summary sits in the list column")
     }
 
-    func testPortrait_ChartAboveTheList() throws {
-        let window = app.windows.firstMatch
-        try XCTSkipIf(window.frame.width > window.frame.height, "this device is wide in portrait")
-        let chart = dashboard.chart
-        let card = dashboard.card(FixtureID.creditCard)
-        XCTAssertTrue(chart.waitForExistence(timeout: 10))
-        XCTAssertTrue(card.waitForExistence(timeout: 10))
-        XCTAssertLessThanOrEqual(chart.frame.maxY, card.frame.minY, "chart above the cards")
-    }
 }

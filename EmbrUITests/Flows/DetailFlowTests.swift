@@ -12,7 +12,9 @@ final class DetailFlowTests: EmbrUITestCase {
     private var carLoan: XCUIElement { dashboard.card(FixtureID.carLoan) }
     private var creditCard: XCUIElement { dashboard.card(FixtureID.creditCard) }
 
-    func testTapCard_ShowsThatDebtsDetail() {
+    /// Read-only: each card opens its own debt's detail, and Close returns
+    /// to the dashboard (one launch for both cards).
+    func testTapCard_ShowsThatDebtsDetail_CloseReturns() {
         creditCard.tap()
 
         XCTAssertTrue(detail.waitUntilShown())
@@ -26,9 +28,8 @@ final class DetailFlowTests: EmbrUITestCase {
         XCTAssertTrue(detail.updateBalanceButton.exists)
         XCTAssertTrue(detail.editButton.exists)
         XCTAssertTrue(detail.deleteButton.exists)
-    }
+        detail.close()
 
-    func testClose_ReturnsToDashboard() {
         dashboard.scrollTo(carLoan)
         carLoan.tap()
         XCTAssertTrue(detail.waitUntilShown())

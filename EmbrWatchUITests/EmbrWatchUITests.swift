@@ -189,4 +189,31 @@ final class EmbrWatchUITests: XCTestCase {
         XCTAssertTrue(waitForLabel(ring, contains: "$10,500 to go"), ring.label)
         XCTAssertFalse(row(FixtureID.gymMembership).exists, "paid-off debts leave the list")
     }
+
+    // MARK: - Screenshot scenes (scripts/capture_screenshots.sh)
+
+    /// `-EmbrScreenshotScene payment` lands on the amount step for the first
+    /// demo debt (Chase Visa, $220/mo), pushed over the demo dashboard.
+    func testScreenshotPaymentScene_LandsOnTheAmountStep() {
+        app.launchArguments = ["-EmbrScreenshotScene", "payment", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launch()
+
+        let amount = element("payment-amount")
+        XCTAssertTrue(amount.waitForExistence(timeout: 20))
+        XCTAssertTrue(waitForLabel(amount, contains: "$220.00"), amount.label)
+        XCTAssertTrue(app.staticTexts["Chase Visa"].exists)
+        XCTAssertTrue(element("watch.confirm").isEnabled)
+    }
+
+    /// `-EmbrScreenshotScene dashboard`: the demo ring over three demo rows.
+    func testScreenshotDashboardScene_ShowsTheDemoRing() {
+        app.launchArguments = ["-EmbrScreenshotScene", "dashboard", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launch()
+
+        let ring = element("watch.totalRing")
+        XCTAssertTrue(ring.waitForExistence(timeout: 20))
+        // $19,210 of $40,300 paid; $21,090 left.
+        XCTAssertTrue(ring.label.contains("$21,090 to go"), ring.label)
+        XCTAssertTrue(ring.label.range(of: #"4[78]%"#, options: .regularExpression) != nil, ring.label)
+    }
 }

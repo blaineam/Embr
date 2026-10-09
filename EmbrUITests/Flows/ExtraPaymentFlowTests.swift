@@ -64,14 +64,13 @@ final class ExtraPaymentFlowTests: EmbrUITestCase {
 final class SavedExtraPaymentTests: EmbrUITestCase {
     override var fixture: Fixture { .extra }
 
-    func testSavedExtraPayment_ShowsSentenceAndSummary() {
+    /// The saved payment shows on the dashboard, and the sheet opens on the
+    /// saved amount and schedule — read through the app's tracker, not
+    /// straight from iCloud KVS.
+    func testSavedExtraPayment_ShowsSentence_SheetPrefills() {
         XCTAssertTrue(dashboard.extraPaymentButton.waitForLabel("BEGINSWITH", "Your extra monthly payment of $250.00"))
         XCTAssertTrue(dashboard.totalMonthly.label.contains("$700.00"), dashboard.totalMonthly.label)
-    }
 
-    /// The sheet must open on the saved amount and schedule — read through
-    /// the app's tracker, not straight from iCloud KVS.
-    func testSheet_PrefillsTheSavedExtraPayment() {
         dashboard.extraPaymentButton.tap()
         let field = app.textFields["extra.amount"]
         XCTAssertTrue(field.waitForExistence(timeout: 10))

@@ -15,7 +15,7 @@ final class AddDebtFlowTests: EmbrUITestCase {
         XCTAssertTrue(form.waitUntilShown())
     }
 
-    func testAddForm_StartsBlankWithDefaults() {
+    func testAddForm_StartsBlankWithDefaults_CancelLeavesEmptyState() {
         openForm()
         XCTAssertEqual(form.title.label, "Debt")
         XCTAssertEqual(form.nameField.value as? String, "Acme bank", "empty name shows its placeholder")
@@ -24,6 +24,12 @@ final class AddDebtFlowTests: EmbrUITestCase {
         XCTAssertEqual(form.paymentField.value as? String, "0.00")
         XCTAssertTrue(app.staticTexts["Monthly Payment:"].exists)
         XCTAssertTrue(form.schedulePicker.buttons["Monthly"].isSelected)
+
+        form.fill(name: "Unsaved Debt", balance: "1000")
+        form.closeButton.tap()
+        XCTAssertTrue(form.title.waitForNonExistence(timeout: 10))
+        XCTAssertTrue(dashboard.emptyState.exists)
+        XCTAssertEqual(dashboard.cards.count, 0)
     }
 
     func testAddValidDebt_ShowsCardAndUpdatesSummary() {
@@ -51,16 +57,6 @@ final class AddDebtFlowTests: EmbrUITestCase {
         XCTAssertTrue(dashboard.totalBalance.waitForLabel("CONTAINS", "$3,000.00"), dashboard.totalBalance.label)
         XCTAssertTrue(dashboard.isListed(dashboard.card(named: "Debt One")))
         XCTAssertTrue(dashboard.isListed(dashboard.card(named: "Debt Two")))
-    }
-
-    func testCancel_LeavesEmptyState() {
-        openForm()
-        form.fill(name: "Unsaved Debt", balance: "1000")
-        form.closeButton.tap()
-
-        XCTAssertTrue(form.title.waitForNonExistence(timeout: 10))
-        XCTAssertTrue(dashboard.emptyState.exists)
-        XCTAssertEqual(dashboard.cards.count, 0)
     }
 
     func testEmptyName_SavedAsUnnamedDebt() {

@@ -2,8 +2,9 @@
 //  DashboardTests.swift
 //  EmbrUITests
 //
-//  What the dashboard shows for each fixture: the empty state, the summary
-//  card's totals, the debt cards, and the extra-payment pitch.
+//  What the dashboard shows for each fixture: the empty state (and About
+//  from there), the summary card's totals, the debt cards, the extra-payment
+//  pitch, the portrait layout, and an accessibility audit.
 //
 
 import XCTest
@@ -11,7 +12,7 @@ import XCTest
 final class EmptyDashboardTests: EmbrUITestCase {
     override var fixture: Fixture { .empty }
 
-    func testEmptyState_ShowsMessageAndNoSummaryOrCards() {
+    func testEmptyState_ShowsMessage_AboutOpensAndDismisses() {
         XCTAssertTrue(dashboard.emptyState.waitForExistence(timeout: 10))
         XCTAssertEqual(dashboard.emptyState.label, "Currently you don't have any debts.")
         XCTAssertTrue(app.staticTexts["Add your first debt to get started."].exists)
@@ -20,12 +21,28 @@ final class EmptyDashboardTests: EmbrUITestCase {
         XCTAssertEqual(dashboard.cards.count, 0)
         XCTAssertEqual(dashboard.aboutButton.label, "About & Support")
         XCTAssertEqual(dashboard.addButton.label, "Add Debt")
+
+        // About & Support is reachable from the empty state; Done dismisses.
+        // (Outbound links and the rating row are not tapped.)
+        dashboard.aboutButton.tap()
+        let bar = app.navigationBars["About & Support"]
+        XCTAssertTrue(bar.waitForExistence(timeout: 10))
+        let version = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Version'")).firstMatch
+        XCTAssertTrue(version.waitForExistence(timeout: 5))
+        XCTAssertTrue(version.label.range(of: #"\d+\.\d+"#, options: .regularExpression) != nil, version.label)
+        XCTAssertTrue(app.buttons["Privacy Policy"].exists)
+        app.buttons["about.done"].tap()
+        XCTAssertTrue(bar.waitForNonExistence(timeout: 10))
+        XCTAssertTrue(dashboard.emptyState.exists)
     }
 }
 
 final class SampleDashboardTests: EmbrUITestCase {
 
-    func testSummary_ShowsFixtureTotals() {
+    /// Read-only checks that share the sample fixture run in one launch
+    /// (each launch costs ~12 s): summary totals, the extra-payment pitch,
+    /// the portrait layout, then each fixture card.
+    func testSummaryPitchLayoutAndCards() {
         XCTAssertTrue(dashboard.totalBalance.waitForExistence(timeout: 10))
         // $2,500 + $8,000 owed, $150 + $300 a month, $20,000 − $10,500 paid.
         XCTAssertTrue(dashboard.totalBalance.label.contains("Total Balance"), dashboard.totalBalance.label)
@@ -36,11 +53,19 @@ final class SampleDashboardTests: EmbrUITestCase {
         XCTAssertTrue(dashboard.payoffDate.label.range(of: #"Payoff Date.*[A-Z][a-z]+ 20\d\d"#, options: .regularExpression) != nil,
                       dashboard.payoffDate.label)
         XCTAssertTrue(dashboard.chart.exists, "the payoff chart is shown")
-    }
 
-    func testCards_ShowEachFixtureDebt() {
+        // No extra payment saved → the pitch.
+        XCTAssertTrue(dashboard.extraPaymentButton.waitForExistence(timeout: 10))
+        XCTAssertEqual(dashboard.extraPaymentButton.label, "With extra payments, you can pay off your debts faster.")
+
         let card = dashboard.card(FixtureID.creditCard)
         XCTAssertTrue(card.waitForExistence(timeout: 10))
+        // Portrait (when the device is taller than wide): chart above the cards.
+        let window = app.windows.firstMatch
+        if window.frame.width < window.frame.height {
+            XCTAssertLessThanOrEqual(dashboard.chart.frame.maxY, card.frame.minY, "chart above the cards")
+        }
+
         XCTAssertEqual(card.staticTexts["debt-card-name"].label, "Sample Credit Card")
         XCTAssertEqual(dashboard.balance(of: card).label, "Balance $2,500.00")
         XCTAssertEqual(card.staticTexts["debt-card-dueDay"].label, "Due Day: 15")
@@ -51,11 +76,6 @@ final class SampleDashboardTests: EmbrUITestCase {
         XCTAssertEqual(car.staticTexts["debt-card-name"].label, "Sample Car Loan")
         XCTAssertEqual(dashboard.balance(of: car).label, "Balance $8,000.00")
         XCTAssertEqual(car.staticTexts["debt-card-dueDay"].label, "Due Day: 1")
-    }
-
-    func testExtraPaymentPitch_ShownWhenNoExtraPayment() {
-        XCTAssertTrue(dashboard.extraPaymentButton.waitForExistence(timeout: 10))
-        XCTAssertEqual(dashboard.extraPaymentButton.label, "With extra payments, you can pay off your debts faster.")
     }
 
     func testAccessibilityAudit() throws {

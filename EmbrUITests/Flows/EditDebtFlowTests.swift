@@ -11,7 +11,7 @@ final class EditDebtFlowTests: EmbrUITestCase {
 
     private var creditCard: XCUIElement { dashboard.card(FixtureID.creditCard) }
 
-    func testEditFromContextMenu_IsPrefilled() {
+    func testEditFromContextMenu_IsPrefilled_SaveUpdatesTheCard() {
         dashboard.openContextMenu(on: creditCard)
         app.buttons["Edit"].tap()
 
@@ -22,12 +22,7 @@ final class EditDebtFlowTests: EmbrUITestCase {
         XCTAssertEqual(form.paymentField.value as? String, "150.00")
         XCTAssertEqual(form.interestRateField.value as? String, "19.99")
         XCTAssertTrue(form.dueDatePicker.label.contains("15"), form.dueDatePicker.label)
-    }
 
-    func testEditNameAndBalance_UpdatesTheCard() {
-        dashboard.openContextMenu(on: creditCard)
-        app.buttons["Edit"].tap()
-        XCTAssertTrue(form.waitUntilShown())
         form.fill(name: "Renamed Card", balance: "2000")
         form.save()
 
