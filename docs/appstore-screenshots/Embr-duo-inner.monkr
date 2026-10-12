@@ -1,0 +1,79 @@
+{
+  "version": 3,
+  "background": {
+    "type": "gradient",
+    "solidColor": "#1a0d08",
+    "gradientCss": "radial-gradient(circle at 50% 80%, rgba(255,122,40,0.38) 0%, transparent 58%), radial-gradient(circle at 22% 18%, rgba(255,59,48,0.16) 0%, transparent 48%), linear-gradient(160deg, #160b06 0%, #2d130a 55%, #491c0c 100%)",
+    "gradientName": "Ember Glow",
+    "imageUrl": ""
+  },
+  "canvasSize": {
+    "width": 2853,
+    "height": 2007,
+    "presetName": "iPhone Duo inner"
+  },
+  "padding": 0,
+  "exportConfig": {
+    "scale": 1,
+    "format": "png"
+  },
+  "textOverlay": {
+    "enabled": false,
+    "text": "Embr",
+    "fontSize": 48,
+    "color": "#FFFFFF",
+    "position": "above",
+    "fontWeight": 600,
+    "fontFamily": "Inter",
+    "textAlign": "center",
+    "letterSpacing": -0.5,
+    "lineHeight": 1.2,
+    "x": 60,
+    "y": 40,
+    "tiltX": 0,
+    "tiltY": 0,
+    "rotation": 0,
+    "shadow": {
+      "enabled": false,
+      "color": "rgba(0, 0, 0, 0.5)",
+      "blur": 10,
+      "offsetX": 0,
+      "offsetY": 4
+    },
+    "arcDegrees": 0,
+    "pathType": "arc"
+  },
+  "textBlocks": [],
+  "sceneObjects": [
+    {
+      "id": "obj-1",
+      "deviceId": "iphone-duo-inner-open",
+      "deviceColorId": "night-sky",
+      "screenshotUrl": null,
+      "screenshotFile": null,
+      "extraScreenshots": [],
+      "x": 50,
+      "y": 50,
+      "scale": 3.2,
+      "rotation": 90,
+      "tiltX": 0,
+      "tiltY": 0,
+      "shadow": {
+        "enabled": true,
+        "color": "rgba(0, 0, 0, 0.45)",
+        "blur": 24,
+        "spread": 0,
+        "offsetX": 0,
+        "offsetY": 6
+      },
+      "frameStyle": "default",
+      "borderRadius": 16,
+      "glow": {
+        "enabled": false,
+        "color": "rgba(255,255,255,0.6)",
+        "blur": 20,
+        "spread": 2
+      }
+    }
+  ]
+}
