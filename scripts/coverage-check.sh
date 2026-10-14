@@ -80,7 +80,7 @@ for runtime, devs in devices.items():
     version = (int(m.group(1)), int(m.group(2)))
     for d in devs:
         name = d.get("name", "")
-        if not d.get("isAvailable") or not name.startswith("iPhone"):
+        if not d.get("isAvailable") or not name.startswith("iPhone") or "Duo" in name:  # Duo sims belong to the shared capture rig
             continue
         rank = PREFERRED.index(name) if name in PREFERRED else len(PREFERRED)
         key = (version, -rank, d["udid"])
