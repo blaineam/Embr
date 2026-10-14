@@ -36,7 +36,10 @@ https://wemiller.com/
 https://wemiller.com/privacy/
 
 ## whats_new
-Embr now speaks your language everywhere. The Apple Watch app, the widgets, the watch complications and a few remaining screens (the payoff chart legend, payment schedules and payment summaries) still showed English in other languages; they are now fully translated. Amounts on the watch follow your region's number format.
+Optimized for iPhone Duo, whether it is open or folded.
+• The extra-payment sheet now always opens on your current amount and schedule.
+• The debt detail header refreshes right after you update a balance or edit a debt.
+• The Paid Off header now toggles when you tap anywhere on the row.
 
 ## availability
 <!-- Store policy — applied by: rocket territories "Embr" --apply

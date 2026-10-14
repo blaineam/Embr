@@ -4,6 +4,14 @@ All notable changes to Embr are documented here.
 
 ## Unreleased
 
+## [1.4.4] — 2026-10-14
+
+Optimized for iPhone Duo.
+
+### Added
+- **Optimized for iPhone Duo.** iPhone Duo App Store screenshots (opened and
+  folded) in all nine listing languages.
+
 ### Fixed
 - **The extra-payment sheet could open on the wrong amount.** It read its
   starting amount and schedule straight from iCloud KVS instead of from the
