@@ -54,7 +54,7 @@ final class AddDebtFlowTests: EmbrUITestCase {
         form.fill(name: "Debt Two", balance: "2000", starting: "2000", payment: "100", rate: "15")
         form.save()
 
-        XCTAssertTrue(dashboard.totalBalance.waitForLabel("CONTAINS", "$3,000.00"), dashboard.totalBalance.label)
+        XCTAssertTrue(dashboard.totalBalance.waitForLabel("CONTAINS", "$3,000.00", timeout: 20), dashboard.totalBalance.label)
         XCTAssertTrue(dashboard.isListed(dashboard.card(named: "Debt One")))
         XCTAssertTrue(dashboard.isListed(dashboard.card(named: "Debt Two")))
     }

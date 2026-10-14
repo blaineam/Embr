@@ -48,13 +48,24 @@ final class DashboardPage {
             app.swipeUp(velocity: .slow)
             swipes += 1
         }
+        // Not found going down: the row may sit ABOVE the viewport (the List is
+        // lazy and drops rows that scrolled off), so walk back up as well.
+        swipes = 0
+        while !(element.exists && element.isHittable) && swipes < maxSwipes * 2 {
+            app.swipeDown(velocity: .slow)
+            swipes += 1
+        }
     }
 
     /// Whether a card is in the list, scrolling to it if needed (on an iPad
-    /// in portrait the chart pushes the second card below the fold).
+    /// in portrait the chart pushes the second card below the fold). The
+    /// card gets time to appear first: a just-saved debt reaches the list
+    /// asynchronously, and on a loaded machine that took longer than a
+    /// swipe-and-check pass, which then gave up too early.
     func isListed(_ card: XCUIElement) -> Bool {
+        if card.waitForExistence(timeout: 15), card.isHittable { return true }
         scrollTo(card)
-        return card.exists
+        return card.waitForExistence(timeout: 10)
     }
 
     /// Long-press a card and wait for its context menu.
