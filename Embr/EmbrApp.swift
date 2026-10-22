@@ -81,6 +81,7 @@ struct EmbrApp: App {
             guard !TestingConfiguration.isUITesting else { return }
             #endif
             if phase == .active && !AppScreenshotMode.isActive {
+                DebtTracker.shared.processAutoPayments()
                 // (Re-)register App Shortcuts with Siri every time we come
                 // to the foreground, with retries that outlast linkd's
                 // post-install indexing window.

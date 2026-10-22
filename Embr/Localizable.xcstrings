@@ -9095,6 +9095,370 @@
           }
         }
       }
+    },
+    "Auto-apply Payments": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zahlungen automatisch verbuchen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aplicar pagos automáticamente"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Appliquer les paiements automatiquement"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Applica i pagamenti automaticamente"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "支払いを自動で反映"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "결제 자동 반영"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aplicar pagamentos automaticamente"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自动记录还款"
+          }
+        }
+      }
+    },
+    "When a due date passes, Embr applies that payment to the balance for you, including any months you missed. Update the balance any time to correct it.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sobald ein Fälligkeitsdatum verstrichen ist, verbucht Embr die Zahlung automatisch auf den Saldo – auch für verpasste Monate. Du kannst den Saldo jederzeit korrigieren."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuando pasa una fecha de vencimiento, Embr aplica ese pago al saldo por ti, incluidos los meses que te hayas saltado. Puedes corregir el saldo en cualquier momento."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lorsqu'une échéance passe, Embr applique ce paiement au solde pour vous, y compris les mois manqués. Vous pouvez corriger le solde à tout moment."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quando una scadenza passa, Embr applica il pagamento al saldo per te, compresi i mesi saltati. Puoi correggere il saldo in qualsiasi momento."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "支払期日が過ぎると、Embrがその支払いを残高に自動で反映します（開いていなかった月の分も含む）。残高はいつでも修正できます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "납부일이 지나면 Embr가 해당 납부액을 잔액에 자동으로 반영합니다(앱을 열지 않은 달 포함). 잔액은 언제든 수정할 수 있습니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quando uma data de vencimento passa, o Embr aplica o pagamento ao saldo para você, inclusive os meses perdidos. Você pode corrigir o saldo a qualquer momento."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "到期日过后，Embr 会自动将该笔还款计入余额（包括错过的月份）。你可以随时修正余额。"
+          }
+        }
+      }
+    },
+    "Payments apply automatically on the due date.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zahlungen werden am Fälligkeitsdatum automatisch verbucht."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los pagos se aplican automáticamente en la fecha de vencimiento."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les paiements sont appliqués automatiquement à l'échéance."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I pagamenti vengono applicati automaticamente alla scadenza."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "支払いは期日に自動で反映されます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "납부일에 결제가 자동으로 반영됩니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os pagamentos são aplicados automaticamente na data de vencimento."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "还款将在到期日自动计入。"
+          }
+        }
+      }
+    },
+    "Why did the balance go up?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Warum ist der Saldo gestiegen?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Por qué subió el saldo?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pourquoi le solde a-t-il augmenté ?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perché il saldo è aumentato?"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "残高が増えた理由は？"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "잔액이 늘어난 이유는?"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Por que o saldo aumentou?"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "余额为什么增加了？"
+          }
+        }
+      }
+    },
+    "I spent more on this account": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ich habe mehr auf dieses Konto ausgegeben"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gasté más con esta cuenta"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "J'ai dépensé davantage sur ce compte"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ho speso di più su questo conto"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このアカウントで追加の支出をした"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 계정에서 더 사용했어요"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gastei mais nesta conta"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "我在此账户上花了更多"
+          }
+        }
+      }
+    },
+    "Correct the auto-applied payments": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatisch verbuchte Zahlungen korrigieren"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Corregir los pagos aplicados automáticamente"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Corriger les paiements appliqués automatiquement"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Correggi i pagamenti applicati automaticamente"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自動反映された支払いを修正"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "자동 반영된 결제 수정"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Corrigir os pagamentos aplicados automaticamente"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "修正自动记录的还款"
+          }
+        }
+      }
+    },
+    "New spending keeps your total paid off. A correction takes back progress that was applied automatically.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neue Ausgaben lassen den Gesamtbetrag der Tilgung unverändert. Eine Korrektur nimmt automatisch verbuchten Fortschritt zurück."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un nuevo gasto mantiene el total pagado. Una corrección revierte el progreso aplicado automáticamente."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une nouvelle dépense conserve le total remboursé. Une correction annule la progression appliquée automatiquement."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una nuova spesa mantiene il totale ripagato. Una correzione annulla i progressi applicati automaticamente."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新たな支出の場合、返済済みの合計は変わりません。修正の場合、自動で反映された進捗が取り消されます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "새 지출은 총 상환액을 유지합니다. 수정은 자동으로 반영된 진행분을 되돌립니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um novo gasto mantém o total pago. Uma correção desfaz o progresso aplicado automaticamente."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新增消费不会改变已还总额；修正则会撤销自动记录的进度。"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

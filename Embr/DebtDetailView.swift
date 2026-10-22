@@ -16,6 +16,7 @@ struct DebtDetailView: View {
     @State private var presentPayDebt = false
     @State private var debtPayment: String = ""
     @State private var presentDeleteConfirmation = false
+    @State private var pendingIncrease: Debt?
     let currency: String = Locale.current.currencySymbol ?? "$"
 
     /// The debt as the tracker has it now. `debt` is the snapshot the sheet
@@ -71,6 +72,12 @@ struct DebtDetailView: View {
                     .accessibilityIdentifier("detail.payoffDate")
                 }.padding().background(Color(uiColor: .secondarySystemBackground)).cornerRadius(10)
                 DebtCardView(cardDebt: debt, debtTracker: debtTracker)
+                if current.autoApplyPayments {
+                    Label("Payments apply automatically on the due date.", systemImage: "arrow.triangle.2.circlepath")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .accessibilityIdentifier("detail.autoApplyNote")
+                }
                 HStack {
                     Button {
                         presentPayDebt = true
@@ -109,8 +116,16 @@ struct DebtDetailView: View {
             
             Button("Save", action: {
                 var workingDebt = debtTracker.getDebt(debt.id) ?? debt
-                workingDebt.balance = min(workingDebt.startingBalance, max(0, Double(debtPayment) ?? 0))
-                debtTracker.save(workingDebt)
+                let entered = max(0, Double(debtPayment) ?? 0)
+                if debtTracker.balanceIncreaseNeedsReason(for: workingDebt.id, newBalance: entered) {
+                    workingDebt.balance = entered
+                    // Present after the alert has finished dismissing; SwiftUI drops a
+                    // dialog raised in the same pass.
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { pendingIncrease = workingDebt }
+                } else {
+                    workingDebt.balance = min(workingDebt.startingBalance, entered)
+                    debtTracker.save(workingDebt)
+                }
                 debtPayment = String(format: "%.2f", 0.0)
                 
             })
@@ -120,6 +135,18 @@ struct DebtDetailView: View {
             })
         }, message: {
             Text("Enter the updated balance for this debt.")
+        }).confirmationDialog("Why did the balance go up?", isPresented: Binding(get: { pendingIncrease != nil }, set: { if !$0 { pendingIncrease = nil } }), titleVisibility: .visible, actions: {
+            Button("I spent more on this account") {
+                if let debt = pendingIncrease { debtTracker.saveBalanceIncrease(debt, isNewSpending: true) }
+                pendingIncrease = nil
+            }
+            Button("Correct the auto-applied payments") {
+                if let debt = pendingIncrease { debtTracker.saveBalanceIncrease(debt, isNewSpending: false) }
+                pendingIncrease = nil
+            }
+            Button("Cancel", role: .cancel) { pendingIncrease = nil }
+        }, message: {
+            Text("New spending keeps your total paid off. A correction takes back progress that was applied automatically.")
         }).onChange(of: debtPayment) { _, newValue in
             let workingValue = newValue.filter("0123456789.".contains)
             debtPayment = workingValue

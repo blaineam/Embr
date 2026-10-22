@@ -20,6 +20,8 @@
 //    allpaid   only "Old Store Card" at $0 (the watch's "All paid off!" state)
 //    nearlydone sample + "Gym Membership" with $20 left (a one-step payoff)
 //    extra     sample + a saved $250 monthly extra payment
+//    autoapply  "Auto Card" $1,000/$1,000 at $100/mo due the 15th with auto-apply on,
+//               last applied 3 due dates ago (launch catches up to $700)
 //  The legacy flags still work: `--preload-sample-data` means `sample`.
 //  (`--reset-state` is now implied — every launch is a fresh in-memory store.)
 //
@@ -51,6 +53,7 @@ enum UITestFixtures {
     static let sampleCreditCardID = UUID(uuidString: "E3B0C442-98FC-1C14-9AFB-F4C8996FB924")!
     static let sampleCarLoanID = UUID(uuidString: "6E340B9C-FFB3-4A1F-8B5E-2C1D9C0F7A11")!
     static let oldStoreCardID = UUID(uuidString: "0A1B2C3D-4E5F-4061-8293-A4B5C6D7E8F9")!
+    static let autoCardID = UUID(uuidString: "A07A0A07-0000-4000-8000-000000000001")!
     static let gymMembershipID = UUID(uuidString: "5F4E3D2C-1B0A-4999-8877-665544332211")!
 
     static func debts(for fixture: String) -> [Debt] {
@@ -70,6 +73,12 @@ enum UITestFixtures {
         case "allpaid": return [oldStoreCard]
         case "nearlydone":
             return sample + [debt(gymMembershipID, "Gym Membership", balance: 20, rate: 0, payment: 40, starting: 480, due: 5)]
+        case "autoapply":
+            var auto = debt(autoCardID, "Auto Card", balance: 1000, rate: 0, payment: 100, starting: 1000, due: 15)
+            auto.autoApplyPayments = true
+            let latest = DebtTracker.latestDueDate(onOrBefore: Date(), dueDay: 15) ?? Date()
+            auto.lastAutoAppliedDate = Calendar.current.date(byAdding: .month, value: -3, to: latest)
+            return [auto]
         default: return []
         }
     }

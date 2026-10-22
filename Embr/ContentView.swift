@@ -29,6 +29,7 @@ struct ContentView: View {
     @State private var pendingDeepLink = PendingDeepLinkQueue()
 
     @State private var debtPayment: String = ""
+    @State private var pendingIncrease: Debt?
 
     /// Active debts (balance > 0)
     private var activeDebts: [Debt] {
@@ -211,6 +212,15 @@ struct ContentView: View {
                 
                 Button("Save", action: {
                     guard var debt = paymentDebt else { return }
+                    let entered = max(0, Double(debtPayment) ?? 0)
+                    if debtTracker.balanceIncreaseNeedsReason(for: debt.id, newBalance: entered) {
+                        debt.balance = entered
+                        // Present after the alert has finished dismissing; SwiftUI drops a
+                        // dialog raised in the same pass.
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { pendingIncrease = debt }
+                        debtPayment = String(format: "%.2f", 0.0)
+                        return
+                    }
                     let newBalance = min(debt.startingBalance, max(0, Double(debtPayment) ?? 0))
                     if newBalance > debt.balance {
                         debt.startingBalance = (newBalance - debt.balance) + debt.startingBalance
@@ -232,7 +242,19 @@ struct ContentView: View {
                 if Double(workingValue) == 0 {
                     debtPayment = ""
                 }
-            }.alert("Delete Debt?", isPresented: $presentDeleteConfirmation, actions: {
+            }.confirmationDialog("Why did the balance go up?", isPresented: Binding(get: { pendingIncrease != nil }, set: { if !$0 { pendingIncrease = nil } }), titleVisibility: .visible, actions: {
+                Button("I spent more on this account") {
+                    if let debt = pendingIncrease { debtTracker.saveBalanceIncrease(debt, isNewSpending: true) }
+                    pendingIncrease = nil
+                }
+                Button("Correct the auto-applied payments") {
+                    if let debt = pendingIncrease { debtTracker.saveBalanceIncrease(debt, isNewSpending: false) }
+                    pendingIncrease = nil
+                }
+                Button("Cancel", role: .cancel) { pendingIncrease = nil }
+            }, message: {
+                Text("New spending keeps your total paid off. A correction takes back progress that was applied automatically.")
+            }).alert("Delete Debt?", isPresented: $presentDeleteConfirmation, actions: {
                 Button("Delete", action: {
                     guard let debt = deleteDebt else { return }
                     debtTracker.delete(debt)

@@ -70,6 +70,7 @@ struct EmbrWatchApp: App {
             // moment the user expects the complication to match the app).
             // No-op in screenshot mode (demo tracker has no snapshot store).
             if phase == .active {
+                debtTracker.processAutoPayments()
                 debtTracker.refreshWidgetSnapshot()
             }
         }

@@ -26,6 +26,7 @@ final class DebtFormPage {
         return byIdentifier.exists ? byIdentifier : app.textFields.element(boundBy: 4)
     }
     var dueDatePicker: XCUIElement { app.buttons["form.dueDate"] }
+    var autoApplyToggle: XCUIElement { app.switches["form.autoApply"] }
     var schedulePicker: XCUIElement { app.segmentedControls["form.schedule"] }
 
     @discardableResult

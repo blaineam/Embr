@@ -167,6 +167,9 @@ class DebtTracker: ObservableObject {
         // overwrite the demo debts with the user's real debt names.
         guard !demoMode else { return }
 
+        // Catch up any due dates that lapsed while the app wasn't running.
+        processAutoPayments()
+
         // The remaining wiring only makes sense against the real iCloud-backed
         // store: the notification is posted by NSUbiquitousKeyValueStore, and
         // automatic key rotation re-encrypts genuinely persisted data. Injected
@@ -293,8 +296,60 @@ class DebtTracker: ObservableObject {
             validatedDebt.startingBalance = debt.balance
         }
 
-        let existing = debts.firstIndex(where: { $0.id == debt.id })
-        if let index = existing {
+        // Auto-apply bookkeeping. Whatever balance the user hands us is
+        // taken as current as of the latest lapsed due date, so a manual
+        // correction (or turning the feature on, or moving the due day)
+        // never gets the already-passed due dates replayed on top of it.
+        if validatedDebt.autoApplyPayments {
+            let previous = debts.first(where: { $0.id == debt.id })
+            let needsAnchor = previous == nil
+                || previous?.autoApplyPayments != true
+                || previous?.balance != validatedDebt.balance
+                || previous?.dueDate != validatedDebt.dueDate
+                || validatedDebt.lastAutoAppliedDate == nil
+            if needsAnchor {
+                validatedDebt.lastAutoAppliedDate = Self.latestDueDate(onOrBefore: Date(), dueDay: validatedDebt.dueDate)
+            }
+        } else {
+            validatedDebt.lastAutoAppliedDate = nil
+        }
+
+        commit(validatedDebt)
+        saveDebtsEncrypted()
+        self.objectWillChange.send()
+    }
+
+    /// Whether raising `debt`'s balance to `newBalance` needs the user to say
+    /// why: with auto-apply on, a higher balance is either new spending or a
+    /// correction of the auto-applied payments, and the two move the total
+    /// paid off differently.
+    public func balanceIncreaseNeedsReason(for debtID: UUID, newBalance: Double) -> Bool {
+        guard let existing = getDebt(debtID), existing.autoApplyPayments else { return false }
+        return newBalance > existing.balance + 0.005
+    }
+
+    /// Save a balance increase on an auto-apply debt.
+    /// - Parameter isNewSpending: `true` grows the starting balance by the
+    ///   increase (total paid off is unchanged); `false` treats it as undoing
+    ///   auto-applied progress (starting balance stays, paid off shrinks, and
+    ///   the balance can't exceed the starting balance).
+    public func saveBalanceIncrease(_ debt: Debt, isNewSpending: Bool) {
+        var updated = debt
+        if let existing = getDebt(debt.id) {
+            if isNewSpending {
+                updated.startingBalance = existing.startingBalance + max(debt.balance - existing.balance, 0)
+            } else {
+                updated.startingBalance = max(existing.startingBalance, debt.startingBalance)
+                updated.balance = min(debt.balance, updated.startingBalance)
+            }
+        }
+        save(updated)
+    }
+
+    /// Insert/replace a debt in memory and fire the paid-off celebration.
+    /// Does not persist.
+    private func commit(_ validatedDebt: Debt) {
+        if let index = debts.firstIndex(where: { $0.id == validatedDebt.id }) {
             let previousBalance = debts[index].balance
             debts[index] = validatedDebt
 
@@ -312,12 +367,67 @@ class DebtTracker: ObservableObject {
                 }
                 showCelebration = true
             }
-        }
-        else {
+        } else {
             debts.append(validatedDebt)
         }
-        saveDebtsEncrypted()
-        self.objectWillChange.send()
+    }
+
+    // MARK: - Auto-apply payments
+
+    /// The latest due date at or before `now` (start of day on `dueDay`,
+    /// this month or last). Matches `shouldDebtPaymentOccurThisMonth`: on the
+    /// due day itself the payment counts as lapsed.
+    static func latestDueDate(onOrBefore now: Date, dueDay: Int, calendar: Calendar = .current) -> Date? {
+        var comps = calendar.dateComponents([.year, .month], from: now)
+        comps.day = dueDay
+        guard let thisMonth = calendar.date(from: comps) else { return nil }
+        if thisMonth <= now { return thisMonth }
+        return calendar.date(byAdding: .month, value: -1, to: thisMonth)
+    }
+
+    /// Apply every lapsed due date (several months if the app wasn't opened)
+    /// to each debt that opted in. Idempotent: the anchor moves forward, so
+    /// calling it again applies nothing new. Returns how many payments ran.
+    @discardableResult
+    public func processAutoPayments(now: Date = Date(), calendar: Calendar = .current) -> Int {
+        var applied = 0
+        var anchoredAny = false
+        for original in debts where original.autoApplyPayments {
+            guard original.balance > 0.01 else { continue }
+            guard let anchor = original.lastAutoAppliedDate else {
+                // Opted in without an anchor (e.g. synced in): start from now.
+                var anchored = original
+                anchored.lastAutoAppliedDate = Self.latestDueDate(onOrBefore: now, dueDay: original.dueDate, calendar: calendar)
+                commit(anchored)
+                anchoredAny = true
+                continue
+            }
+            var debt = original
+            var cursor = anchor
+            var steps = 0
+            while steps < 600, debt.balance > 0.01 {
+                guard let next = calendar.date(byAdding: .month, value: 1, to: cursor) else { break }
+                var comps = calendar.dateComponents([.year, .month], from: next)
+                comps.day = debt.dueDate
+                guard let due = calendar.date(from: comps), due <= now else { break }
+                let interest = (debt.interestRate / 100 / 12) * debt.balance
+                let payment = debt.monthlyPayment * debt.paymentSchedule.monthlyMultiplier
+                let updated = max(debt.balance + interest - payment, 0)
+                debt.balance = (min(updated, debt.balance) * 100).rounded() / 100
+                cursor = due
+                steps += 1
+            }
+            guard steps > 0 else { continue }
+            if debt.balance <= 0.01 { debt.balance = 0 }
+            debt.lastAutoAppliedDate = cursor
+            commit(debt)
+            applied += steps
+        }
+        if applied > 0 || anchoredAny {
+            saveDebtsEncrypted()
+            objectWillChange.send()
+        }
+        return applied
     }
 
     public func delete(_ debt: Debt) {

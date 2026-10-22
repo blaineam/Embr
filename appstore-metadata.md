@@ -36,10 +36,9 @@ https://wemiller.com/
 https://wemiller.com/privacy/
 
 ## whats_new
-Optimized for iPhone Duo, whether it is open or folded.
-• The extra-payment sheet now always opens on your current amount and schedule.
-• The debt detail header refreshes right after you update a balance or edit a debt.
-• The Paid Off header now toggles when you tap anywhere on the row.
+Auto-apply payments. Turn it on for any debt and Embr applies each lapsed due date's payment to the balance for you, even if you were away for a few months, so your progress keeps growing on its own.
+• Off by default, and set per debt.
+• Correct the balance whenever you like; Embr asks whether an increase is new spending or a fix to the automatic payments, so your total paid off stays accurate.
 
 ## availability
 <!-- Store policy — applied by: rocket territories "Embr" --apply

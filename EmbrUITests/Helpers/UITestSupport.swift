@@ -24,6 +24,8 @@ enum Fixture: String {
     case nearlydone
     /// sample + a saved $250 monthly extra payment.
     case extra
+    /// Only "Auto Card": auto-apply on, three due dates behind ($1,000 → $700 on launch).
+    case autoapply
 }
 
 /// Fixed fixture identities (match UITestFixtures).
@@ -31,6 +33,7 @@ enum FixtureID {
     static let creditCard = "E3B0C442-98FC-1C14-9AFB-F4C8996FB924"
     static let carLoan = "6E340B9C-FFB3-4A1F-8B5E-2C1D9C0F7A11"
     static let oldStoreCard = "0A1B2C3D-4E5F-4061-8293-A4B5C6D7E8F9"
+    static let autoCard = "A07A0A07-0000-4000-8000-000000000001"
     static let gymMembership = "5F4E3D2C-1B0A-4999-8877-665544332211"
 }
 

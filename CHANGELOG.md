@@ -4,6 +4,19 @@ All notable changes to Embr are documented here.
 
 ## Unreleased
 
+## [1.5.0] — 2026-10-21
+
+Auto-apply payments.
+
+### Added
+- **Auto-apply payments (per debt, off by default).** Turn it on in a debt's
+  form and Embr applies each lapsed due date's interest and payment to the
+  balance for you, catching up several months if the app wasn't opened. Update
+  the balance any time: it re-anchors, so nothing is applied twice. When the
+  balance goes *up* on an auto-apply debt, Embr asks whether it's new spending
+  (total paid off stays) or a correction of auto-applied payments (progress is
+  taken back).
+
 ## [1.4.4] — 2026-10-14
 
 Optimized for iPhone Duo.

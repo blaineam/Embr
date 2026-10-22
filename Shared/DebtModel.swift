@@ -36,6 +36,12 @@ struct Debt: Codable, Identifiable {
     var payoffDate: Date?
     var isolatedChartData: [ChartPoint] = []
     var nextMonthlyPayment: Double?
+    /// Opt-in (default off): when a due date lapses, apply that month's
+    /// interest and payment to `balance` automatically.
+    var autoApplyPayments: Bool = false
+    /// The most recent due date already accounted for in `balance` (by the
+    /// user or by auto-apply). Auto-apply only replays due dates after it.
+    var lastAutoAppliedDate: Date?
     
     init() {
         
@@ -69,5 +75,7 @@ struct Debt: Codable, Identifiable {
         payoffDate = try container.decodeIfPresent(Date.self, forKey: .payoffDate)
         isolatedChartData = try container.decodeIfPresent([ChartPoint].self, forKey: .isolatedChartData) ?? []
         nextMonthlyPayment = try container.decodeIfPresent(Double.self, forKey: .nextMonthlyPayment)
+        autoApplyPayments = try container.decodeIfPresent(Bool.self, forKey: .autoApplyPayments) ?? false
+        lastAutoAppliedDate = try container.decodeIfPresent(Date.self, forKey: .lastAutoAppliedDate)
     }
 }

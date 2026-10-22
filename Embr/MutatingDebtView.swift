@@ -17,6 +17,7 @@ struct MutatingDebtView: View {
     @State var monthlyPayment: String = ""
     @State var interestRate: String = ""
     @StateObject var debtTracker: DebtTracker
+    @State private var askIncreaseReason = false
     var body: some View {
         VStack {
             HStack {
@@ -60,6 +61,10 @@ struct MutatingDebtView: View {
                         debt.interestRate = rate
                     }
                     
+                    if debtTracker.balanceIncreaseNeedsReason(for: debt.id, newBalance: debt.balance) {
+                        askIncreaseReason = true
+                        return
+                    }
                     debtTracker.save(debt)
                     dismiss()
                 } label: {
@@ -70,6 +75,19 @@ struct MutatingDebtView: View {
                 }
                 .accessibilityLabel("Save")
                 .accessibilityIdentifier("checkmark.circle.fill")
+                .confirmationDialog("Why did the balance go up?", isPresented: $askIncreaseReason, titleVisibility: .visible) {
+                    Button("I spent more on this account") {
+                        debtTracker.saveBalanceIncrease(debt, isNewSpending: true)
+                        dismiss()
+                    }
+                    Button("Correct the auto-applied payments") {
+                        debtTracker.saveBalanceIncrease(debt, isNewSpending: false)
+                        dismiss()
+                    }
+                    Button("Cancel", role: .cancel) {}
+                } message: {
+                    Text("New spending keeps your total paid off. A correction takes back progress that was applied automatically.")
+                }
             }.padding()
             ScrollView {
                 VStack(alignment: .leading, spacing: 10) {
@@ -131,6 +149,13 @@ struct MutatingDebtView: View {
                             }
                             .pickerStyle(SegmentedPickerStyle())
                             .accessibilityIdentifier("form.schedule")
+                        }
+                        Section {
+                            Toggle("Auto-apply Payments", isOn: $debt.autoApplyPayments)
+                                .accessibilityIdentifier("form.autoApply")
+                            Text("When a due date passes, Embr applies that payment to the balance for you, including any months you missed. Update the balance any time to correct it.")
+                                .font(.footnote)
+                                .foregroundStyle(.secondary)
                         }
 //                        Section {
 //                            Toggle(isOn: $debt.reminder) {
