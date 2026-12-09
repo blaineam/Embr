@@ -2,7 +2,7 @@
 
 All notable changes to Embr are documented here.
 
-## Unreleased
+## [1.5.1] — 2026-12-09
 
 ### Security
 - A locked or not-yet-available keychain can no longer cause Embr to replace

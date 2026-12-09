@@ -29,9 +29,7 @@ Un grand merci à mon meilleur ami, Austin Buck, qui a créé les icônes de l'a
 boule de neige,remboursement dettes,budget,dettes,échéancier,prévision,graphique,privé
 
 ## whats_new
-Paiements automatiques. Activez-les pour n’importe quelle dette et Embr applique pour vous le paiement de chaque échéance passée au solde, même si vous vous êtes absenté pendant plusieurs mois, afin que votre progression continue de croître d’elle-même.
-• Désactivés par défaut, et réglables dette par dette.
-• Corrigez le solde quand vous le souhaitez : Embr vous demande si une hausse correspond à une nouvelle dépense ou à une correction des paiements automatiques, pour que le total remboursé reste exact.
+Sécurité : Embr protège désormais plus soigneusement votre clé de chiffrement. Un trousseau verrouillé ou momentanément indisponible ne peut plus pousser Embr à remplacer votre clé, ce qui pouvait rendre illisibles les données de vos autres appareils.
 
 ## marketing_url
 https://wemiller.com/apps/embr/

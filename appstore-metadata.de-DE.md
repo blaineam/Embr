@@ -34,9 +34,7 @@ Ein besonderer Dank geht an meinen besten Freund Austin Buck, der die App-Icons 
 Schuldenplaner,Schulden tilgen,Tilgungsplan,Schuldenabbau,Budget,Prognose,Diagramm,Finanzplaner
 
 ## whats_new
-Automatische Zahlungen. Aktiviere sie für eine beliebige Schuld, und Embr verbucht die Zahlung jedes überfälligen Fälligkeitstermins automatisch auf den Saldo – selbst wenn du ein paar Monate nicht in der App warst. So wächst dein Fortschritt ganz von allein.
-• Standardmäßig aus und für jede Schuld einzeln einstellbar.
-• Korrigiere den Saldo jederzeit: Embr fragt dich, ob eine Erhöhung neue Ausgaben sind oder eine Korrektur der automatischen Zahlungen, damit deine Gesamttilgung stets stimmt.
+Sicherheit: Embr schützt deinen Verschlüsselungsschlüssel jetzt sorgfältiger. Ein gesperrter oder kurzzeitig nicht verfügbarer Schlüsselbund kann Embr nicht mehr dazu bringen, deinen Schlüssel zu ersetzen, wodurch Daten auf deinen anderen Geräten unlesbar werden konnten.
 
 ## marketing_url
 https://wemiller.com/apps/embr/

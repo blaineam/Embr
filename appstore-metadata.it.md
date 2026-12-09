@@ -29,9 +29,7 @@ Un ringraziamento speciale al mio migliore amico, Austin Buck, che ha creato le 
 piano debiti,estinzione debiti,rimborso,pianificatore,grafico,previsione,privato
 
 ## whats_new
-Pagamenti automatici. Attivali per qualsiasi debito e Embr applicherà al saldo il pagamento di ogni scadenza trascorsa, anche se sei stato via per qualche mese, così i tuoi progressi continuano a crescere da soli.
-• Disattivati di default, e impostabili per ogni debito.
-• Correggi il saldo quando vuoi: Embr ti chiede se un aumento è una nuova spesa o una correzione dei pagamenti automatici, così il totale estinto resta sempre preciso.
+Sicurezza: Embr ora protegge con più cura la tua chiave di crittografia. Un portachiavi bloccato o momentaneamente non disponibile non può più indurre Embr a sostituire la chiave, cosa che poteva rendere illeggibili i dati sugli altri tuoi dispositivi.
 
 ## marketing_url
 https://wemiller.com/apps/embr/

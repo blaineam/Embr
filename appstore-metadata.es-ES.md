@@ -29,9 +29,7 @@ Un agradecimiento especial a mi mejor amigo, Austin Buck, que creó los iconos d
 bola de nieve deudas,pagar deudas,planificador,gráfico,previsión,privado
 
 ## whats_new
-Pagos automáticos. Actívalos en cualquier deuda y Embr aplica al saldo el pago de cada fecha de vencimiento pasada, incluso si has estado unos meses sin abrir la app, para que tu progreso siga creciendo solo.
-• Desactivados por defecto y configurables por deuda.
-• Corrige el saldo cuando quieras: Embr te pregunta si un aumento es un gasto nuevo o un ajuste de los pagos automáticos, para que el total pagado sea siempre exacto.
+Seguridad: Embr ahora protege con más cuidado tu clave de cifrado. Un llavero bloqueado o no disponible por un momento ya no puede hacer que Embr sustituya tu clave, lo que podía dejar ilegibles los datos de tus otros dispositivos.
 
 ## marketing_url
 https://wemiller.com/apps/embr/

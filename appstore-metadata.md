@@ -36,9 +36,7 @@ https://wemiller.com/
 https://wemiller.com/privacy/
 
 ## whats_new
-Auto-apply payments. Turn it on for any debt and Embr applies each lapsed due date's payment to the balance for you, even if you were away for a few months, so your progress keeps growing on its own.
-• Off by default, and set per debt.
-• Correct the balance whenever you like; Embr asks whether an increase is new spending or a fix to the automatic payments, so your total paid off stays accurate.
+Security: Embr now protects your encryption key more carefully. A locked or briefly unavailable keychain can no longer cause Embr to replace your key, which could have made data on your other devices unreadable.
 
 ## availability
 <!-- Store policy — applied by: rocket territories "Embr" --apply

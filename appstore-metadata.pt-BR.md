@@ -29,9 +29,7 @@ Um agradecimento especial ao meu melhor amigo, Austin Buck, que criou os ícones
 bola de neve,quitar dívidas,pagar dívida,planejador,gráfico,previsão,orçamento,juros
 
 ## whats_new
-Pagamentos automáticos. Ative em qualquer dívida e o Embr aplica ao saldo o pagamento de cada vencimento em atraso por você, mesmo que você tenha ficado alguns meses sem abrir o app, para que seu progresso continue crescendo sozinho.
-• Desativado por padrão e configurado por dívida.
-• Corrija o saldo quando quiser; o Embr pergunta se um aumento é um novo gasto ou um ajuste nos pagamentos automáticos, para que o total quitado continue preciso.
+Segurança: o Embr agora protege sua chave de criptografia com mais cuidado. Um chaveiro bloqueado ou temporariamente indisponível não pode mais fazer o Embr substituir sua chave, o que poderia deixar ilegíveis os dados de seus outros dispositivos.
 
 ## marketing_url
 https://wemiller.com/apps/embr/
