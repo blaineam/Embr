@@ -26,3 +26,10 @@ Pods/
 # Screenshot pipeline (raw captures + framed renders are regenerated)
 screenshots/
 .build-screenshots-*/
+
+# More signing / secret material
+*.p8
+*.pem
+*.key
+.env.*
+AuthKey_*

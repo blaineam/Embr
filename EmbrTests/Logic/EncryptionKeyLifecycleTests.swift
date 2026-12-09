@@ -47,15 +47,8 @@ final class EncryptionKeyLifecycleTests: XCTestCase {
     }
 
     func testGetOrCreateKey_LockedKeychain_MustNotReplaceExistingKey() {
-        // KNOWN BUG (data loss, cross-device): KeychainManager.getData maps
-        // EVERY failure (locked, interaction-not-allowed, missing entitlement)
-        // to nil, and getOrCreateKey reads nil as "no key yet": it mints a new
-        // key and setData deletes the synced one first. Every other device's
-        // ciphertext is then unreadable. A correct fix needs KeychainManager to
-        // surface the OSStatus so "absent" and "unavailable" differ — not a
-        // tiny change, so the behaviour is documented here.
-        XCTExpectFailure("getOrCreateKey replaces the synced key when the keychain read fails transiently")
-
+        // KeychainManager.read distinguishes "absent" from "unavailable"; only
+        // a positive absent mints a key. A failed read must never replace it.
         let (manager, keychain) = makeIsolatedEncryption()
         let original = manager.getOrCreateKey().withUnsafeBytes { Data($0) }
 
@@ -64,6 +57,9 @@ final class EncryptionKeyLifecycleTests: XCTestCase {
         keychain.failReads = false
 
         XCTAssertEqual(keychain.currentKey, original, "a failed read must not overwrite the existing key")
+        keychain.failReads = true
+        XCTAssertThrowsError(try manager.encrypt(Data("x".utf8)), "encrypt must refuse while the key is unavailable")
+        XCTAssertThrowsError(try manager.decrypt(Data(count: 40)))
     }
 
     // MARK: - needsKeyRotation

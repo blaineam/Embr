@@ -4,6 +4,14 @@ All notable changes to Embr are documented here.
 
 ## Unreleased
 
+### Security
+- A locked or not-yet-available keychain can no longer cause Embr to replace
+  your encryption key (which would have made data on your other devices
+  unreadable). Embr now distinguishes "no key yet" from "keychain can't answer
+  right now" and refuses to read or write the encrypted data until it can.
+- Keychain writes update the key in place instead of delete-then-add, so a
+  failed write can't lose the key.
+
 ## [1.5.0] — 2026-10-21
 
 Auto-apply payments.

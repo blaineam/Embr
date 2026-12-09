@@ -50,6 +50,13 @@ final class InMemoryKeychain: KeychainStoring {
         return items[key]
     }
 
+    func read(forKey key: String) -> KeychainReadResult {
+        readCount += 1
+        if failReads { return .unavailable }
+        if let data = items[key] { return .found(data) }
+        return .absent
+    }
+
     @discardableResult
     func delete(forKey key: String) -> Bool {
         deleteCount += 1

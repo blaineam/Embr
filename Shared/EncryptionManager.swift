@@ -16,6 +16,7 @@ enum EncryptionError: Error {
     case encryptionFailed
     case decryptionFailed
     case invalidData
+    case keyUnavailable
 }
 
 /// Manages encryption of sensitive financial data
@@ -51,17 +52,27 @@ public final class EncryptionManager {
     /// Get or create the encryption key
     /// Key is stored in iCloud Keychain and syncs across devices
     public func getOrCreateKey() -> SymmetricKey {
-        // Try to load existing key from Keychain
-        if let keyData = keychain.getData(forKey: KeychainManager.encryptionKeyIdentifier) {
-            return SymmetricKey(data: keyData)
-        }
+        // When the keychain is unavailable the key may well exist; returning an
+        // unpersisted throwaway key (instead of minting + storing a new one)
+        // guarantees a transient failure can never replace the real key.
+        resolveKey() ?? SymmetricKey(size: .bits256)
+    }
 
-        // Generate new key with timestamp
-        let newKey = generateNewKey()
-        #if DEBUG
-        print("[EncryptionManager] Generated and stored new encryption key")
-        #endif
-        return newKey
+    /// The persisted key, minting one only when the keychain positively
+    /// reports none exists. nil means the keychain cannot answer right now.
+    private func resolveKey() -> SymmetricKey? {
+        switch keychain.read(forKey: KeychainManager.encryptionKeyIdentifier) {
+        case .found(let keyData):
+            return SymmetricKey(data: keyData)
+        case .unavailable:
+            return nil
+        case .absent:
+            let newKey = generateNewKey()
+            #if DEBUG
+            print("[EncryptionManager] Generated and stored new encryption key")
+            #endif
+            return newKey
+        }
     }
 
     /// Generate a new key and store it with timestamp
@@ -110,7 +121,7 @@ public final class EncryptionManager {
 
     /// Encrypt data using AES-256-GCM
     public func encrypt(_ data: Data) throws -> Data {
-        let key = getOrCreateKey()
+        guard let key = resolveKey() else { throw EncryptionError.keyUnavailable }
 
         do {
             let sealedBox = try AES.GCM.seal(data, using: key)
@@ -129,7 +140,7 @@ public final class EncryptionManager {
     /// Decrypt data using AES-256-GCM
     /// Falls back to previous key if current key fails (handles cross-device key rotation sync)
     public func decrypt(_ data: Data) throws -> Data {
-        let key = getOrCreateKey()
+        guard let key = resolveKey() else { throw EncryptionError.keyUnavailable }
 
         do {
             let sealedBox = try AES.GCM.SealedBox(combined: data)

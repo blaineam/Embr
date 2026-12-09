@@ -18,6 +18,24 @@ protocol KeychainStoring: AnyObject {
     @discardableResult
     func delete(forKey key: String) -> Bool
     func exists(forKey key: String) -> Bool
+    /// Three-way read: an item that is genuinely absent is NOT the same as a
+    /// keychain that cannot answer right now (locked, interaction not allowed,
+    /// missing entitlement). Callers that mint keys must only do so on `.absent`.
+    func read(forKey key: String) -> KeychainReadResult
+}
+
+enum KeychainReadResult: Equatable {
+    case found(Data)
+    case absent
+    case unavailable
+}
+
+extension KeychainStoring {
+    /// Fakes that cannot fail transiently inherit the two-way behaviour.
+    func read(forKey key: String) -> KeychainReadResult {
+        if let data = getData(forKey: key) { return .found(data) }
+        return .absent
+    }
 }
 
 /// Manages secure storage in iCloud Keychain
@@ -38,8 +56,23 @@ public final class KeychainManager: KeychainStoring {
     /// Store data in iCloud Keychain
     @discardableResult
     public func setData(_ data: Data, forKey key: String) -> Bool {
-        // First try to delete any existing item
-        delete(forKey: key)
+        // Update in place when the item exists, so a failed write can never
+        // leave the user without their (only) encryption key. Delete-then-add
+        // would lose the synced key if the add then failed.
+        let match: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: service,
+            kSecAttrAccount as String: key,
+            kSecAttrSynchronizable as String: kSecAttrSynchronizableAny
+        ]
+        let updateStatus = SecItemUpdate(match as CFDictionary, [kSecValueData as String: data] as CFDictionary)
+        if updateStatus == errSecSuccess { return true }
+        if updateStatus != errSecItemNotFound {
+            #if DEBUG
+            print("[KeychainManager] Failed to update \(key): \(updateStatus)")
+            #endif
+            return false
+        }
 
         var query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
@@ -69,8 +102,14 @@ public final class KeychainManager: KeychainStoring {
         return true
     }
 
-    /// Retrieve data from iCloud Keychain
+    /// Retrieve data from iCloud Keychain (nil for absent AND unavailable;
+    /// use `read(forKey:)` when the difference matters).
     public func getData(forKey key: String) -> Data? {
+        if case .found(let data) = read(forKey: key) { return data }
+        return nil
+    }
+
+    func read(forKey key: String) -> KeychainReadResult {
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service,
@@ -84,18 +123,17 @@ public final class KeychainManager: KeychainStoring {
         var result: AnyObject?
         let status = SecItemCopyMatching(query as CFDictionary, &result)
 
-        if status == errSecItemNotFound {
-            return nil
-        }
+        if status == errSecItemNotFound { return .absent }
 
         if status != errSecSuccess {
             #if DEBUG
             print("[KeychainManager] Failed to retrieve \(key): \(status)")
             #endif
-            return nil
+            return .unavailable
         }
 
-        return result as? Data
+        if let data = result as? Data { return .found(data) }
+        return .unavailable
     }
 
     /// Delete an item from iCloud Keychain
