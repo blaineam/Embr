@@ -15,12 +15,14 @@ enum PaymentError: LocalizedError, Equatable {
     case invalidAmount
     case debtNotFound
     case alreadyPaidOff
+    case storageUnavailable
 
     var errorDescription: String? {
         switch self {
         case .invalidAmount: return String(localized: "The payment amount must be greater than zero.")
         case .debtNotFound: return String(localized: "That debt could not be found.")
         case .alreadyPaidOff: return String(localized: "That debt is already paid off.")
+        case .storageUnavailable: return String(localized: "Your debts can't be saved securely right now. Unlock your device and try again.")
         }
     }
 }
@@ -45,6 +47,9 @@ enum PaymentLogic {
         guard amount > 0, amount.isFinite else { throw PaymentError.invalidAmount }
         guard var debt = tracker.getDebt(debtID) else { throw PaymentError.debtNotFound }
         guard debt.balance > 0.01 else { throw PaymentError.alreadyPaidOff }
+        // Never report a payment as logged when it cannot be persisted (key
+        // unavailable, or an unreadable cloud payload we must not overwrite).
+        guard tracker.canPersist else { throw PaymentError.storageUnavailable }
 
         let applied = min(amount, debt.balance)
         debt.balance = max(debt.balance - applied, 0)

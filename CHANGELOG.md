@@ -9,6 +9,16 @@ All notable changes to Embr are documented here.
   your encryption key (which would have made data on your other devices
   unreadable). Embr now distinguishes "no key yet" from "keychain can't answer
   right now" and refuses to read or write the encrypted data until it can.
+- Embr no longer overwrites your saved debts when this device cannot read them
+  yet (new device before iCloud Keychain delivers the key, locked keychain):
+  edits stay in memory, nothing is written over the real data, and the debts
+  load as soon as the key arrives.
+- Logging a payment (Siri, Shortcuts, Apple Watch) now says so when the debt
+  can't be saved securely instead of reporting success.
+- Migrating old unencrypted data keeps the original until the encrypted copy is
+  safely written; key rotation refuses to start when the old key can't be read
+  or backed up, and rolls back if re-encryption fails to save; an encryption key
+  that could not be stored is never used.
 - Keychain writes update the key in place instead of delete-then-add, so a
   failed write can't lose the key.
 

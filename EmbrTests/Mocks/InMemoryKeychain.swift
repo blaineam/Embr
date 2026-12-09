@@ -37,8 +37,8 @@ final class InMemoryKeychain: KeychainStoring {
     @discardableResult
     func setData(_ data: Data, forKey key: String) -> Bool {
         setCount += 1
-        // KeychainManager.setData deletes first, then adds.
-        items[key] = nil
+        // KeychainManager.setData updates in place: a refused write leaves
+        // any existing item untouched.
         guard !failWrites else { return false }
         items[key] = data
         return true

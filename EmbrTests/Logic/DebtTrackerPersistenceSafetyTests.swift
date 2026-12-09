@@ -43,16 +43,9 @@ final class DebtTrackerPersistenceSafetyTests: XCTestCase {
     }
 
     func testInit_UndecryptablePayload_ThenSave_MustNotClobberCloudCiphertext() throws {
-        // KNOWN BUG (data loss): DebtTracker.init falls back to `sampleDebts`
-        // ([]) when decrypt fails and does not remember that the store holds
-        // data it could not read. The next save() — adding one debt on a new
-        // device whose iCloud Keychain has not synced the key yet — encrypts
-        // the in-memory list under this device's key and overwrites every
-        // debt the user has. The fix (refusing to persist, or merging, while
-        // an unreadable payload is present) changes save semantics and needs
-        // a product decision, so this test documents the bug instead.
-        XCTExpectFailure("DebtTracker overwrites undecryptable iCloud ciphertext on the next save (data-loss bug)")
-
+        // DebtTracker remembers that the store holds a payload it could not
+        // read and refuses to persist over it (a brand-new device whose iCloud
+        // Keychain has not synced the key yet must not wipe the user's debts).
         let store = MockKeyValueStore()
         let original = try foreignCiphertext(for: DebtFixtures.typicalPortfolio)
         store.set(original, forKey: debtsKey)
@@ -63,6 +56,104 @@ final class DebtTrackerPersistenceSafetyTests: XCTestCase {
 
         XCTAssertEqual(store.data(forKey: debtsKey), original,
                        "a device that cannot read the payload must not replace it")
+    }
+
+    func testUnreadablePayload_SaveReportsNotPersisted_AndKeepsInMemoryDebt() throws {
+        let store = MockKeyValueStore()
+        store.set(try foreignCiphertext(for: DebtFixtures.typicalPortfolio), forKey: debtsKey)
+        let (encryption, _) = makeIsolatedEncryption()
+        let tracker = DebtTracker([], store: store, encryption: encryption)
+
+        XCTAssertFalse(tracker.canPersist)
+        XCTAssertFalse(tracker.save(DebtFixtures.simpleDebt(name: "Local only")))
+        XCTAssertEqual(tracker.debts.count, 1)
+    }
+
+    func testUnreadablePayload_KeyArrivesLater_AdoptsStoredAndKeepsLocalDebts() throws {
+        let store = MockKeyValueStore()
+        let (remote, _) = makeIsolatedEncryption()
+        let remoteKeyData = remote.getOrCreateKey().withUnsafeBytes { Data($0) }
+        store.set(try remote.encrypt(DebtFixtures.typicalPortfolio), forKey: debtsKey)
+
+        let keychain = InMemoryKeychain()
+        let tracker = DebtTracker([], store: store, encryption: EncryptionManager(keychain: keychain))
+        XCTAssertTrue(tracker.debts.isEmpty)
+        XCTAssertFalse(tracker.save(DebtFixtures.simpleDebt(name: "Local only")))
+
+        // iCloud Keychain syncs the real key.
+        keychain.setData(remoteKeyData, forKey: KeychainManager.encryptionKeyIdentifier)
+        XCTAssertTrue(tracker.save(DebtFixtures.simpleDebt(name: "Second local")))
+
+        let names = Set(tracker.debts.map(\.name))
+        XCTAssertTrue(names.isSuperset(of: DebtFixtures.typicalPortfolio.map(\.name)))
+        XCTAssertTrue(names.contains("Local only") && names.contains("Second local"))
+        let persisted = try remote.decrypt(try XCTUnwrap(store.data(forKey: debtsKey)), as: [Debt].self)
+        XCTAssertEqual(persisted.count, DebtFixtures.typicalPortfolio.count + 2)
+    }
+
+    func testUnreadablePayload_ForegroundRetryLoadsDebtsOnceKeyArrives() throws {
+        let store = MockKeyValueStore()
+        let (remote, _) = makeIsolatedEncryption()
+        let remoteKeyData = remote.getOrCreateKey().withUnsafeBytes { Data($0) }
+        store.set(try remote.encrypt(DebtFixtures.typicalPortfolio), forKey: debtsKey)
+        let keychain = InMemoryKeychain()
+        let tracker = DebtTracker([], store: store, encryption: EncryptionManager(keychain: keychain))
+        XCTAssertTrue(tracker.debts.isEmpty)
+
+        keychain.setData(remoteKeyData, forKey: KeychainManager.encryptionKeyIdentifier)
+        tracker.processAutoPayments()
+
+        XCTAssertEqual(tracker.debts.count, DebtFixtures.typicalPortfolio.count)
+        XCTAssertTrue(tracker.canPersist)
+    }
+
+    func testUnreadablePayload_RotationDoesNotRun() throws {
+        var now = Date(timeIntervalSince1970: 1_800_000_000)
+        let (encryption, keychain) = makeIsolatedEncryption(now: { now })
+        _ = encryption.getOrCreateKey()
+        let store = MockKeyValueStore()
+        let original = try foreignCiphertext(for: DebtFixtures.typicalPortfolio)
+        store.set(original, forKey: debtsKey)
+        let tracker = DebtTracker([], store: store, encryption: encryption)
+        let key = keychain.currentKey
+        now = now.addingTimeInterval(120 * 24 * 60 * 60)
+
+        tracker.performKeyRotationIfNeeded()
+
+        XCTAssertEqual(store.data(forKey: debtsKey), original)
+        XCTAssertEqual(keychain.currentKey, key)
+    }
+
+    // MARK: - Legacy migration must not lose the plaintext copy
+
+    func testLegacyMigration_KeyUnavailable_KeepsPlaintextCopy() throws {
+        let legacy = try PropertyListEncoder().encode(DebtFixtures.typicalPortfolio)
+        let store = MockKeyValueStore()
+        store.set(legacy, forKey: "EmbrDebts")
+        let (encryption, keychain) = makeIsolatedEncryption()
+        keychain.failReads = true
+
+        let tracker = DebtTracker([], store: store, encryption: encryption)
+
+        XCTAssertEqual(tracker.debts.count, DebtFixtures.typicalPortfolio.count)
+        XCTAssertEqual(store.data(forKey: "EmbrDebts"), legacy, "plaintext is the only copy until encryption succeeds")
+        XCTAssertNil(store.data(forKey: debtsKey))
+    }
+
+    // MARK: - Payments must not report success when nothing can be stored
+
+    func testApplyPayment_KeyUnavailable_ThrowsAndLeavesBalance() throws {
+        let store = MockKeyValueStore()
+        let (encryption, keychain) = makeIsolatedEncryption()
+        let tracker = DebtTracker([], store: store, encryption: encryption)
+        let debt = DebtFixtures.creditCard
+        tracker.save(debt)
+        keychain.failReads = true
+
+        XCTAssertThrowsError(try PaymentLogic.applyPayment(of: 10, to: debt.id, in: tracker)) {
+            XCTAssertEqual($0 as? PaymentError, .storageUnavailable)
+        }
+        XCTAssertEqual(tracker.getDebt(debt.id)?.balance, debt.balance)
     }
 
     // MARK: - Cloud notification path

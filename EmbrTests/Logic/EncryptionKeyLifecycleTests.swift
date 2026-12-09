@@ -62,6 +62,56 @@ final class EncryptionKeyLifecycleTests: XCTestCase {
         XCTAssertThrowsError(try manager.decrypt(Data(count: 40)))
     }
 
+    func testEncrypt_NewKeyCannotBePersisted_Throws() {
+        let (manager, keychain) = makeIsolatedEncryption()
+        keychain.failWrites = true
+
+        XCTAssertThrowsError(try manager.encrypt(Data("x".utf8))) {
+            XCTAssertEqual($0 as? EncryptionError, .keyUnavailable)
+        }
+        XCTAssertNil(keychain.currentKey)
+    }
+
+    func testRotation_LockedKeychain_DoesNotReplaceKey() {
+        var now = Date(timeIntervalSince1970: 1_800_000_000)
+        let (manager, keychain) = makeIsolatedEncryption(now: { now })
+        let original = manager.getOrCreateKey().withUnsafeBytes { Data($0) }
+        now = now.addingTimeInterval(120 * 24 * 60 * 60)
+        keychain.failReads = true
+        var ran = false
+
+        XCTAssertFalse(manager.rotateKeyIfNeeded { ran = true })
+        keychain.failReads = false
+
+        XCTAssertFalse(ran)
+        XCTAssertEqual(keychain.currentKey, original)
+    }
+
+    func testRotation_BackupWriteFails_DoesNotReplaceKey() {
+        let (manager, keychain) = makeIsolatedEncryption()
+        let original = manager.getOrCreateKey().withUnsafeBytes { Data($0) }
+        keychain.failWrites = true
+
+        XCTAssertFalse(manager.forceKeyRotation {})
+
+        XCTAssertEqual(keychain.currentKey, original)
+    }
+
+    func testNeedsKeyRotation_LockedKeychain_DoesNotRewriteTimestamp() {
+        var now = Date(timeIntervalSince1970: 1_800_000_000)
+        let (manager, keychain) = makeIsolatedEncryption(now: { now })
+        _ = manager.getOrCreateKey()
+        let created = keychain.timestamp()
+        now = now.addingTimeInterval(120 * 24 * 60 * 60)
+        keychain.failReads = true
+
+        XCTAssertFalse(manager.needsKeyRotation())
+        keychain.failReads = false
+
+        XCTAssertEqual(keychain.timestamp(), created)
+        XCTAssertTrue(manager.needsKeyRotation())
+    }
+
     // MARK: - needsKeyRotation
 
     func testNeedsKeyRotation_FreshKey_False() {

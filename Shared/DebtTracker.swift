@@ -85,6 +85,18 @@ class DebtTracker: ObservableObject {
     /// Where pre-iCloud builds kept the plaintext debt list (migration only).
     private let defaults: UserDefaults
 
+    /// True when the store holds an encrypted payload this device could not
+    /// read (key not synced yet, locked keychain, newer schema). While set,
+    /// nothing is written to the store: persisting the in-memory list would
+    /// replace the user's real data with a partial one.
+    private var unreadablePayload = false
+
+    /// Whether a save would actually reach the store right now.
+    var canPersist: Bool {
+        if unreadablePayload { recoverUnreadablePayload() }
+        return !unreadablePayload && encryption.canEncrypt
+    }
+
     /// Storage key for encrypted debt data
     private let debtsKey = "EmbrDebtsEncrypted"
 
@@ -122,6 +134,7 @@ class DebtTracker: ObservableObject {
                     #if DEBUG
                     print("[DebtTracker] Failed to decrypt data: \(error)")
                     #endif
+                    unreadablePayload = encryption.isEncrypted(encryptedData)
                     debts = sampleDebts
                 }
             }
@@ -184,8 +197,9 @@ class DebtTracker: ObservableObject {
 
     /// Migrate current debts to encrypted storage and clear legacy unencrypted data
     private func migrateToEncrypted() {
-        // Save encrypted
-        saveDebtsEncrypted()
+        // Save encrypted. The plaintext copy is the only copy until this
+        // succeeds, so it must survive a failed save (key unavailable).
+        guard saveDebtsEncrypted() else { return }
 
         // Clear legacy unencrypted data
         store.removeObject(forKey: legacyDebtsKey)
@@ -195,23 +209,34 @@ class DebtTracker: ObservableObject {
 
     /// Re-encrypt all data (called during key rotation)
     public func reEncryptAllData() throws {
-        // Simply re-save - this will encrypt with the current (new) key
-        saveDebtsEncrypted()
+        // Simply re-save - this will encrypt with the current (new) key. A
+        // silent failure here would let the old key be discarded while the
+        // payload is still under it, so surface it and let rotation roll back.
+        guard saveDebtsEncrypted() else { throw EncryptionError.encryptionFailed }
     }
 
     /// Check and perform key rotation if needed
     public func performKeyRotationIfNeeded() {
+        // Never re-encrypt a partial in-memory list over a payload we could not read.
+        guard !unreadablePayload else { return }
         encryption.rotateKeyIfNeeded { [weak self] in
             try self?.reEncryptAllData()
         }
     }
 
     /// Save debts with encryption
-    private func saveDebtsEncrypted() {
+    @discardableResult
+    private func saveDebtsEncrypted() -> Bool {
+        if unreadablePayload { recoverUnreadablePayload() }
+        // Still unreadable: leave the store (and widgets) exactly as they are.
+        guard !unreadablePayload else { return false }
+
+        var persisted = false
         do {
             let encryptedData = try encryption.encrypt(debts)
             store.set(encryptedData, forKey: debtsKey)
             store.synchronize()
+            persisted = true
         } catch {
             #if DEBUG
             print("[DebtTracker] Failed to encrypt and save debts: \(error)")
@@ -219,6 +244,42 @@ class DebtTracker: ObservableObject {
         }
         refreshWidgetSnapshot()
         Self.dataDidChangeHandler?(debts)
+        return persisted
+    }
+
+    /// Retry reading a payload that was unreadable (the key may have synced
+    /// since). On success the stored debts are adopted, keeping any debts
+    /// added locally in the meantime.
+    private func recoverUnreadablePayload() {
+        guard let data = store.data(forKey: debtsKey) else {
+            unreadablePayload = false
+            return
+        }
+        guard let stored = try? encryption.decrypt(data, as: [Debt].self) else { return }
+        adoptStored(stored)
+    }
+
+    /// Called on foreground: if an earlier load failed (locked keychain, key
+    /// not synced yet) try again so the user's debts appear without a relaunch.
+    public func retryUnreadablePayload() {
+        guard unreadablePayload else { return }
+        recoverUnreadablePayload()
+        if !unreadablePayload {
+            refreshWidgetSnapshot()
+            objectWillChange.send()
+        }
+    }
+
+    /// Replace the in-memory list with the stored one; if we were holding
+    /// local-only debts from an unreadable period, keep them.
+    private func adoptStored(_ stored: [Debt]) {
+        if unreadablePayload {
+            let ids = Set(stored.map(\.id))
+            debts = stored + debts.filter { !ids.contains($0.id) }
+        } else {
+            debts = stored
+        }
+        unreadablePayload = false
     }
 
     /// Rebuild the widget/complication snapshot in the shared App Group
@@ -258,11 +319,13 @@ class DebtTracker: ObservableObject {
             // Try encrypted data first
             if let encryptedData = self.store.data(forKey: self.debtsKey) {
                 do {
-                    self.debts = try self.encryption.decrypt(encryptedData, as: [Debt].self)
+                    self.adoptStored(try self.encryption.decrypt(encryptedData, as: [Debt].self))
                 } catch {
                     #if DEBUG
                     print("[DebtTracker] Failed to decrypt cloud data: \(error)")
                     #endif
+                    // Keep showing what we have, but never overwrite ciphertext we cannot read.
+                    if self.encryption.isEncrypted(encryptedData) { self.unreadablePayload = true }
                 }
             }
             // Fallback to legacy unencrypted data (and migrate)
@@ -285,7 +348,8 @@ class DebtTracker: ObservableObject {
         }
     }
     
-    public func save(_ debt: Debt) {
+    @discardableResult
+    public func save(_ debt: Debt) -> Bool {
 
         var validatedDebt = debt
         if debt.name.isEmpty {
@@ -315,8 +379,9 @@ class DebtTracker: ObservableObject {
         }
 
         commit(validatedDebt)
-        saveDebtsEncrypted()
+        let persisted = saveDebtsEncrypted()
         self.objectWillChange.send()
+        return persisted
     }
 
     /// Whether raising `debt`'s balance to `newBalance` needs the user to say
@@ -390,6 +455,7 @@ class DebtTracker: ObservableObject {
     /// calling it again applies nothing new. Returns how many payments ran.
     @discardableResult
     public func processAutoPayments(now: Date = Date(), calendar: Calendar = .current) -> Int {
+        retryUnreadablePayload()
         var applied = 0
         var anchoredAny = false
         for original in debts where original.autoApplyPayments {

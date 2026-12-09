@@ -67,7 +67,10 @@ public final class EncryptionManager {
         case .unavailable:
             return nil
         case .absent:
-            let newKey = generateNewKey()
+            // If the new key cannot be persisted, nothing may be encrypted
+            // with it: ciphertext under a key that is never stored is
+            // unrecoverable (the next launch would mint yet another key).
+            guard let newKey = generateNewKey() else { return nil }
             #if DEBUG
             print("[EncryptionManager] Generated and stored new encryption key")
             #endif
@@ -75,11 +78,14 @@ public final class EncryptionManager {
         }
     }
 
-    /// Generate a new key and store it with timestamp
-    private func generateNewKey() -> SymmetricKey {
+    /// Generate a new key and store it with timestamp. nil when the key could
+    /// not be persisted (the caller must not use an unpersisted key).
+    private func generateNewKey() -> SymmetricKey? {
         let newKey = SymmetricKey(size: .bits256)
         let keyData = newKey.withUnsafeBytes { Data($0) }
-        keychain.setData(keyData, forKey: KeychainManager.encryptionKeyIdentifier)
+        guard keychain.setData(keyData, forKey: KeychainManager.encryptionKeyIdentifier) else {
+            return nil
+        }
 
         // Store key creation timestamp
         let timestampData = withUnsafeBytes(of: now().timeIntervalSince1970) { Data($0) }
@@ -88,6 +94,10 @@ public final class EncryptionManager {
         return newKey
     }
 
+    /// Whether `encrypt` can succeed right now (key readable, or minted and
+    /// persisted because none existed).
+    var canEncrypt: Bool { resolveKey() != nil }
+
     /// Check if an encryption key exists
     public func hasKey() -> Bool {
         return keychain.exists(forKey: KeychainManager.encryptionKeyIdentifier)
@@ -95,7 +105,11 @@ public final class EncryptionManager {
 
     /// Check if the key needs rotation
     public func needsKeyRotation() -> Bool {
-        guard let timestampData = keychain.getData(forKey: Self.keyTimestampIdentifier),
+        let stored = keychain.read(forKey: Self.keyTimestampIdentifier)
+        // A keychain that cannot answer right now says nothing about the key's
+        // age: never rewrite the timestamp (that would postpone rotation).
+        if stored == .unavailable { return false }
+        guard case .found(let timestampData) = stored,
               timestampData.count == MemoryLayout<TimeInterval>.size else {
             // No timestamp means key was created before rotation was implemented
             // Set timestamp to now and don't rotate yet (give it a full rotation period)
@@ -204,13 +218,17 @@ public final class EncryptionManager {
 
     /// Internal method to perform key rotation
     private func performKeyRotation(reEncryptBlock: () throws -> Void) -> Bool {
-        // Store current key as previous key (for fallback decryption during sync)
-        if let currentKeyData = keychain.getData(forKey: KeychainManager.encryptionKeyIdentifier) {
-            keychain.setData(currentKeyData, forKey: Self.previousKeyIdentifier)
+        // Rotation only ever starts from a positively-read current key that
+        // has been safely copied to the previous-key slot. If the keychain is
+        // locked (cannot answer) or the backup write fails, replacing the
+        // current key would strand every existing ciphertext.
+        guard case .found(let currentKeyData) = keychain.read(forKey: KeychainManager.encryptionKeyIdentifier),
+              keychain.setData(currentKeyData, forKey: Self.previousKeyIdentifier) else {
+            return false
         }
 
-        // Generate new key
-        _ = generateNewKey()
+        // Generate new key (a failed write leaves the old key in place)
+        guard generateNewKey() != nil else { return false }
         #if DEBUG
         print("[EncryptionManager] Key rotation: generated new key")
         #endif
@@ -234,12 +252,10 @@ public final class EncryptionManager {
             print("[EncryptionManager] Key rotation: re-encryption failed: \(error)")
             #endif
             // Rollback: restore previous key as current key
-            if let previousKeyData = keychain.getData(forKey: Self.previousKeyIdentifier) {
-                keychain.setData(previousKeyData, forKey: KeychainManager.encryptionKeyIdentifier)
-                #if DEBUG
-                print("[EncryptionManager] Key rotation: rolled back to previous key")
-                #endif
-            }
+            keychain.setData(currentKeyData, forKey: KeychainManager.encryptionKeyIdentifier)
+            #if DEBUG
+            print("[EncryptionManager] Key rotation: rolled back to previous key")
+            #endif
             return false
         }
     }

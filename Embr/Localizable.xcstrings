@@ -5029,6 +5029,58 @@
         }
       }
     },
+    "Your debts can't be saved securely right now. Unlock your device and try again.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目前无法安全保存您的债务。请解锁设备后重试。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "現在、借金データを安全に保存できません。デバイスのロックを解除してからもう一度お試しください。"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Schulden können gerade nicht sicher gespeichert werden. Entsperre dein Gerät und versuche es erneut."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vos dettes ne peuvent pas être enregistrées en toute sécurité pour le moment. Déverrouillez votre appareil et réessayez."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ahora mismo no se pueden guardar tus deudas de forma segura. Desbloquea tu dispositivo e inténtalo de nuevo."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "지금은 부채 정보를 안전하게 저장할 수 없습니다. 기기 잠금을 해제한 후 다시 시도하세요."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível salvar suas dívidas com segurança agora. Desbloqueie o aparelho e tente novamente."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Al momento non è possibile salvare i tuoi debiti in modo sicuro. Sblocca il dispositivo e riprova."
+          }
+        }
+      }
+    },
     "That setting doesn't exist.": {
       "localizations": {
         "zh-Hans": {
