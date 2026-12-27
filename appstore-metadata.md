@@ -23,6 +23,9 @@ Download Embr today and start your journey to financial empowerment!
 
 Special Thank You to my best friend, Austin Buck who created the App Icons, and App Store Previews. He was also incredibly helpful in providing QA to this project and general design guidance.
 
+This uses Apple's Standard Terms of Use (EULA):
+https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+
 ## keywords
 debt snowball, debt payoff, planner, burn down, chart, forecast, private
 
@@ -36,7 +39,7 @@ https://wemiller.com/
 https://wemiller.com/privacy/
 
 ## whats_new
-Security: Embr now protects your encryption key more carefully. A locked or briefly unavailable keychain can no longer cause Embr to replace your key, which could have made data on your other devices unreadable.
+A small maintenance update. No new features or changes to how the app works.
 
 ## availability
 <!-- Store policy — applied by: rocket territories "Embr" --apply

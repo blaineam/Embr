@@ -2,6 +2,10 @@
 
 All notable changes to Embr are documented here.
 
+## [1.5.2] - 2026-12-24
+
+Maintenance release: no new features or changes to how the app works.
+
 ## [1.5.1] — 2026-12-09
 
 ### Security
