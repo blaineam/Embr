@@ -107,6 +107,7 @@ export default {
     //    project-wide keychain hazard: a nil read means LOCKED-or-unentitled, not
     //    absent.)
     unit: {
+      buildGroup: 'unit',   // one compile shared by unit, ui, ui-ipad (same scheme, platform, signing)
       type: 'xcodebuild-test',
       project: 'Embr.xcodeproj',
       scheme: 'Embr',
@@ -161,6 +162,7 @@ export default {
     //    nothing, and every dashboard assertion fails for a reason that has nothing
     //    to do with the code under test.
     ui: {
+      buildGroup: 'unit',   // one compile shared by unit, ui, ui-ipad (same scheme, platform, signing)
       type: 'xcodebuild-test',
       project: 'Embr.xcodeproj',
       scheme: 'Embr',
@@ -178,6 +180,7 @@ export default {
     //    chart + list in landscape, sheets as form sheets) and every flow at
     //    iPad size. Dedicated simulator for the same reason as `ui`.
     'ui-ipad': {
+      buildGroup: 'unit',   // one compile shared by unit, ui, ui-ipad (same scheme, platform, signing)
       type: 'xcodebuild-test',
       project: 'Embr.xcodeproj',
       scheme: 'Embr',
@@ -196,6 +199,7 @@ export default {
     //    hermetic --uitesting fixtures as the iOS UI tests. Dedicated watch
     //    simulator, shut down afterwards.
     'ui-watch': {
+      buildGroup: 'ui-watch',   // one compile shared by ui-watch, watch (same scheme, platform, signing)
       type: 'xcodebuild-test',
       project: 'Embr.xcodeproj',
       scheme: 'EmbrWatch',
@@ -219,6 +223,7 @@ export default {
     //    only guards (the build-7 "watch tracker has no snapshot store" bug).
     //    Signed for the same keychain reason as `unit`.
     watch: {
+      buildGroup: 'ui-watch',   // one compile shared by ui-watch, watch (same scheme, platform, signing)
       type: 'xcodebuild-test',
       project: 'Embr.xcodeproj',
       scheme: 'EmbrWatch',
