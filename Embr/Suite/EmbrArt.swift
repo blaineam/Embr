@@ -20,7 +20,7 @@ enum EmbrPalette {
     static let violet = Color(red: 0.56, green: 0.36, blue: 0.95)
     static let sky = Color(red: 0.25, green: 0.63, blue: 0.96)
 
-    static let confetti = [red, orange, pink, violet, sky]
+    static let confetti = [red, orange, pink, violet]
 }
 
 /// The opening scene: Embr's four cards, drifting apart in a warm glow.
@@ -231,36 +231,6 @@ enum SampleMoney {
         guard value > 0 else { return 0 }
         let step = pow(10, floor(log10(value)) - 1)
         return (value / step).rounded() * step
-    }
-}
-
-/// The apps in a bundle, as a wall of their icons. Pictures are in
-/// Assets.xcassets/SuiteIcons, named by bundle id; the wall draws each once.
-enum BundleIcons {
-    static let utilities = [
-        "com.blainemiller.Luma", "com.blaineam.kith", "com.wemiller.blade", "com.blainemiller.Sami", "com.blainemiller.ReSpace",
-        "com.blainemiller.Tom", "com.blainemiller.Blip", "com.blainemiller.SightQuick", "com.blainemiller.OwlPano",
-        "com.cenode.TechyOwlFlyer", "com.blaineam.Mi-Speaks", "com.wemiller.keystone", "com.blainemiller.Deepsi",
-        "com.blaineam.revela", "com.blainemiller.snapeye", "com.blainemiller.Monkr",
-    ]
-    static let games = [
-        "com.blainemiller.parlor", "com.blainemiller.zap", "com.wemiller.afterglow", "com.blainemiller.pinline",
-        "com.cenode.Tri-Add", "com.blainemiller.Tilebreak", "com.blainemiller.ridgeshot", "com.blainemiller.Kern",
-    ]
-    static let own = SuiteMembership.bundleID
-
-    /// Games and utilities in turn, so a small picture shows both.
-    static var everything: [String] {
-        (0..<max(games.count, utilities.count)).flatMap { index in
-            [games, utilities].compactMap { $0.indices.contains(index) ? $0[index] : nil }
-        }
-    }
-
-    static func imageName(_ id: String) -> String { "Icon.\(id)" }
-
-    @MainActor static func wall(_ ids: [String], colors: [Color]) -> SuiteIconWall {
-        func icon(_ id: String) -> SuiteAppIcon { SuiteAppIcon(id: id, image: Image(imageName(id))) }
-        return SuiteIconWall(own: icon(own), others: ids.map(icon), colors: colors)
     }
 }
 

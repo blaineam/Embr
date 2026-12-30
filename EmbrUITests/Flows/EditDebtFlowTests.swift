@@ -12,8 +12,7 @@ final class EditDebtFlowTests: EmbrUITestCase {
     private var creditCard: XCUIElement { dashboard.card(FixtureID.creditCard) }
 
     func testEditFromContextMenu_IsPrefilled_SaveUpdatesTheCard() {
-        dashboard.openContextMenu(on: creditCard)
-        app.buttons["Edit"].tap()
+        dashboard.chooseFromContextMenu("Edit", on: creditCard)
 
         XCTAssertTrue(form.waitUntilShown())
         XCTAssertEqual(form.nameField.value as? String, "Sample Credit Card")

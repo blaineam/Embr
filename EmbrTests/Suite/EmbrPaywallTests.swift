@@ -37,17 +37,17 @@ final class EmbrPaywallTests: XCTestCase {
         }
     }
 
-    /// No app icon twice in one picture, none missing, and each on the right wall.
+    /// Every app a bundle covers has a picture, and none is drawn twice.
     func testBundleIcons() throws {
         let catalog = try XCTUnwrap(SuiteMembership.catalog())
-        for id in BundleIcons.utilities + [BundleIcons.own] { XCTAssertEqual(catalog.family(of: id), .utility, id) }
-        for id in BundleIcons.games { XCTAssertEqual(catalog.family(of: id), .game, id) }
-        for wall in [BundleIcons.utilities, BundleIcons.everything] {
-            let all = wall + [BundleIcons.own]
-            XCTAssertEqual(SuiteIconLayout.unique(all).count, all.count)
-            for id in all { XCTAssertNotNil(UIImage(named: BundleIcons.imageName(id)), id) }
+        for tier in [SuiteTier.suite, .ultimate] {
+            let ids = PaywallBundles.ids(tier)
+            XCTAssertFalse(ids.isEmpty, "\(tier)")
+            XCTAssertEqual(SuiteIconLayout.unique(ids).count, ids.count, "\(tier)")
+            for id in ids { XCTAssertNotNil(UIImage(named: "SuiteIcon-\(id)"), id) }
         }
-        XCTAssertEqual(BundleIcons.everything.count, BundleIcons.utilities.count + BundleIcons.games.count)
+        for id in PaywallBundles.ids(.suite) { XCTAssertEqual(catalog.family(of: id), .utility, id) }
+        XCTAssertTrue(PaywallBundles.ids(.suite).contains(SuiteMembership.bundleID))
     }
 
     func testSampleAmountsAreOrdinaryInEachCurrency() {

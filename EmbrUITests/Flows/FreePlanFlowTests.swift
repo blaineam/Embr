@@ -72,8 +72,7 @@ final class FullFreePlanTests: FreePlanTestCase {
     }
 
     func testSchedulingAPaymentOpensThePlans() {
-        dashboard.openContextMenu(on: dashboard.card(FixtureID.creditCard))
-        app.buttons["Edit"].tap()
+        dashboard.chooseFromContextMenu("Edit", on: dashboard.card(FixtureID.creditCard))
         XCTAssertTrue(form.waitUntilShown())
         if !form.autoApplyToggle.isHittable { app.swipeUp() }
         // iOS nests the knob in the row; a tap on the row's text changes nothing.
@@ -177,7 +176,10 @@ final class BuyingPlusTests: FreePlanTestCase {
         XCTAssertTrue(app.staticTexts["SuiteRenewalLine"].waitForLabel("CONTAINS", "14.99", timeout: 30), "Embr Plus Yearly is preselected")
         picture("store-prices")
         for (id, price) in [("plus.monthly", "1.99"), ("plus.yearly", "14.99"), ("plus.lifetime", "39.99")] {
-            XCTAssertTrue(app.buttons["SuiteOffer.com.blaineam.Embr.\(id)"].waitForLabel("CONTAINS", "$\(price)"), id)
+            let offer = app.buttons["SuiteOffer.com.blaineam.Embr.\(id)"]
+            XCTAssertTrue(offer.waitForLabel("CONTAINS", "$\(price)"), id)
+            offer.tap()
+            picture("review-\(id)")
         }
         for (tier, plans) in [("suite", [("monthly", "14.99"), ("yearly", "119.99")]),
                               ("ultimate", [("monthly", "17.99"), ("yearly", "149.99"), ("lifetime", "499.99")])] {
@@ -185,6 +187,8 @@ final class BuyingPlusTests: FreePlanTestCase {
             for (period, price) in plans {
                 let offer = app.buttons["SuiteOffer.com.blaineam.Embr.suite.\(tier).\(period)"]
                 XCTAssertTrue(offer.waitForLabel("CONTAINS", "$\(price)"), "\(tier) \(period)")
+                offer.tap()
+                picture("review-suite.\(tier).\(period)")
             }
             picture("bundle-\(tier)")
             app.buttons["SuiteShowcaseBack"].tap()

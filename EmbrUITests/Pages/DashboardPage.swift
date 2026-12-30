@@ -75,10 +75,18 @@ final class DashboardPage {
         XCTAssertTrue(app.buttons["Details"].waitForExistence(timeout: 10), "context menu opened")
     }
 
+    /// Long-press the card and pick an item. On a slow simulator a tap made
+    /// while the menu is still animating in is lost and the menu stays open,
+    /// so an open menu gets the tap once more.
+    func chooseFromContextMenu(_ item: String, on card: XCUIElement) {
+        openContextMenu(on: card)
+        app.buttons[item].tap()
+        if !app.buttons["Details"].waitForNonExistence(timeout: 5) { app.buttons[item].tap() }
+    }
+
     /// Context menu → Update Balance → type → Save.
     func updateBalance(of card: XCUIElement, to amount: String) {
-        openContextMenu(on: card)
-        app.buttons["Update Balance"].tap()
+        chooseFromContextMenu("Update Balance", on: card)
         let alert = app.alerts.firstMatch
         XCTAssertTrue(alert.waitForExistence(timeout: 10), "update balance alert")
         let field = alert.textFields.firstMatch

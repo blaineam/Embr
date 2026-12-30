@@ -32,8 +32,7 @@ final class ContextMenuFlowTests: EmbrUITestCase {
 
     /// Both alerts name the debt, and Cancel changes nothing (one launch).
     func testUpdateBalanceAndDelete_Cancel_KeepTheDebt() {
-        dashboard.openContextMenu(on: creditCard)
-        app.buttons["Update Balance"].tap()
+        dashboard.chooseFromContextMenu("Update Balance", on: creditCard)
         XCTAssertTrue(alert.waitForExistence(timeout: 10))
         XCTAssertTrue(alert.staticTexts["Update Balance for Sample Credit Card"].exists)
         alert.textFields.firstMatch.typeText("10")
@@ -41,8 +40,7 @@ final class ContextMenuFlowTests: EmbrUITestCase {
         XCTAssertTrue(alert.waitForNonExistence(timeout: 10))
         XCTAssertEqual(dashboard.balance(of: creditCard).label, "Balance $2,500.00")
 
-        dashboard.openContextMenu(on: creditCard)
-        app.buttons["Delete Debt"].tap()
+        dashboard.chooseFromContextMenu("Delete Debt", on: creditCard)
         XCTAssertTrue(alert.waitForExistence(timeout: 10))
         XCTAssertTrue(alert.staticTexts["Delete Debt?"].exists)
         XCTAssertTrue(alert.staticTexts["Are you sure you want to delete Sample Credit Card"].exists)
@@ -54,8 +52,7 @@ final class ContextMenuFlowTests: EmbrUITestCase {
     }
 
     func testDelete_ConfirmRemovesTheCard() {
-        dashboard.openContextMenu(on: creditCard)
-        app.buttons["Delete Debt"].tap()
+        dashboard.chooseFromContextMenu("Delete Debt", on: creditCard)
         XCTAssertTrue(alert.waitForExistence(timeout: 10))
         alert.tapAlertButton("Delete")
 

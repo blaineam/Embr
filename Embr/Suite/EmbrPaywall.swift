@@ -16,11 +16,11 @@ import SwiftUI
 enum EmbrPaywall {
     /// Embr's red to rose, on a warm white by day and near black by night.
     static let light = SuiteTheme(background: ["#FFFDFC", "#FFF7F5"], surface: "#FFF2F1", surfaceStroke: "#EBCFCB",
-                                  accent: ["#E62F1F", "#D11337"], textPrimary: "#1A0A0C", textSecondary: "#6E5558",
+                                  accent: ["#D92B1C", "#D11337"], textPrimary: "#1A0A0C", textSecondary: "#6E5558",
                                   onAccent: "#FFFFFF", cornerRadius: 20, motion: motion, titleDesign: .standard)
     static let dark = SuiteTheme(background: ["#110507", "#1A070A"], surface: "#281010", surfaceStroke: "#4E2A2C",
                                  accent: ["#FF573D", "#F1273F"], textPrimary: "#FFFFFF", textSecondary: "#CDB6B6",
-                                 onAccent: "#FFFFFF", cornerRadius: 20, motion: motion, titleDesign: .standard)
+                                 onAccent: "#110507", cornerRadius: 20, motion: motion, titleDesign: .standard)
     static let style = SuiteShowcaseStyle(light: light, dark: dark)
 
     /// UI tests wait for the app to go idle, which moving art would prevent.
@@ -104,9 +104,9 @@ enum EmbrPaywall {
             bundlesTitle: String(localized: "Or unlock every app I make"),
             bundles: [
                 .init(tier: .suite, title: "Miller Suite", detail: String(localized: "Embr and every utility."),
-                      art: AnyViewBox(BundleIcons.wall(BundleIcons.utilities, colors: [EmbrPalette.sky, .blue]))),
+                      art: AnyViewBox(PaywallBundles.wall(.suite, own: SuiteMembership.bundleID, colors: [EmbrPalette.sky, .blue]))),
                 .init(tier: .ultimate, title: "Ultimate", detail: String(localized: "Every app and every game."),
-                      art: AnyViewBox(BundleIcons.wall(BundleIcons.everything, colors: [EmbrPalette.violet, EmbrPalette.pink]))),
+                      art: AnyViewBox(PaywallBundles.wall(.ultimate, own: SuiteMembership.bundleID, colors: [EmbrPalette.violet, EmbrPalette.pink]))),
             ],
             freeNote: freeLine,
             supportNote: String(localized: "Paid features are completely optional. This is one of more than 24 apps that one person makes as a hobby project, not as a full-time job. Your support funds new features and the fixes each new device and software update requires. If you find it useful, it is appreciated, and the app keeps working either way."),

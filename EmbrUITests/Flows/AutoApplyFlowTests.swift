@@ -21,8 +21,7 @@ final class AutoApplyFlowTests: EmbrUITestCase {
     }
 
     func testIncrease_SpentMore_KeepsTotalPaidOff() {
-        dashboard.openContextMenu(on: autoCard)
-        app.buttons["Update Balance"].tap()
+        dashboard.chooseFromContextMenu("Update Balance", on: autoCard)
         let alert = app.alerts.firstMatch
         XCTAssertTrue(alert.waitForExistence(timeout: 10))
         alert.textFields.firstMatch.typeText("800")
@@ -37,8 +36,7 @@ final class AutoApplyFlowTests: EmbrUITestCase {
     }
 
     func testIncrease_Correction_TakesBackProgress() {
-        dashboard.openContextMenu(on: autoCard)
-        app.buttons["Update Balance"].tap()
+        dashboard.chooseFromContextMenu("Update Balance", on: autoCard)
         let alert = app.alerts.firstMatch
         XCTAssertTrue(alert.waitForExistence(timeout: 10))
         alert.textFields.firstMatch.typeText("900")
@@ -70,8 +68,7 @@ final class AutoApplyOffByDefaultTests: EmbrUITestCase {
 
     func testToggleDefaultsOff_AndNoPromptForRegularDebts() {
         let card = dashboard.card(FixtureID.creditCard)
-        dashboard.openContextMenu(on: card)
-        app.buttons["Edit"].tap()
+        dashboard.chooseFromContextMenu("Edit", on: card)
         XCTAssertTrue(form.waitUntilShown())
         if !form.autoApplyToggle.isHittable { app.swipeUp() }
         XCTAssertTrue(form.autoApplyToggle.waitForExistence(timeout: 10))
