@@ -42,7 +42,10 @@ struct EmbrApp: App {
             // can't reference StoreKit/CoreSpotlight directly.)
             DebtTracker.significantActionHandler = {
                 AppStoreRatingManager.shared.incrementSignificantActionCount()
-                AppStoreRatingManager.shared.requestReviewIfAppropriate()
+                // Never within a week of the plans.
+                Task { @MainActor in
+                    if PlansOffer.center.mayAskForReview { AppStoreRatingManager.shared.requestReviewIfAppropriate() }
+                }
             }
             DebtTracker.dataDidChangeHandler = { debts in
                 DebtSpotlightIndexer.reindex(debts)

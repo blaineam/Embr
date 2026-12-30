@@ -76,6 +76,7 @@ struct PlusPresentations: ViewModifier {
         content
             .sheet(item: $moment) { moment in
                 EmbrPlansSheet(moment: moment, debtTracker: debtTracker)
+                    .onAppear { PlansOffer.center.plansOpened() }
             }
             .overlay(alignment: .bottom) {
                 if showsNote, let note = debtTracker.payoffNote {

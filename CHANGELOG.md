@@ -4,6 +4,8 @@ All notable changes to Embr are documented here.
 
 ## [1.6.0] - not released yet
 
+Embr Plus is offered once, after the first payment that brings a balance down, back on the dashboard. Later offers are at least 30 and 90 days apart, never near a review request, and never after a balance went up.
+
 Embr goes free, with Embr Plus. Rules, products and release order: docs/PLANS.md.
 
 ### Added

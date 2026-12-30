@@ -128,12 +128,15 @@ struct DebtDetailView: View {
                     // dialog raised in the same pass.
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { pendingIncrease = workingDebt }
                 } else {
+                    let before = workingDebt.balance
                     workingDebt.balance = min(workingDebt.startingBalance, entered)
                     if let reason = debtTracker.freePlanReason(toBlock: workingDebt) {
                         // After the alert is gone, as for the dialog above.
                         DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { plusMoment = PlusMoment(reason) }
                     } else {
                         debtTracker.save(workingDebt)
+                        // The offer itself waits until this sheet is closed.
+                        PlansOffer.balanceSaved(from: before, to: workingDebt.balance)
                     }
                 }
                 debtPayment = String(format: "%.2f", 0.0)

@@ -7,6 +7,7 @@
 
 import SwiftUI
 import MillerKit
+import MillerSuite
 import Charts
 
 struct ContentView: View {
@@ -219,6 +220,7 @@ struct ContentView: View {
                         debtPayment = String(format: "%.2f", 0.0)
                         return
                     }
+                    let before = debt.balance
                     let newBalance = min(debt.startingBalance, max(0, Double(debtPayment) ?? 0))
                     if newBalance > debt.balance {
                         debt.startingBalance = (newBalance - debt.balance) + debt.startingBalance
@@ -231,6 +233,8 @@ struct ContentView: View {
                         return
                     }
                     debtTracker.save(debt)
+                    PlansOffer.balanceSaved(from: before, to: newBalance)
+                    PlansOffer.backOnDashboard()
 
                 })
                 Button("Cancel", role: .cancel, action: {
@@ -275,7 +279,7 @@ struct ContentView: View {
                     
                 })
             .sheet(
-                item: $debtDetail, content: { debt in
+                item: $debtDetail, onDismiss: { PlansOffer.backOnDashboard() }, content: { debt in
 
                     DebtDetailView(debt: debt, debtTracker: debtTracker)
 
@@ -284,6 +288,7 @@ struct ContentView: View {
                 AboutView(debtTracker: debtTracker)
             }
             .modifier(PlusPresentations(moment: $plusMoment, debtTracker: debtTracker, showsNote: debtDetail == nil))
+            .suiteOffer(PlansOffer.center) { EmbrPlansSheet(moment: .browse, debtTracker: debtTracker) }
             .overlay(
                 Group {
                     if debtTracker.showCelebration, let message = debtTracker.celebrationMessage {
