@@ -71,6 +71,22 @@ enum EmbrPlus {
         source == nil || source == .subscription
     }
 
+    /// Whether a product would add nothing to what this person has, so it isn't
+    /// offered. A membership bought in another app counts too, which keeps
+    /// anyone from paying for the same thing twice.
+    static func has(_ productID: String, source: PlusSource?, owned: Set<String>) -> Bool {
+        if owned.contains(productID) { return true }
+        guard case .suite(let standing) = source, let product = SuiteProductID.parse(productID) else { return false }
+        // Bought here: Apple switches between monthly and yearly without charging twice.
+        if owned.contains(where: { SuiteProductID.parse($0)?.tier == product.tier }) { return false }
+        switch standing {
+        case .free: return false
+        case .suite: return product.tier == .suite
+        case .ultimate: return product.period != .lifetime
+        case .lifetime: return true
+        }
+    }
+
     /// Whether anything is left to buy.
     static func offersAnything(to source: PlusSource?) -> Bool {
         source != .suite(.lifetime)

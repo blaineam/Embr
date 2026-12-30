@@ -2,9 +2,9 @@
 //  EmbrPaywall.swift
 //  Embr
 //
-//  Embr's side of the plans screen: its colors, words and artwork. The layout
-//  is the Miller Suite's own (SuitePaywallView), so every app's plans screen
-//  gets better together. Prices always come from the App Store.
+//  Embr's side of the plans screen: its colors and words; EmbrArt.swift has the
+//  pictures. The layout is the Miller Suite's own (SuiteShowcaseView), so every
+//  app's plans screen gets better together. Prices always come from the App Store.
 //
 //  The words here are for people paying off debt. They encourage; they never
 //  frighten, hurry or shame.
@@ -14,27 +14,31 @@ import MillerSuite
 import SwiftUI
 
 enum EmbrPaywall {
-    /// Night going to ember, the colors of Embr's cards and App Store art.
-    /// On these grounds the text is 9:1 or better, the secondary text 6:1 and
-    /// the dark label on the button 6:1.
-    static let theme = SuiteTheme(
-        background: ["#12060C", "#3A0D14"],
-        surface: "#2A0D16",
-        surfaceStroke: "#5C2230",
-        accent: ["#FF4A3D", "#FF7A28"],
-        textPrimary: "#FFF4F0",
-        textSecondary: "#E0B4AC",
-        onAccent: "#1F0508",
-        cornerRadius: 20,
-        surfaceStyle: .solid)
+    /// Embr's red to rose, on a warm white by day and near black by night.
+    static let light = SuiteTheme(background: ["#FFFDFC", "#FFF7F5"], surface: "#FFF2F1", surfaceStroke: "#EBCFCB",
+                                  accent: ["#E62F1F", "#D11337"], textPrimary: "#1A0A0C", textSecondary: "#6E5558",
+                                  onAccent: "#FFFFFF", cornerRadius: 20, motion: motion, titleDesign: .standard)
+    static let dark = SuiteTheme(background: ["#110507", "#1A070A"], surface: "#281010", surfaceStroke: "#4E2A2C",
+                                 accent: ["#FF573D", "#F1273F"], textPrimary: "#FFFFFF", textSecondary: "#CDB6B6",
+                                 onAccent: "#FFFFFF", cornerRadius: 20, motion: motion, titleDesign: .standard)
+    static let style = SuiteShowcaseStyle(light: light, dark: dark)
+
+    /// UI tests wait for the app to go idle, which moving art would prevent.
+    private static var motion: SuiteTheme.Motion {
+        #if DEBUG
+        return TestingConfiguration.isUITesting ? .none : .full
+        #else
+        return .full
+        #endif
+    }
 
     static func headline(_ moment: PlusMoment) -> String {
         switch moment {
         case .browse: String(localized: "Every debt, all the way to zero")
         case .debtCount: String(localized: "Room for every debt")
         case .totalOwed: String(localized: "Wherever you're starting from")
-        case .schedule: String(localized: "Balances that keep up by themselves")
-        case .celebration: String(localized: "Celebrate every payoff")
+        case .schedule: String(localized: "Payments that log themselves")
+        case .celebration: String(localized: "A finish worth cheering")
         }
     }
 
@@ -60,137 +64,88 @@ enum EmbrPaywall {
             }
             return String(localized: "Everything you've entered stays. Embr Plus works with any total.")
         case .browse, .schedule, .celebration:
-            return String(localized: "Get Embr Plus, or have it included with Miller Suite or Ultimate.")
+            return String(localized: "Track them all, let payments log themselves, and cheer every finish.")
         }
     }
 
-    @MainActor static func content(_ moment: PlusMoment, source: PlusSource?) -> SuitePaywallContent {
-        let debts = SuitePaywallContent.Feature(
-            title: String(localized: "Every debt in one plan"),
-            detail: debtsDetail,
-            symbol: "creditcard.fill",
-            preview: AnyViewBox(PlusArt(.debts)))
-        let schedule = SuitePaywallContent.Feature(
-            title: String(localized: "Payments on schedule"),
-            detail: String(localized: "When a due date passes, Embr adds the interest and takes that payment off the balance for you. It only keeps count and never touches your bank."),
-            symbol: "calendar",
-            preview: AnyViewBox(PlusArt(.schedule)))
-        let celebration = SuitePaywallContent.Feature(
-            title: String(localized: "A real payoff celebration"),
-            detail: String(localized: "Bring a debt to zero and the whole screen lights up. You earned it."),
-            symbol: "sparkles",
-            preview: AnyViewBox(PlusArt(.celebration)))
-
-        // What brought them here comes first.
-        let features = switch moment {
-        case .browse, .debtCount, .totalOwed: [debts, schedule, celebration]
-        case .schedule: [schedule, debts, celebration]
-        case .celebration: [celebration, debts, schedule]
+    @MainActor static func content(_ moment: PlusMoment, source: PlusSource?, owned: Set<String>) -> SuiteShowcaseContent {
+        typealias Card = SuiteShowcaseContent.Card
+        func debts(_ height: CGFloat) -> Card {
+            Card(title: String(localized: "All of them in one place"),
+                 detail: String(localized: "As many debts as you have, whatever they add up to."),
+                 artHeight: height, art: AnyViewBox(DebtsScene()))
         }
-        return SuitePaywallContent(
+        func schedule(_ height: CGFloat) -> Card {
+            Card(title: String(localized: "Payments that log themselves"),
+                 detail: String(localized: "Set the day once. Embr keeps count, and never touches your bank."),
+                 artHeight: height, art: AnyViewBox(ScheduleScene()))
+        }
+        func celebration(_ height: CGFloat) -> Card {
+            Card(title: String(localized: "A finish worth cheering"),
+                 detail: String(localized: "Confetti for every debt you close."),
+                 artHeight: height, art: AnyViewBox(PayoffScene()))
+        }
+        // What brought them here comes first, and large.
+        let sections: [SuiteShowcaseContent.Section] = switch moment {
+        case .browse, .debtCount, .totalOwed: [.card(debts(290)), .pair(schedule(166), celebration(166))]
+        case .schedule: [.card(schedule(270)), .card(debts(290)), .card(celebration(210))]
+        case .celebration: [.card(celebration(230)), .card(debts(290)), .card(schedule(270))]
+        }
+        let yearlyIsTheirs = owned.contains(EmbrPlus.yearlyID)
+        return SuiteShowcaseContent(
             appName: "Embr",
             headline: headline(moment),
-            covers: covers(moment, source: source),
-            features: features,
-            hero: AnyViewBox(PlusArt(.hero)),
+            subheadline: covers(moment, source: source),
+            hero: AnyViewBox(EmbrHero()),
+            sections: sections,
+            // Someone on the yearly plan has only the lifetime left to gain.
+            featured: yearlyIsTheirs ? [EmbrPlus.lifetimeID] : EmbrPlus.subscriptionIDs + [EmbrPlus.lifetimeID],
+            preselected: yearlyIsTheirs ? EmbrPlus.lifetimeID : EmbrPlus.yearlyID,
+            bundlesTitle: String(localized: "Or unlock every app I make"),
+            bundles: [
+                .init(tier: .suite, title: "Miller Suite", detail: String(localized: "Embr and every utility."),
+                      art: AnyViewBox(BundleIcons.wall(BundleIcons.utilities, colors: [EmbrPalette.sky, .blue]))),
+                .init(tier: .ultimate, title: "Ultimate", detail: String(localized: "Every app and every game."),
+                      art: AnyViewBox(BundleIcons.wall(BundleIcons.everything, colors: [EmbrPalette.violet, EmbrPalette.pink]))),
+            ],
+            freeNote: freeLine,
             supportNote: String(localized: "Paid features are completely optional. This is one of more than 24 apps that one person makes as a hobby project, not as a full-time job. Your support funds new features and the fixes each new device and software update requires. If you find it useful, it is appreciated, and the app keeps working either way."),
             termsURL: EmbrPlus.termsURL,
             privacyURL: EmbrPlus.privacyURL)
     }
 
-    private static var debtsDetail: String {
+    /// What everyone gets, plan or not.
+    static var freeLine: String {
         if let limit = FreePlan.totalLimitText() {
-            return String(localized: "Cards, loans, all of them, whatever they add up to. Free tracks two, up to \(limit).")
+            return String(localized: "Free for everyone: two debts at a time, less than \(limit) in all.")
         }
-        return String(localized: "Cards, loans, all of them, whatever they add up to. Free tracks two.")
-    }
-}
-
-/// Embr's artwork: the cards from its icon, going up in sparks. The picture is
-/// still; the sparks drift over it unless the person prefers less motion.
-struct PlusArt: View {
-    enum Scene: String { case hero = "PlusHero", debts = "PlusDebts", schedule = "PlusSchedule", celebration = "PlusCelebration" }
-
-    private let scene: Scene
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    init(_ scene: Scene) { self.scene = scene }
-
-    var body: some View {
-        Color.clear
-            .overlay { Image(scene.rawValue).resizable().scaledToFill() }
-            .overlay { if !reduceMotion, !isStill { Sparks(count: scene == .hero ? 34 : 14) } }
-            .clipped()
-            .accessibilityHidden(true)
-    }
-
-    /// UI tests wait for the app to go idle, which moving sparks would prevent.
-    private var isStill: Bool {
-        #if DEBUG
-        return TestingConfiguration.isUITesting
-        #else
-        return false
-        #endif
-    }
-}
-
-/// Small embers rising and fading. Drawn in one canvas, at a gentle rate.
-private struct Sparks: View {
-    let count: Int
-
-    var body: some View {
-        TimelineView(.animation(minimumInterval: 1 / 30)) { timeline in
-            Canvas { context, size in
-                let now = timeline.date.timeIntervalSinceReferenceDate
-                for index in 0..<count {
-                    // Fixed per spark, so each keeps its own path without any stored state.
-                    let seed = Double(index)
-                    let lane = (seed * 0.618_034).truncatingRemainder(dividingBy: 1)
-                    let speed = 0.05 + 0.06 * (seed * 0.367).truncatingRemainder(dividingBy: 1)
-                    let life = (now * speed + lane * 7.3).truncatingRemainder(dividingBy: 1)
-                    let sway = sin(now * 0.9 + seed * 1.7) * 10
-                    let radius = 1.0 + 1.8 * (seed * 0.271).truncatingRemainder(dividingBy: 1)
-                    let center = CGPoint(x: lane * size.width + sway, y: size.height * (1.02 - life * 1.04))
-                    let glow = Path(ellipseIn: CGRect(x: center.x - radius * 2.4, y: center.y - radius * 2.4,
-                                                      width: radius * 4.8, height: radius * 4.8))
-                    let dot = Path(ellipseIn: CGRect(x: center.x - radius, y: center.y - radius, width: radius * 2, height: radius * 2))
-                    let fade = sin(life * .pi)
-                    context.fill(glow, with: .color(Color(red: 1, green: 0.36, blue: 0.2).opacity(0.22 * fade)))
-                    context.fill(dot, with: .color(Color(red: 1, green: 0.66, blue: 0.5).opacity(0.9 * fade)))
-                }
-            }
-        }
-        .allowsHitTesting(false)
+        return String(localized: "Free for everyone: two debts at a time.")
     }
 }
 
 /// The plans, as a sheet. Closes itself once something opens Embr Plus.
 struct EmbrPlansSheet: View {
-    let moment: PlusMoment
-    @ObservedObject var debtTracker: DebtTracker
+    @ObservedObject private var debtTracker: DebtTracker
     @State private var model: SuitePaywallModel
-    private let source: PlusSource?
+    @State private var store: SuiteModelShowcaseStore
+    private let content: SuiteShowcaseContent
     @Environment(\.dismiss) private var dismiss
 
     init(moment: PlusMoment, debtTracker: DebtTracker) {
-        self.moment = moment
         self.debtTracker = debtTracker
-        source = SuiteStore.shared.source
-        _model = State(initialValue: SuiteStore.shared.makePlans())
+        let suite = SuiteStore.shared
+        let model = suite.makePlans()
+        _model = State(initialValue: model)
+        _store = State(initialValue: SuiteModelShowcaseStore(model: model) { id, _ in
+            EmbrPlus.has(id, source: SuiteStore.shared.source, owned: SuiteStore.shared.owned)
+        })
+        content = EmbrPaywall.content(moment, source: suite.source, owned: suite.owned)
     }
 
     var body: some View {
-        SuitePaywallView(model: model, content: EmbrPaywall.content(moment, source: source), theme: EmbrPaywall.theme)
-            .task {
-                let wasOpen = debtTracker.access == .plus
-                model.onPurchased = {
-                    await SuiteStore.shared.refresh()
-                    if !wasOpen, debtTracker.access == .plus { dismiss() }
-                }
-            }
-            .onChange(of: model.plans.count) {
-                // If the App Store left the preselected plan out, pick one it did list.
-                if model.selectedPlan == nil { model.selected = model.plans.last?.id }
-            }
+        // A purchase closes the screen; so does a restore that opens Embr Plus.
+        SuiteShowcaseView(store: store, content: content, style: EmbrPaywall.style)
+            .onAppear { model.onPurchased = { await SuiteStore.shared.refresh() } }
+            .onChange(of: debtTracker.access) { if debtTracker.access == .plus { dismiss() } }
     }
 }

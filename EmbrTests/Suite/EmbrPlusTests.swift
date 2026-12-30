@@ -85,6 +85,24 @@ final class EmbrPlusTests: XCTestCase {
         XCTAssertTrue(EmbrPlus.offersAnything(to: .earlierBuyer))
     }
 
+    func testNobodyIsOfferedTheSameThingTwice() {
+        func id(_ tier: SuiteTier, _ period: SuitePeriod) -> String {
+            SuiteProductID(bundleID: "com.blaineam.Embr", tier: tier, period: period).string
+        }
+        XCTAssertTrue(EmbrPlus.has(EmbrPlus.monthlyID, source: .subscription, owned: [EmbrPlus.monthlyID]))
+        XCTAssertFalse(EmbrPlus.has(EmbrPlus.yearlyID, source: .subscription, owned: [EmbrPlus.monthlyID]))
+        XCTAssertFalse(EmbrPlus.has(id(.suite, .yearly), source: .earlierBuyer, owned: []))
+        // A Suite plan from another app: Ultimate is still something new.
+        XCTAssertTrue(EmbrPlus.has(id(.suite, .monthly), source: .suite(.suite), owned: []))
+        XCTAssertFalse(EmbrPlus.has(id(.ultimate, .yearly), source: .suite(.suite), owned: []))
+        XCTAssertTrue(EmbrPlus.has(id(.suite, .yearly), source: .suite(.ultimate), owned: []))
+        XCTAssertTrue(EmbrPlus.has(id(.ultimate, .monthly), source: .suite(.ultimate), owned: []))
+        XCTAssertFalse(EmbrPlus.has(id(.ultimate, .lifetime), source: .suite(.ultimate), owned: []))
+        XCTAssertTrue(EmbrPlus.has(id(.ultimate, .lifetime), source: .suite(.lifetime), owned: []))
+        // Bought in Embr itself: monthly can become yearly.
+        XCTAssertFalse(EmbrPlus.has(id(.suite, .yearly), source: .suite(.suite), owned: [id(.suite, .monthly)]))
+    }
+
     func testLimitsOpenTheMatchingScreen() {
         XCTAssertEqual(PlusMoment(.debtCount), .debtCount)
         XCTAssertEqual(PlusMoment(.totalOwed), .totalOwed)
@@ -104,6 +122,7 @@ final class EmbrPlusTests: XCTestCase {
     }
 
     func testThemeKeepsTheHouseColors() {
-        XCTAssertTrue(EmbrPaywall.theme.forbiddenColors.isEmpty)
+        XCTAssertTrue(EmbrPaywall.light.forbiddenColors.isEmpty)
+        XCTAssertTrue(EmbrPaywall.dark.forbiddenColors.isEmpty)
     }
 }

@@ -19,8 +19,7 @@ class FreePlanTestCase: EmbrUITestCase {
     func plansScreen(_ headline: String) -> XCUIElement { app.staticTexts[headline] }
 
     func closePlans(_ headline: String) {
-        // The screen's own close button; the debt form underneath has one with an identifier.
-        let close = app.buttons.matching(NSPredicate(format: "label == 'Close' AND identifier == ''")).firstMatch
+        let close = app.buttons["SuiteShowcaseClose"]
         XCTAssertTrue(close.waitForExistence(timeout: 10))
         close.tap()
         XCTAssertTrue(plansScreen(headline).waitForNonExistence(timeout: 10))
@@ -62,9 +61,9 @@ final class FullFreePlanTests: FreePlanTestCase {
         picture("payoff-note")
 
         app.buttons["payoff.celebrate"].tap()
-        XCTAssertTrue(plansScreen("Celebrate every payoff").waitForExistence(timeout: 15))
+        XCTAssertTrue(plansScreen("A finish worth cheering").waitForExistence(timeout: 15))
         picture("celebration")
-        closePlans("Celebrate every payoff")
+        closePlans("A finish worth cheering")
         app.buttons["payoff.close"].tap()
         XCTAssertTrue(title.waitForNonExistence(timeout: 10))
 
@@ -80,9 +79,9 @@ final class FullFreePlanTests: FreePlanTestCase {
         // iOS nests the knob in the row; a tap on the row's text changes nothing.
         let knob = form.autoApplyToggle.switches.firstMatch
         (knob.exists ? knob : form.autoApplyToggle).tap()
-        XCTAssertTrue(plansScreen("Balances that keep up by themselves").waitForExistence(timeout: 15))
+        XCTAssertTrue(plansScreen("Payments that log themselves").waitForExistence(timeout: 15))
         picture("schedule")
-        closePlans("Balances that keep up by themselves")
+        closePlans("Payments that log themselves")
         XCTAssertEqual(form.autoApplyToggle.value as? String, "0", "it only turns on with Plus")
     }
 
@@ -90,7 +89,7 @@ final class FullFreePlanTests: FreePlanTestCase {
         dashboard.aboutButton.tap()
         let line = app.anyElement("about.plan")
         XCTAssertTrue(line.waitForExistence(timeout: 10))
-        XCTAssertEqual(line.label, "Free plan: two debts at a time, up to $30,000 in all.")
+        XCTAssertEqual(line.label, "Free plan: two debts at a time, less than $30,000 in all.")
         app.anyElement("about.seePlans").tap()
         XCTAssertTrue(plansScreen("Every debt, all the way to zero").waitForExistence(timeout: 15))
         picture("browse")
@@ -125,7 +124,7 @@ final class PausedScheduleTests: FreePlanTestCase {
         XCTAssertTrue(app.staticTexts["autoApply.paused"].waitForExistence(timeout: 10))
         picture("schedule-paused")
         app.buttons["autoApply.resume"].tap()
-        XCTAssertTrue(plansScreen("Balances that keep up by themselves").waitForExistence(timeout: 15))
+        XCTAssertTrue(plansScreen("Payments that log themselves").waitForExistence(timeout: 15))
     }
 }
 
@@ -171,19 +170,26 @@ final class BuyingPlusTests: FreePlanTestCase {
         try super.tearDownWithError()
     }
 
-    private func text(containing part: String) -> XCUIElement {
-        app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", part)).firstMatch
-    }
-
     func testEveryPlanShowsItsPrice() {
         dashboard.aboutButton.tap()
         app.anyElement("about.seePlans").tap()
         XCTAssertTrue(plansScreen("Every debt, all the way to zero").waitForExistence(timeout: 15))
         XCTAssertTrue(app.staticTexts["SuiteRenewalLine"].waitForLabel("CONTAINS", "14.99", timeout: 30), "Embr Plus Yearly is preselected")
         picture("store-prices")
-        for price in ["1.99", "14.99", "39.99", "9.99", "79.99", "17.99", "149.99", "499.99"] {
-            for _ in 0..<6 where !text(containing: "$\(price)").exists { app.swipeUp(velocity: .slow) }
-            XCTAssertTrue(text(containing: "$\(price)").exists, price)
+        for (id, price) in [("plus.monthly", "1.99"), ("plus.yearly", "14.99"), ("plus.lifetime", "39.99")] {
+            XCTAssertTrue(app.buttons["SuiteOffer.com.blaineam.Embr.\(id)"].waitForLabel("CONTAINS", "$\(price)"), id)
+        }
+        for (tier, plans) in [("suite", [("monthly", "9.99"), ("yearly", "79.99")]),
+                              ("ultimate", [("monthly", "17.99"), ("yearly", "149.99"), ("lifetime", "499.99")])] {
+            let bundle = app.buttons["SuiteBundle.\(tier)"]
+            for _ in 0..<6 where !bundle.exists || !bundle.isHittable { app.swipeUp(velocity: .slow) }
+            bundle.tap()
+            for (period, price) in plans {
+                let offer = app.buttons["SuiteOffer.com.blaineam.Embr.suite.\(tier).\(period)"]
+                XCTAssertTrue(offer.waitForLabel("CONTAINS", "$\(price)"), "\(tier) \(period)")
+            }
+            picture("bundle-\(tier)")
+            app.buttons["SuiteShowcaseBack"].tap()
         }
     }
 
@@ -194,7 +200,7 @@ final class BuyingPlusTests: FreePlanTestCase {
         form.saveButton.tap()
         XCTAssertTrue(plansScreen("Wherever you're starting from").waitForExistence(timeout: 15))
         XCTAssertTrue(app.staticTexts["SuiteRenewalLine"].waitForLabel("CONTAINS", "14.99", timeout: 30))
-        app.buttons["Unlock"].tap()
+        app.buttons["SuiteShowcaseBuy"].tap()
 
         XCTAssertTrue(dashboard.card(named: "Truck").waitForExistence(timeout: 30), "bought, closed and saved in one go")
         XCTAssertFalse(app.anyElement("dashboard.addMore").exists)

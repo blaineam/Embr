@@ -35,10 +35,13 @@ before it was free.
 ## Where it lives
 
 `Shared/FreePlan.swift` the limits · `Embr/Suite/EmbrPlus.swift` products, earlier buyers, who has Plus ·
-`Embr/Suite/SuiteStore.swift` asks the App Store · `Embr/Suite/EmbrPaywall.swift` words, colors, art ·
+`Embr/Suite/SuiteStore.swift` asks the App Store · `Embr/Suite/EmbrPaywall.swift` words and colors ·
+`Embr/Suite/EmbrArt.swift` the pictures ·
 `Embr/Suite/PlusViews.swift` the places in the app that mention it · `Packages/MillerSuite` the shared
-plans screen and purchase code (copied by `scripts/sync-miller-suite.sh`, don't edit) ·
-`docs/plans-art` the script that draws the four pictures (`Assets.xcassets/Plus*`).
+plans screen (`SuiteShowcaseView`) and purchase code (copied by `scripts/sync-miller-suite.sh`, don't edit) ·
+`docs/plans-art/cards.html` draws the four cards (`Assets.xcassets/PlusCard1-4`) ·
+`Assets.xcassets/SuiteIcons` the other apps' icons, named by bundle id, for the two bundles. When an app
+joins the Suite, add its icon and its id in `BundleIcons`; no icon may appear twice in one picture.
 
 ## Release day, in this order
 

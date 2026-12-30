@@ -52,6 +52,8 @@ final class SuiteStore {
 
     /// Why Plus is open, for the About screen; nil when it isn't, or not yet known.
     private(set) var source: PlusSource?
+    /// The products bought in Embr that count right now.
+    private(set) var owned: Set<String> = []
 
     @ObservationIgnored private weak var tracker: DebtTracker?
     @ObservationIgnored private var updates: Task<Void, Never>?
@@ -81,11 +83,13 @@ final class SuiteStore {
         guard let tracker else { return }
         if let refreshing { await refreshing.value; return }
         let pass = Task {
+            let owned = await Self.currentPurchases()
             let standing = SuiteGate.standing(for: await SuiteMembership.access?.refresh())
-            let status = EmbrPlus.status(owned: await Self.owned(), standing: standing,
+            let status = EmbrPlus.status(owned: owned, standing: standing,
                                          earlier: await SuiteGrandfather.answer(cutoff: EmbrPlus.earlierBuyers),
                                          lastKnown: tracker.access)
             source = status.source
+            self.owned = owned
             tracker.apply(access: status.access)
         }
         refreshing = pass
@@ -96,7 +100,7 @@ final class SuiteStore {
     /// Embr's own purchases that count right now. StoreKit lists a
     /// subscription here through Apple's billing grace too, so its end date
     /// isn't checked again.
-    private static func owned() async -> Set<String> {
+    private static func currentPurchases() async -> Set<String> {
         var ids: Set<String> = []
         for await result in StoreKit.Transaction.currentEntitlements {
             if case .verified(let transaction) = result, transaction.revocationDate == nil { ids.insert(transaction.productID) }
@@ -108,11 +112,9 @@ final class SuiteStore {
     /// the Suite alone once Embr itself has nothing left to sell them.
     func makePlans() -> SuitePaywallModel {
         let own = EmbrPlus.offersOwnPlans(to: source)
-        let model = SuitePaywallModel(bundleID: SuiteMembership.bundleID, family: .utility,
-                                      lifetimeProductID: own ? EmbrPlus.lifetimeID : nil,
-                                      ownSubscriptionIDs: own ? EmbrPlus.subscriptionIDs : [],
-                                      ownName: EmbrPlus.name)
-        if own { model.selected = EmbrPlus.yearlyID }
-        return model
+        return SuitePaywallModel(bundleID: SuiteMembership.bundleID, family: .utility,
+                                 lifetimeProductID: own ? EmbrPlus.lifetimeID : nil,
+                                 ownSubscriptionIDs: own ? EmbrPlus.subscriptionIDs : [],
+                                 ownName: EmbrPlus.name)
     }
 }

@@ -28,7 +28,7 @@
 #   - Shared/EmbrTheme.swift (Ember Glow widget palette/background — pure
 #     SwiftUI view styling, same rationale as the other view bodies; the
 #     deep-link logic in Shared/DeepLink.swift IS gated)
-#   - Embr/Suite/EmbrPaywall.swift, PlusViews.swift (view bodies) and
+#   - Embr/Suite/EmbrPaywall.swift, EmbrArt.swift, PlusViews.swift (views) and
 #     SuiteStore.swift (StoreKit, keychain and CloudKit I/O); the rules are in
 #     EmbrPlus.swift, SuiteGate.swift and Shared/FreePlan.swift, which ARE gated
 #   - Packages/MillerSuite/ (vendored copy; its tests run in its own repo)
@@ -168,7 +168,7 @@ EXCLUDE = [
     "*/Embr/Testing/*", "*/Shared/Testing/*",
     "*/Embr/Intents/EmbrAppShortcuts.swift",
     "*/Shared/EmbrTheme.swift",
-    "*/Embr/Suite/EmbrPaywall.swift", "*/Embr/Suite/PlusViews.swift", "*/Embr/Suite/SuiteStore.swift",
+    "*/Embr/Suite/EmbrPaywall.swift", "*/Embr/Suite/EmbrArt.swift", "*/Embr/Suite/PlusViews.swift", "*/Embr/Suite/SuiteStore.swift",
     "*/Packages/MillerSuite/*",
     "*/DerivedSources/*", "*GeneratedAssetSymbols*",
 ]

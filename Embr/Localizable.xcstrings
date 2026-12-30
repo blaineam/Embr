@@ -11332,162 +11332,6 @@
         }
       }
     },
-    "A real payoff celebration": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "真正的还清庆祝"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "完済をしっかりお祝い"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Eine echte Feier zum Abschluss"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Une vraie fête à chaque dette remboursée"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Una celebración de verdad"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "제대로 된 상환 축하"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Uma comemoração de verdade"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Una vera festa a debito saldato"
-          }
-        }
-      }
-    },
-    "Bring a debt to zero and the whole screen lights up. You earned it.": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "把一笔债务还到零，整个屏幕都会亮起来。这是你应得的。"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "残高がゼロになると、画面いっぱいに花火が広がります。あなたの努力の証です。"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bring eine Schuld auf null und der ganze Bildschirm leuchtet auf. Das hast du dir verdient."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ramenez une dette à zéro et tout l'écran s'illumine. Vous l'avez mérité."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lleva una deuda a cero y toda la pantalla se ilumina. Te lo has ganado."
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "부채를 0으로 만들면 화면 전체가 빛납니다. 충분히 자격이 있어요."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zere uma dívida e a tela inteira se ilumina. Você merece."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Porta un debito a zero e tutto lo schermo si illumina. Te lo sei meritato."
-          }
-        }
-      }
-    },
-    "Celebrate every payoff": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "庆祝每一次还清"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "完済のたびにお祝いを"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Feiere jede abbezahlte Schuld"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fêtez chaque dette remboursée"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Celebra cada deuda saldada"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "상환할 때마다 축하하세요"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Comemore cada dívida quitada"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Festeggia ogni debito saldato"
-          }
-        }
-      }
-    },
     "Every debt, all the way to zero": {
       "localizations": {
         "zh-Hans": {
@@ -11536,58 +11380,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ogni debito, fino a zero"
-          }
-        }
-      }
-    },
-    "Every debt in one plan": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "所有债务，一个计划"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "すべての負債をひとつの計画に"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Alle Schulden in einem Plan"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Toutes vos dettes dans un seul plan"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Todas tus deudas en un solo plan"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "모든 부채를 하나의 계획으로"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Todas as dívidas em um só plano"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tutti i debiti in un unico piano"
           }
         }
       }
@@ -11692,266 +11484,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Da qualunque punto tu parta"
-          }
-        }
-      }
-    },
-    "Balances that keep up by themselves": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "余额自动保持最新"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "残高がひとりでに最新に"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Salden, die von selbst aktuell bleiben"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Des soldes qui se mettent à jour tout seuls"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Saldos que se actualizan solos"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "스스로 최신 상태를 유지하는 잔액"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Saldos que se atualizam sozinhos"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Saldi che si aggiornano da soli"
-          }
-        }
-      }
-    },
-    "Payments on schedule": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "按计划记录还款"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "予定どおりに支払いを反映"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zahlungen nach Plan"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Des paiements au bon moment"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pagos según lo previsto"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "일정에 맞춘 납부 반영"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pagamentos na data certa"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pagamenti alla data giusta"
-          }
-        }
-      }
-    },
-    "When a due date passes, Embr adds the interest and takes that payment off the balance for you. It only keeps count and never touches your bank.": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "到期日过后，Embr 会自动加上利息并从余额中扣除这笔还款。它只负责记账，绝不会接触你的银行账户。"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "支払期日が過ぎると、Embrが利息を加え、その支払いを残高から差し引きます。記録するだけで、銀行口座には一切触れません。"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sobald ein Fälligkeitsdatum verstrichen ist, rechnet Embr die Zinsen dazu und zieht die Zahlung vom Saldo ab. Embr zählt nur mit und greift nie auf deine Bank zu."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lorsqu'une échéance passe, Embr ajoute les intérêts et déduit ce paiement du solde pour vous. L'app ne fait que tenir les comptes et ne touche jamais à votre banque."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cuando pasa una fecha de vencimiento, Embr suma los intereses y descuenta ese pago del saldo por ti. Solo lleva la cuenta y nunca toca tu banco."
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "납부일이 지나면 Embr가 이자를 더하고 해당 납부액을 잔액에서 빼 줍니다. 기록만 할 뿐 은행 계좌에는 절대 손대지 않습니다."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quando uma data de vencimento passa, o Embr soma os juros e desconta o pagamento do saldo para você. Ele só faz as contas e nunca mexe no seu banco."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quando una scadenza passa, Embr aggiunge gli interessi e scala il pagamento dal saldo per te. Tiene solo il conto e non tocca mai la tua banca."
-          }
-        }
-      }
-    },
-    "Cards, loans, all of them, whatever they add up to. Free tracks two, up to %@.": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "信用卡、贷款，全部都行，总额不限。免费版可跟踪两笔，总额不超过 %@。"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "カードもローンも、合計がいくらでもすべて記録。無料版は2件、合計%@までです。"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Karten, Kredite, einfach alle, egal wie hoch die Summe ist. Kostenlos sind zwei, bis zu %@."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cartes, prêts, toutes vos dettes, quel que soit le total. La version gratuite en suit deux, jusqu'à %@."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tarjetas, préstamos, todas, sumen lo que sumen. La versión gratuita sigue dos, hasta %@."
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "카드든 대출이든, 합계가 얼마든 모두 관리하세요. 무료 버전은 두 건, 합계 %@까지입니다."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cartões, empréstimos, todas elas, seja qual for o total. A versão grátis acompanha duas, até %@."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Carte, prestiti, tutti quanti, qualunque sia il totale. La versione gratuita ne segue due, fino a %@."
-          }
-        }
-      }
-    },
-    "Cards, loans, all of them, whatever they add up to. Free tracks two.": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "信用卡、贷款，全部都行，总额不限。免费版可跟踪两笔。"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "カードもローンも、合計がいくらでもすべて記録。無料版は2件までです。"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Karten, Kredite, einfach alle, egal wie hoch die Summe ist. Kostenlos sind zwei."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cartes, prêts, toutes vos dettes, quel que soit le total. La version gratuite en suit deux."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tarjetas, préstamos, todas, sumen lo que sumen. La versión gratuita sigue dos."
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "카드든 대출이든, 합계가 얼마든 모두 관리하세요. 무료 버전은 두 건까지입니다."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cartões, empréstimos, todas elas, seja qual for o total. A versão grátis acompanha duas."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Carte, prestiti, tutti quanti, qualunque sia il totale. La versione gratuita ne segue due."
           }
         }
       }
@@ -12212,58 +11744,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tutto ciò che è qui resta e continua a funzionare. Embr Plus ti fa aggiungere altro."
-          }
-        }
-      }
-    },
-    "Get Embr Plus, or have it included with Miller Suite or Ultimate.": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "获取 Embr Plus，或通过 Miller Suite 或 Ultimate 一并享有。"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Embr Plusだけでも、Miller SuiteやUltimateに含まれる形でも利用できます。"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hol dir Embr Plus einzeln oder als Teil von Miller Suite oder Ultimate."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Prenez Embr Plus seul, ou inclus dans Miller Suite ou Ultimate."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Consigue Embr Plus, o tenlo incluido en Miller Suite o Ultimate."
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Embr Plus만 이용하거나 Miller Suite 또는 Ultimate에 포함된 혜택으로 이용하세요."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Assine o Embr Plus ou tenha-o incluído no Miller Suite ou no Ultimate."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Scegli Embr Plus da solo, oppure incluso in Miller Suite o Ultimate."
           }
         }
       }
@@ -12632,58 +12112,6 @@
         }
       }
     },
-    "Free plan: two debts at a time, up to %@ in all.": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "免费版：一次两笔债务，总额不超过 %@。"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "無料プラン：負債2件まで、合計%@まで。"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kostenloser Plan: zwei Schulden gleichzeitig, insgesamt bis zu %@."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Formule gratuite : deux dettes à la fois, jusqu'à %@ au total."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Plan gratuito: dos deudas a la vez, hasta %@ en total."
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "무료 플랜: 한 번에 부채 두 건, 합계 %@까지."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Plano grátis: duas dívidas por vez, até %@ no total."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Piano gratuito: due debiti alla volta, fino a %@ in tutto."
-          }
-        }
-      }
-    },
     "Free plan: two debts at a time.": {
       "localizations": {
         "zh-Hans": {
@@ -12992,6 +12420,890 @@
           "stringUnit": {
             "state": "translated",
             "value": "Riprendi con Embr Plus"
+          }
+        }
+      }
+    },
+    "Track them all, let payments log themselves, and cheer every finish.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "跟踪每一笔，让还款自动记录，为每一次还清喝彩。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すべて記録して、支払いは自動で反映。完済のたびにお祝いを。"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Behalte alle im Blick, lass Zahlungen sich selbst eintragen und feiere jeden Abschluss."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suivez-les toutes, laissez les paiements s'enregistrer seuls et fêtez chaque dernier versement."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Síguelas todas, deja que los pagos se anoten solos y celebra cada final."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모두 관리하고, 납부는 자동으로 기록하고, 다 갚을 때마다 축하하세요."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acompanhe todas, deixe os pagamentos se registrarem sozinhos e comemore cada quitação."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seguili tutti, lascia che i pagamenti si registrino da soli e festeggia ogni traguardo."
+          }
+        }
+      }
+    },
+    "All of them in one place": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全部集中在一处"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すべてをひとつの場所に"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle an einem Ort"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toutes au même endroit"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todas en un solo lugar"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모두 한곳에"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todas em um só lugar"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tutti in un unico posto"
+          }
+        }
+      }
+    },
+    "As many debts as you have, whatever they add up to.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不限笔数，也不限总额。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "件数も合計額も制限なし。"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "So viele Schulden, wie du hast, egal wie hoch die Summe ist."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autant de dettes que vous en avez, quel que soit le total."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todas las deudas que tengas, sumen lo que sumen."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "몇 건이든, 합계가 얼마든 괜찮아요."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quantas dívidas você tiver, seja qual for o total."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tutti i debiti che hai, qualunque sia il totale."
+          }
+        }
+      }
+    },
+    "Payments that log themselves": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "还款自动记录"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ひとりでに記録される支払い"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zahlungen, die sich selbst eintragen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Des paiements qui s'enregistrent tout seuls"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pagos que se anotan solos"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "스스로 기록되는 납부"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pagamentos que se registram sozinhos"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pagamenti che si registrano da soli"
+          }
+        }
+      }
+    },
+    "Set the day once. Embr keeps count, and never touches your bank.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "只需设定一次日期。Embr 只负责记账，绝不会接触你的银行账户。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "日にちを一度決めるだけ。Embrが記録し、銀行口座には一切触れません。"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einmal den Tag festlegen. Embr zählt mit und greift nie auf deine Bank zu."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisissez le jour une seule fois. Embr tient les comptes et ne touche jamais à votre banque."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elige el día una vez. Embr lleva la cuenta y nunca toca tu banco."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "날짜를 한 번만 정하세요. Embr는 기록만 하며 은행 계좌에는 절대 손대지 않습니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Defina o dia uma vez. O Embr faz as contas e nunca mexe no seu banco."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Imposta il giorno una volta. Embr tiene il conto e non tocca mai la tua banca."
+          }
+        }
+      }
+    },
+    "A finish worth cheering": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "值得喝彩的终点"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "お祝いしたくなるゴール"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Abschluss zum Feiern"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une fin qui se fête"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un final digno de celebrar"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "축하할 만한 마무리"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um final que merece festa"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un traguardo da festeggiare"
+          }
+        }
+      }
+    },
+    "Confetti for every debt you close.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每还清一笔，都有彩纸庆祝。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完済するたびに紙吹雪が舞います。"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Konfetti für jede abbezahlte Schuld."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Des confettis pour chaque dette remboursée."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confeti por cada deuda que saldes."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "부채를 다 갚을 때마다 색종이가 날려요."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confete para cada dívida quitada."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coriandoli per ogni debito saldato."
+          }
+        }
+      }
+    },
+    "Or unlock every app I make": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "或解锁我制作的所有 App"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "または、私が作るすべてのアプリを"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oder schalte alle meine Apps frei"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ou débloquez toutes mes apps"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O desbloquea todas mis apps"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "또는 제가 만드는 모든 앱 잠금 해제"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ou libere todos os meus apps"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oppure sblocca tutte le mie app"
+          }
+        }
+      }
+    },
+    "Embr and every utility.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Embr 和所有实用工具。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Embrとすべてのユーティリティ。"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Embr und alle Dienstprogramme."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Embr et tous les utilitaires."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Embr y todas las utilidades."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Embr와 모든 유틸리티."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Embr e todos os utilitários."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Embr e tutte le utility."
+          }
+        }
+      }
+    },
+    "Every app and every game.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "所有 App 和所有游戏。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すべてのアプリとすべてのゲーム。"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle Apps und alle Spiele."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toutes les apps et tous les jeux."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todas las apps y todos los juegos."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모든 앱과 모든 게임."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todos os apps e todos os jogos."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tutte le app e tutti i giochi."
+          }
+        }
+      }
+    },
+    "Free for everyone: two debts at a time, less than %@ in all.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "人人免费：一次两笔债务，总额低于 %@。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "どなたも無料：負債2件まで、合計%@未満。"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Für alle kostenlos: zwei Schulden gleichzeitig, insgesamt weniger als %@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gratuit pour tous : deux dettes à la fois, moins de %@ au total."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gratis para todos: dos deudas a la vez, menos de %@ en total."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "누구나 무료: 한 번에 부채 두 건, 합계 %@ 미만."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grátis para todos: duas dívidas por vez, menos de %@ no total."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gratis per tutti: due debiti alla volta, meno di %@ in tutto."
+          }
+        }
+      }
+    },
+    "Free for everyone: two debts at a time.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "人人免费：一次两笔债务。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "どなたも無料：負債2件まで。"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Für alle kostenlos: zwei Schulden gleichzeitig."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gratuit pour tous : deux dettes à la fois."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gratis para todos: dos deudas a la vez."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "누구나 무료: 한 번에 부채 두 건."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grátis para todos: duas dívidas por vez."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gratis per tutti: due debiti alla volta."
+          }
+        }
+      }
+    },
+    "Free plan: two debts at a time, less than %@ in all.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "免费版：一次两笔债务，总额低于 %@。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無料プラン：負債2件まで、合計%@未満。"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kostenloser Plan: zwei Schulden gleichzeitig, insgesamt weniger als %@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Formule gratuite : deux dettes à la fois, moins de %@ au total."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plan gratuito: dos deudas a la vez, menos de %@ en total."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "무료 플랜: 한 번에 부채 두 건, 합계 %@ 미만."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plano grátis: duas dívidas por vez, menos de %@ no total."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Piano gratuito: due debiti alla volta, meno di %@ in tutto."
+          }
+        }
+      }
+    },
+    "Home repair": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "房屋维修"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "住宅の修理"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hausreparatur"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Travaux maison"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arreglos de casa"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "집수리"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reforma da casa"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lavori in casa"
+          }
+        }
+      }
+    },
+    "Student loan": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "助学贷款"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "奨学金"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Studienkredit"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prêt étudiant"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Préstamo estudiantil"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "학자금 대출"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crédito estudantil"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prestito studentesco"
+          }
+        }
+      }
+    },
+    "Car loan": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "汽车贷款"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自動車ローン"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autokredit"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crédit auto"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Préstamo del coche"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "자동차 대출"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Financiamento do carro"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prestito auto"
+          }
+        }
+      }
+    },
+    "Rewards card": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "积分信用卡"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ポイントカード"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bonuskarte"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carte à points"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tarjeta de puntos"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "포인트 카드"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cartão de pontos"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carta a punti"
           }
         }
       }

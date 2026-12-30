@@ -9,6 +9,12 @@
 import MillerSuite
 import SwiftUI
 
+/// Marks a feature that comes with Embr Plus.
+private struct PlusBadge: View {
+    @Environment(\.colorScheme) private var scheme
+    var body: some View { SuitePlusBadge(theme: scheme == .dark ? EmbrPaywall.dark : EmbrPaywall.light) }
+}
+
 /// The last row of the debt list on a full free plan.
 struct AddMoreDebtsCard: View {
     let reason: FreePlan.Reason
@@ -26,7 +32,7 @@ struct AddMoreDebtsCard: View {
                 VStack(alignment: .leading, spacing: 3) {
                     HStack(spacing: 8) {
                         Text("Add another debt").font(.headline).foregroundStyle(.primary)
-                        SuitePlusBadge(theme: EmbrPaywall.theme)
+                        PlusBadge()
                     }
                     explanation
                         .font(.caption)
@@ -135,7 +141,7 @@ struct AutoApplySection: View {
             })) {
                 HStack(spacing: 8) {
                     Text("Auto-apply Payments")
-                    if !access.isOpen { SuitePlusBadge(theme: EmbrPaywall.theme) }
+                    if !access.isOpen { PlusBadge() }
                 }
             }
             .accessibilityIdentifier("form.autoApply")
@@ -218,7 +224,7 @@ struct PlanSection: View {
 
     private var freeStatus: String {
         if let limit = FreePlan.totalLimitText() {
-            return String(localized: "Free plan: two debts at a time, up to \(limit) in all.")
+            return String(localized: "Free plan: two debts at a time, less than \(limit) in all.")
         }
         return String(localized: "Free plan: two debts at a time.")
     }

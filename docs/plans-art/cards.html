@@ -1,0 +1,22 @@
+<!doctype html><meta charset="utf-8"><title>Embr's cards for the plans screen</title>
+<!-- Draws the four cards of the plans screen's opening scene (Assets.xcassets/PlusCard1-4), on the icon's own angle.
+     Open in a browser: each canvas is one card. draw(n, canvas, wordmark) is all there is. -->
+<script>
+const X=[0.773,0.590],Y=[-0.675,0.675],W=317,H=200,S=2.6,T=11,PAD=6;   // the icon's axes and card shape
+const SIZE=[Math.ceil((X[0]*W-Y[0]*H)*S+2*PAD),Math.ceil((X[1]*W+Y[1]*H+T)*S+2*PAD)];
+const COLORS=[['#FF6A60','#F03028','#E3121C','#8E0A10'],['#FF9550','#FB6A2C','#F25A1C','#A33208'],['#FF7DA6','#F0487E','#DE2F68','#8E143F'],['#B98BFF','#8E5CF2','#7A45E0','#4A2596']];
+function draw(n,cv,mark){
+  cv.width=SIZE[0];cv.height=SIZE[1];const c=cv.getContext('2d'),[a,b,d,edge]=COLORS[n-1];
+  const at=z=>c.setTransform(X[0]*S,X[1]*S,Y[0]*S,Y[1]*S,PAD-Y[0]*H*S,PAD+z*S);
+  const shape=(i=0)=>{c.beginPath();c.roundRect(i,i,W-2*i,H-2*i,27-i)};
+  for(let z=T;z>0;z-=.4){at(z);c.fillStyle=edge;shape();c.fill()}
+  at(0);let g=c.createLinearGradient(0,0,W,H);g.addColorStop(0,a);g.addColorStop(.55,b);g.addColorStop(1,d);c.fillStyle=g;shape();c.fill();
+  c.save();shape();c.clip();g=c.createLinearGradient(0,0,W*.7,H*1.2);g.addColorStop(0,'rgba(255,255,255,.22)');g.addColorStop(.5,'rgba(255,255,255,.04)');g.addColorStop(.505,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(0,0,W,H);c.restore();
+  g=c.createLinearGradient(0,0,W,H);g.addColorStop(0,'rgba(255,255,255,.75)');g.addColorStop(1,'rgba(255,255,255,.25)');c.strokeStyle=g;c.lineWidth=1.5;shape(.8);c.stroke();
+  if(n!==1)return;
+  c.save();c.translate(34,H-80);g=c.createLinearGradient(0,0,46,36);g.addColorStop(0,'#FAF7F8');g.addColorStop(1,'#B4AEB4');c.fillStyle=g;c.beginPath();c.roundRect(0,0,46,36,8);c.fill();
+  c.strokeStyle='rgba(80,70,80,.6)';c.lineWidth=1.7;c.stroke();c.beginPath();for(const x of [15,31]){c.moveTo(x,0);c.lineTo(x,36)}for(const y of [12,24]){c.moveTo(0,y);c.lineTo(15,y);c.moveTo(31,y);c.lineTo(46,y)}c.stroke();c.restore();
+  if(mark){const w=108,h=w*mark.height/mark.width,o=document.createElement('canvas');o.width=mark.width;o.height=mark.height;const q=o.getContext('2d');q.drawImage(mark,0,0);q.globalCompositeOperation='source-in';q.fillStyle='rgba(255,240,236,.95)';q.fillRect(0,0,o.width,o.height);c.imageSmoothingQuality='high';c.drawImage(o,W-w-26,H-h-22,w,h)}
+}
+if(typeof window!=='undefined'&&!window.quiet){const m=new Image();m.src='../../Embr/Assets.xcassets/logo.imageset/embr name.png';m.onload=()=>{for(const n of [1,2,3,4]){const v=document.body.appendChild(document.createElement('canvas'));draw(n,v,m)}}}
+</script>
