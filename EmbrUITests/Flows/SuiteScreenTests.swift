@@ -34,8 +34,8 @@ final class SuiteScreenTests: XCTestCase {
         entry.tap()
 
         let plans = [
-            ("suite.plan.suite.monthly", "9.99"),
-            ("suite.plan.suite.yearly", "79.99"),
+            ("suite.plan.suite.monthly", "14.99"),
+            ("suite.plan.suite.yearly", "119.99"),
             ("suite.plan.ultimate.monthly", "17.99"),
             ("suite.plan.ultimate.yearly", "149.99"),
             ("suite.plan.ultimate.lifetime", "499.99"),
