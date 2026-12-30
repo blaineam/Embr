@@ -208,4 +208,39 @@ final class BuyingPlusTests: FreePlanTestCase {
         XCTAssertTrue(app.anyElement("about.plan").waitForLabel("CONTAINS", "Embr Plus is active", timeout: 15))
         picture("about-plus")
     }
+
+    /// Every bundle plan really buys and opens Embr Plus, and stays after a relaunch.
+    private func buyBundle(_ tier: String, _ period: String, says line: String) {
+        dashboard.aboutButton.tap()
+        app.anyElement("about.seePlans").tap()
+        XCTAssertTrue(app.staticTexts["SuiteRenewalLine"].waitForLabel("CONTAINS", "14.99", timeout: 30))
+        let bundle = app.buttons["SuiteBundle.\(tier)"]
+        for _ in 0..<6 where !bundle.exists || !bundle.isHittable { app.swipeUp(velocity: .slow) }
+        bundle.tap()
+        app.buttons["SuiteOffer.com.blaineam.Embr.suite.\(tier).\(period)"].tap()
+        app.buttons["SuiteShowcaseBuy"].tap()
+        XCTAssertTrue(app.anyElement("about.plan").waitForLabel("CONTAINS", line, timeout: 30), "\(tier) \(period)")
+        app.terminate()
+        app.launch()
+        dashboard.aboutButton.tap()
+        XCTAssertTrue(app.anyElement("about.plan").waitForLabel("CONTAINS", line, timeout: 30), "\(tier) \(period) after a relaunch")
+    }
+
+    func testBuyingSuiteMonthly() { buyBundle("suite", "monthly", says: "Your Miller Suite membership is active") }
+    func testBuyingSuiteYearly() { buyBundle("suite", "yearly", says: "Your Miller Suite membership is active") }
+    func testBuyingUltimateMonthly() { buyBundle("ultimate", "monthly", says: "Your Ultimate membership is active") }
+    func testBuyingUltimateYearly() { buyBundle("ultimate", "yearly", says: "Your Ultimate membership is active") }
+    func testBuyingUltimateLifetime() { buyBundle("ultimate", "lifetime", says: "Ultimate Lifetime is yours") }
+
+    private func buyPlus(_ plan: String, says line: String) {
+        dashboard.aboutButton.tap()
+        app.anyElement("about.seePlans").tap()
+        XCTAssertTrue(app.staticTexts["SuiteRenewalLine"].waitForLabel("CONTAINS", "14.99", timeout: 30))
+        app.buttons["SuiteOffer.com.blaineam.Embr.plus.\(plan)"].tap()
+        app.buttons["SuiteShowcaseBuy"].tap()
+        XCTAssertTrue(app.anyElement("about.plan").waitForLabel("CONTAINS", line, timeout: 30), plan)
+    }
+
+    func testBuyingPlusMonthly() { buyPlus("monthly", says: "Embr Plus is active") }
+    func testBuyingPlusLifetime() { buyPlus("lifetime", says: "Embr Plus Lifetime is yours") }
 }

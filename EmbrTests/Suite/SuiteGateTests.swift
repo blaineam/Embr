@@ -30,6 +30,18 @@ final class SuiteGateTests: XCTestCase {
         XCTAssertEqual(SuiteGate.standing(for: entitlement(.playerWon, .monthly), now: now), .free)
     }
 
+    func testWhatWasBoughtInEmbrCountsWithoutTheSharedRecord() {
+        func id(_ tier: SuiteTier, _ period: SuitePeriod) -> String {
+            SuiteProductID(bundleID: SuiteMembership.bundleID, tier: tier, period: period).string
+        }
+        XCTAssertEqual(SuiteGate.standing(owned: []), .free)
+        XCTAssertEqual(SuiteGate.standing(owned: [EmbrPlus.lifetimeID]), .free, "Embr's own plans aren't the Suite")
+        XCTAssertEqual(SuiteGate.standing(owned: [id(.suite, .monthly)]), .suite)
+        XCTAssertEqual(SuiteGate.standing(owned: [id(.suite, .monthly), id(.ultimate, .yearly)]), .ultimate)
+        XCTAssertEqual(SuiteGate.standing(owned: [id(.ultimate, .lifetime), id(.suite, .yearly)]), .lifetime)
+        XCTAssertEqual(SuiteGate.best([.suite, .free]), .suite)
+    }
+
     func testBundledRegistrySellsFiveProducts() throws {
         let catalog = try XCTUnwrap(SuiteMembership.catalog())
         XCTAssertEqual(catalog.family(of: SuiteMembership.bundleID), .utility)

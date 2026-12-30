@@ -84,7 +84,8 @@ final class SuiteStore {
         if let refreshing { await refreshing.value; return }
         let pass = Task {
             let owned = await Self.currentPurchases()
-            let standing = SuiteGate.standing(for: await SuiteMembership.access?.refresh())
+            let standing = SuiteGate.best([SuiteGate.standing(for: await SuiteMembership.access?.refresh()),
+                                           SuiteGate.standing(owned: owned)])
             let status = EmbrPlus.status(owned: owned, standing: standing,
                                          earlier: await SuiteGrandfather.answer(cutoff: EmbrPlus.earlierBuyers),
                                          lastKnown: tracker.access)
