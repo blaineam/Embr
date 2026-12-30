@@ -26,6 +26,8 @@ Embr で家計の主導権を握りましょう。返済計画づくりのため
 
 App Icon と App Store プレビューを制作してくれた親友の Austin Buck に、心より感謝します。QA への協力やデザイン全般のアドバイスでも、多大な力を貸してくれました。
 
+利用規約: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+
 ## keywords
 債務スノーボール,借金返済,繰り上げ返済,ローン計算,家計簿,返済計画,返済シミュレーション,グラフ,予測
 

@@ -25,6 +25,8 @@ Scarica Embr oggi stesso e inizia il tuo percorso verso l'indipendenza finanziar
 
 Un ringraziamento speciale al mio migliore amico, Austin Buck, che ha creato le icone dell'app e le anteprime per l'App Store. Il suo contributo è stato preziosissimo anche per il QA del progetto e per la consulenza generale sul design.
 
+Condizioni d’uso: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+
 ## keywords
 piano debiti,estinzione debiti,rimborso,pianificatore,grafico,previsione,privato
 

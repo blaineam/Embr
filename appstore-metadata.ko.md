@@ -25,6 +25,8 @@ Embr - 부채를 태워 없애다
 
 앱 아이콘과 App Store 미리보기를 만들어 준 저의 가장 친한 친구 Austin Buck에게 특별한 감사를 전합니다. QA와 전반적인 디자인 조언에도 큰 도움을 주었습니다.
 
+이용 약관: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+
 ## keywords
 부채 스노우볼,부채상환,빚청산,상환계획,대출상환,가계부,자산관리,절약,저축,그래프,예측
 

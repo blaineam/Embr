@@ -23,6 +23,8 @@ Download Embr today and start your journey to financial empowerment!
 
 Special Thank You to my best friend, Austin Buck who created the App Icons, and App Store Previews. He was also incredibly helpful in providing QA to this project and general design guidance.
 
+Terms of Use: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+
 ## keywords
 debt snowball, debt payoff, planner, burn down, chart, forecast, private
 

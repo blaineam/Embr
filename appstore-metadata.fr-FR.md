@@ -25,6 +25,8 @@ Téléchargez Embr dès aujourd'hui et prenez enfin les rênes de vos finances !
 
 Un grand merci à mon meilleur ami, Austin Buck, qui a créé les icônes de l'app et les aperçus App Store. Il a également apporté une aide précieuse en matière de contrôle qualité et de conseils de design tout au long du projet.
 
+Conditions d’utilisation : https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+
 ## keywords
 boule de neige,remboursement dettes,budget,dettes,échéancier,prévision,graphique,privé
 

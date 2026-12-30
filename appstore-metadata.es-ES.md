@@ -25,6 +25,8 @@ Con el plan «Pago adicional» puedes priorizar tus deudas teniendo en cuenta lo
 
 Un agradecimiento especial a mi mejor amigo, Austin Buck, que creó los iconos de la app y las vistas previas para la App Store. También fue de enorme ayuda con el control de calidad de este proyecto y con la orientación general de diseño.
 
+Términos de uso: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+
 ## keywords
 bola de nieve deudas,pagar deudas,planificador,gráfico,previsión,privado
 

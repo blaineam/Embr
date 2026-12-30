@@ -30,6 +30,8 @@ Lade Embr noch heute und starte in ein selbstbestimmtes Finanzleben!
 
 Ein besonderer Dank geht an meinen besten Freund Austin Buck, der die App-Icons und die App Store Previews gestaltet hat. Er war außerdem eine enorme Hilfe beim Testen dieses Projekts und hat mich mit wertvollen Design-Tipps unterstützt.
 
+Nutzungsbedingungen: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+
 ## keywords
 Schuldenplaner,Schulden tilgen,Tilgungsplan,Schuldenabbau,Budget,Prognose,Diagramm,Finanzplaner
 

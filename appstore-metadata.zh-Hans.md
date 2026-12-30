@@ -30,6 +30,8 @@ Embr 深谙真实的理财需求，其算法已经会计师验证，确保准确
 
 特别鸣谢我最好的朋友 Austin Buck，他制作了应用图标与 App Store 预览，并为本项目提供了极大帮助的质量测试与整体设计指导。
 
+使用条款：https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+
 ## keywords
 债务雪球,还债计划,负债管理,债务规划,还款计划,记账,预算,理财,债务追踪,提前还款
 

@@ -25,6 +25,8 @@ Baixe o Embr hoje mesmo e comece sua jornada rumo à independência financeira!
 
 Um agradecimento especial ao meu melhor amigo, Austin Buck, que criou os ícones do app e as prévias da App Store. Ele também ajudou muito com o QA deste projeto e com orientações gerais de design.
 
+Termos de Uso: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+
 ## keywords
 bola de neve,quitar dívidas,pagar dívida,planejador,gráfico,previsão,orçamento,juros
 
