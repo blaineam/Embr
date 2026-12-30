@@ -77,15 +77,18 @@ public struct SuiteShowcaseView: View {
 
     /// Phones, and narrow windows: the page scrolls behind the buy panel.
     private func tall(_ h: CGFloat, top: CGFloat) -> some View {
-        page(hero: min(470, max(260, h * (h < 700 ? 0.42 : 0.5))) + top, side: 20, bundles: true, inlineTiles: roomy)
-            .safeAreaInset(edge: .bottom, spacing: 0) { panel(short: roomy) }
+        // Large text, or fairly large text on a small phone: the panel would cover the page, so most of it moves into the page.
+        let short = roomy || (h < 700 && typeSize >= .xxLarge)
+        let share: CGFloat = short ? 0.3 : h < 700 ? 0.42 : 0.5
+        return page(hero: min(470, max(short ? 200 : 260, h * share)) + top, top: top, side: 20, bundles: true, inline: short)
+            .safeAreaInset(edge: .bottom, spacing: 0) { panel(short: short) }
             .overlay(alignment: .topTrailing) { closeButton.padding(.trailing, 14).padding(.top, 8) }
     }
 
     /// iPad, Mac, Apple TV and a phone on its side: the pictures on the left, everything about buying on the right.
     private func wide(_ w: CGFloat, _ h: CGFloat, top: CGFloat) -> some View {
         HStack(spacing: 0) {
-            page(hero: min(520, max(200, h * 0.58)) + top, side: w >= 900 ? 32 : 22, bundles: false, inlineTiles: false)
+            page(hero: min(520, max(200, h * 0.58)) + top, top: top, side: w >= 900 ? 32 : 22, bundles: false, inline: false)
             Rectangle().fill(line).frame(width: 1).ignoresSafeArea()
             sidebar.frame(width: min(404, w * 0.46)).background { Color(suiteHex: theme.background.last ?? "#000000").ignoresSafeArea() }
         }
@@ -93,11 +96,11 @@ public struct SuiteShowcaseView: View {
 
     // MARK: The page
 
-    private func page(hero height: CGFloat, side: CGFloat, bundles: Bool, inlineTiles: Bool) -> some View {
+    private func page(hero height: CGFloat, top: CGFloat, side: CGFloat, bundles: Bool, inline: Bool) -> some View {
         ScrollView {
             VStack(spacing: 18) {
                 header(height)
-                if inlineTiles { VStack(spacing: 10) { ForEach(tiles) { tile($0, row: true) }; message }.padding(.horizontal, side) }
+                if inline { VStack(spacing: 10) { ForEach(tiles) { tile($0, row: true) }; message; termsLine }.padding(.horizontal, side) }
                 if let pick = content.freePick { freePickNote(pick).padding(.horizontal, side) }
                 ForEach(Array(content.sections.enumerated()), id: \.offset) { _, s in section(s, side: side).modifier(Reveal(on: moves)) }
                 if bundles, !shownBundles.isEmpty { bundleCards.padding(.horizontal, side).modifier(Reveal(on: moves)) }
@@ -106,15 +109,20 @@ public struct SuiteShowcaseView: View {
                     Text(content.supportNote).font(words(.caption)).foregroundStyle(soft).accessibilityIdentifier(SuiteCopy.accessibilityID)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, side)
+                if inline { links.padding(.horizontal, side) }
             }
             .padding(.bottom, 26)
         }
-        .scrollIndicators(.hidden)
+        .scrollIndicators(.never)
         .ignoresSafeArea(edges: .top)
         .overlay(alignment: .top) {
-            // The clock stays readable once pictures pass under it.
-            LinearGradient(colors: [ground, ground.opacity(0)], startPoint: .center, endPoint: .bottom).frame(height: 24).background(alignment: .bottom) { ground.frame(height: 200).offset(y: -12) }
-                .ignoresSafeArea(edges: .top).frame(height: 1, alignment: .top).opacity(scrolled ? 1 : 0).allowsHitTesting(false)
+            // The clock stays readable once pictures pass under it. It fills the height, so that ignoring the safe area moves it up behind the clock.
+            VStack(spacing: 0) {
+                ground.frame(height: top)
+                LinearGradient(colors: [ground, ground.opacity(0)], startPoint: .top, endPoint: .bottom).frame(height: 14)
+                Spacer(minLength: 0)
+            }
+            .ignoresSafeArea(edges: .top).opacity(scrolled && top > 0 ? 1 : 0).allowsHitTesting(false).accessibilityHidden(true)
         }
         .accessibilityIdentifier("SuiteShowcasePage")
     }
@@ -151,7 +159,7 @@ public struct SuiteShowcaseView: View {
                     HStack(alignment: .top, spacing: 12) { ForEach(packs) { packButton($0, aspect: aspect).frame(width: roomy ? width * 1.35 : width) } }
                         .scrollTargetLayout().padding(.vertical, 4)
                 }
-                .contentMargins(.horizontal, side, for: .scrollContent).scrollTargetBehavior(.viewAligned).scrollIndicators(.hidden)
+                .contentMargins(.horizontal, side, for: .scrollContent).scrollTargetBehavior(.viewAligned).scrollIndicators(.never)
             }
         case .grid(let t, let d, let packs, let aspect):
             VStack(alignment: .leading, spacing: 12) {
@@ -315,7 +323,8 @@ public struct SuiteShowcaseView: View {
 
     // MARK: Buying
 
-    /// Phone. `short` leaves the tiles to the page when the text is very large, so the panel never covers it.
+    /// Phone. When the text is very large, `short` keeps only the button here, with its price, and leaves the rest to the page, right under the
+    /// headline: a panel with everything in it would cover the page.
     private func panel(short: Bool) -> some View {
         VStack(spacing: 10) {
             bundleHeader
@@ -325,10 +334,9 @@ public struct SuiteShowcaseView: View {
             }
             buyButton
             freePickButton
-            termsLine
-            links
+            if !short { termsLine; links }
         }
-        .padding(.horizontal, 16).padding(.top, 10).padding(.bottom, 6)
+        .padding(.horizontal, 16).padding(.top, 10).padding(.bottom, 2)
         .frame(maxWidth: 640).frame(maxWidth: .infinity)
         .background {
             ground.ignoresSafeArea()
@@ -358,7 +366,7 @@ public struct SuiteShowcaseView: View {
                 }
                 .padding(.horizontal, 24).padding(.vertical, 6)
             }
-            .scrollIndicators(.hidden)
+            .scrollIndicators(.never)
             VStack(spacing: 11) { buyButton; freePickButton; termsLine; links }.padding(.horizontal, 24).padding(.top, 12).padding(.bottom, 16)
         }
     }
@@ -384,9 +392,14 @@ public struct SuiteShowcaseView: View {
             Group {
                 if row {
                     HStack(spacing: 12) {
-                        VStack(alignment: .leading, spacing: 2) { Text(o.name).font(title(17, .headline)); Text(small).font(words(.footnote)).foregroundStyle(on ? ink : soft) }
+                        let price = Text(o.displayPrice).font(title(20, .title3)).lineLimit(1).minimumScaleFactor(0.5)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(o.name).font(title(17, .headline))
+                            if roomy { price }
+                            Text(small).font(words(.footnote)).foregroundStyle(on ? ink : soft)
+                        }
                         Spacer(minLength: 8)
-                        Text(o.displayPrice).font(title(20, .title3))
+                        if !roomy { price }
                         Image(systemName: on ? "checkmark.circle.fill" : "circle").font(.title3).foregroundStyle(on ? AnyShapeStyle(accent) : AnyShapeStyle(soft))
                     }
                     .padding(.horizontal, 16).padding(.vertical, 13)
@@ -472,26 +485,37 @@ public struct SuiteShowcaseView: View {
 
     private var links: some View {
         ViewThatFits(in: .horizontal) {
-            HStack(spacing: 0) { linkItems(spread: true) }
-            VStack(spacing: 6) { linkItems(spread: false) }
+            HStack(spacing: 0) { restoreLink; Spacer(minLength: 0); redeemLink; legalLinks }
+            VStack(spacing: 0) {
+                HStack(spacing: 0) { restoreLink; redeemLink }
+                HStack(spacing: 0) { termsLink; privacyLink }
+            }
+            VStack(spacing: 0) { restoreLink; redeemLink; termsLink; privacyLink }
         }
         .font(words(.caption, .medium)).foregroundStyle(ink).tint(ink).buttonStyle(.plain)
     }
 
-    @ViewBuilder private func linkItems(spread: Bool) -> some View {
-        let pad: CGFloat = spread ? 9 : 0
-        Button(SuiteShowcaseCopy.text("restore")) { Task { await store.restore(); settle() } }.disabled(store.busy).lineLimit(1).padding(.horizontal, pad).frame(minHeight: 28)
+    private var restoreLink: some View {
+        Button { Task { await store.restore(); settle() } } label: { linkLabel("restore") }.disabled(store.busy)
             .accessibilityLabel(SuiteShowcaseCopy.text("restoreLong")).accessibilityIdentifier("SuiteShowcaseRestore")
+    }
+    @ViewBuilder private var redeemLink: some View {
         #if canImport(StoreKit) && (os(iOS) || os(macOS) || os(visionOS))
         if SuiteOfferCode.isSupported {
-            if spread { Spacer(minLength: 0) }
-            Button(SuiteShowcaseCopy.text("redeem")) { Task { await SuiteOfferCode.present() } }.lineLimit(1).padding(.horizontal, pad).frame(minHeight: 28).accessibilityIdentifier("SuiteRedeemOfferCode")
+            Button { Task { await SuiteOfferCode.present() } } label: { linkLabel("redeem") }.accessibilityIdentifier("SuiteRedeemOfferCode")
         }
         #endif
-        if spread { Spacer(minLength: 0) }
-        Link(SuiteShowcaseCopy.text("terms"), destination: content.termsURL).lineLimit(1).padding(.horizontal, pad).frame(minHeight: 28).accessibilityLabel(SuiteShowcaseCopy.text("termsLong"))
-        if spread { Spacer(minLength: 0) }
-        Link(SuiteShowcaseCopy.text("privacy"), destination: content.privacyURL).lineLimit(1).padding(.horizontal, pad).frame(minHeight: 28).accessibilityLabel(SuiteShowcaseCopy.text("privacyLong"))
+    }
+    @ViewBuilder private var legalLinks: some View { Spacer(minLength: 0); termsLink; Spacer(minLength: 0); privacyLink }
+    private var termsLink: some View {
+        Link(destination: content.termsURL) { linkLabel("terms") }.accessibilityLabel(SuiteShowcaseCopy.text("termsLong")).accessibilityIdentifier("SuiteShowcaseTerms")
+    }
+    private var privacyLink: some View {
+        Link(destination: content.privacyURL) { linkLabel("privacy") }.accessibilityLabel(SuiteShowcaseCopy.text("privacyLong")).accessibilityIdentifier("SuiteShowcasePrivacy")
+    }
+    /// The whole space around the word can be tapped, not only its letters.
+    private func linkLabel(_ key: String) -> some View {
+        Text(SuiteShowcaseCopy.text(key)).lineLimit(1).padding(.horizontal, 5).frame(minHeight: 36).contentShape(Rectangle())
     }
 
     @ViewBuilder private var freeNote: some View {

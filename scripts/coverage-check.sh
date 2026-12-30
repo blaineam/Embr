@@ -32,6 +32,7 @@
 #     SuiteStore.swift (StoreKit, keychain and CloudKit I/O); the rules are in
 #     EmbrPlus.swift, SuiteGate.swift and Shared/FreePlan.swift, which ARE gated
 #   - Packages/MillerSuite/ (vendored copy; its tests run in its own repo)
+#   - SourcePackages/checkouts/MillerKit/ (downloaded package; not Embr's code)
 #   - generated code (*/DerivedSources/*, *GeneratedAssetSymbols*)
 #
 # Skips cleanly (exit 0) when no iOS simulator runtime is available, so an
@@ -170,6 +171,7 @@ EXCLUDE = [
     "*/Shared/EmbrTheme.swift",
     "*/Embr/Suite/EmbrPaywall.swift", "*/Embr/Suite/EmbrArt.swift", "*/Embr/Suite/PlusViews.swift", "*/Embr/Suite/SuiteStore.swift",
     "*/Packages/MillerSuite/*",
+    "*/SourcePackages/checkouts/MillerKit/*",
     "*/DerivedSources/*", "*GeneratedAssetSymbols*",
 ]
 files = {}
