@@ -15,6 +15,7 @@ public struct SuiteShowcaseView: View {
     @State private var choice = SuiteShowcaseSelection()
     @State private var scrolled = false
     @State private var boughtCount = 0
+    @State private var claiming: String?
     @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var scheme
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -97,6 +98,7 @@ public struct SuiteShowcaseView: View {
             VStack(spacing: 18) {
                 header(height)
                 if inlineTiles { VStack(spacing: 10) { ForEach(tiles) { tile($0, row: true) }; message }.padding(.horizontal, side) }
+                if let pick = content.freePick { freePickNote(pick).padding(.horizontal, side) }
                 ForEach(Array(content.sections.enumerated()), id: \.offset) { _, s in section(s, side: side).modifier(Reveal(on: moves)) }
                 if bundles, !shownBundles.isEmpty { bundleCards.padding(.horizontal, side).modifier(Reveal(on: moves)) }
                 VStack(alignment: .leading, spacing: 14) {
@@ -263,13 +265,22 @@ public struct SuiteShowcaseView: View {
         .fixedSize(horizontal: false, vertical: true)
     }
 
+    /// Under Ultimate only: how much less it is than the two smaller bundles, when this app sells all three.
+    @ViewBuilder private func together(_ b: SuiteShowcaseContent.Bundle) -> some View {
+        if b.tier == .ultimate, let percent = SuiteShowcaseCopy.savedTogether(store.offers),
+           let games = content.bundles.first(where: { $0.tier == .playerWon })?.title, let utilities = content.bundles.first(where: { $0.tier == .suite })?.title {
+            Text(SuiteShowcaseCopy.text("apart", games, utilities, percent)).font(words(.caption, .semibold)).padding(.top, 2)
+        }
+    }
+
     private func bundleCard(_ b: SuiteShowcaseContent.Bundle) -> some View {
-        Button { open(b.tier) } label: {
+        Button { seePlans(b.tier) } label: {
             VStack(alignment: .leading, spacing: 0) {
                 b.art.make().frame(maxWidth: .infinity).frame(height: 128).clipped().accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(b.title).font(title(17, .headline))
                     Text(b.detail).font(words(.caption)).foregroundStyle(soft)
+                    together(b)
                     Spacer(minLength: 6)
                     Text(SuiteShowcaseCopy.text("seePlans")).font(words(.footnote, .semibold)).underline()
                 }
@@ -283,12 +294,13 @@ public struct SuiteShowcaseView: View {
     }
 
     private func bundleRow(_ b: SuiteShowcaseContent.Bundle) -> some View {
-        Button { open(b.tier) } label: {
+        Button { seePlans(b.tier) } label: {
             HStack(spacing: 12) {
                 b.art.make().frame(width: 92).frame(maxHeight: .infinity).clipped().accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(b.title).font(words(.subheadline, .semibold))
                     Text(b.detail).font(words(.caption)).foregroundStyle(soft)
+                    together(b)
                 }
                 .multilineTextAlignment(.leading).padding(.vertical, 12)
                 Spacer(minLength: 0)
@@ -312,6 +324,7 @@ public struct SuiteShowcaseView: View {
                 message
             }
             buyButton
+            freePickButton
             termsLine
             links
         }
@@ -346,7 +359,7 @@ public struct SuiteShowcaseView: View {
                 .padding(.horizontal, 24).padding(.vertical, 6)
             }
             .scrollIndicators(.hidden)
-            VStack(spacing: 11) { buyButton; termsLine; links }.padding(.horizontal, 24).padding(.top, 12).padding(.bottom, 16)
+            VStack(spacing: 11) { buyButton; freePickButton; termsLine; links }.padding(.horizontal, 24).padding(.top, 12).padding(.bottom, 16)
         }
     }
 
@@ -416,6 +429,31 @@ public struct SuiteShowcaseView: View {
         .accessibilityIdentifier("SuiteShowcaseBuy")
     }
 
+    // MARK: The free pick
+
+    private func freePickNote(_ pick: SuiteShowcaseContent.FreePick) -> some View {
+        Label { Text(pick.note).foregroundStyle(ink) } icon: { Image(systemName: "gift.fill").foregroundStyle(tint) }
+            .font(words(.subheadline, .semibold)).padding(14).frame(maxWidth: .infinity, alignment: .leading)
+            .background(card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .overlay { RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(line, lineWidth: 1) }
+            .accessibilityElement(children: .combine).accessibilityIdentifier("SuiteShowcaseFreePickNote")
+    }
+
+    @ViewBuilder private var freePickButton: some View {
+        if let pick = content.freePick, let id = current?.id, pick.productIDs.contains(id) {
+            Button { claiming = id } label: {
+                Text(pick.button(id)).font(words(.subheadline, .semibold)).lineLimit(2).multilineTextAlignment(.center).foregroundStyle(ink)
+                    .padding(.horizontal, 12).frame(maxWidth: .infinity, minHeight: 44)
+                    .overlay { RoundedRectangle(cornerRadius: 15, style: .continuous).strokeBorder(ink.opacity(0.35), lineWidth: 1.5) }
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(PressStyle(on: moves)).disabled(store.busy).accessibilityIdentifier("SuiteShowcaseFreePick")
+            .confirmationDialog(pick.button(id), isPresented: Binding(get: { claiming != nil }, set: { if !$0 { claiming = nil } }), titleVisibility: .visible) {
+                Button(pick.button(id)) { if let c = claiming { pick.claim(c); boughtCount += 1 }; claiming = nil }.accessibilityIdentifier("SuiteShowcaseFreePickConfirm")
+            } message: { Text(pick.confirmation) }
+        }
+    }
+
     private var buyTitle: String {
         if let current { return SuiteShowcaseCopy.button(current) }
         return !store.offers.isEmpty && store.offers.allSatisfy(\.owned) ? SuiteShowcaseCopy.text("allYours") : " "
@@ -477,7 +515,7 @@ public struct SuiteShowcaseView: View {
 
     private func change(_ act: () -> Void) { if moves { withAnimation(.spring(duration: 0.35, bounce: 0.2)) { act() } } else { act() } }
     private func pick(_ id: String) { change { choice.pick(id, offers: store.offers) } }
-    private func open(_ tier: SuiteTier) { change { choice.show(bundle: tier, offers: store.offers) } }
+    private func seePlans(_ tier: SuiteTier) { change { choice.show(bundle: tier, offers: store.offers) } }
 }
 
 private struct Scrolled: PreferenceKey {

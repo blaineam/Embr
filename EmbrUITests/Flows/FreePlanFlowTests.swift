@@ -179,11 +179,9 @@ final class BuyingPlusTests: FreePlanTestCase {
         for (id, price) in [("plus.monthly", "1.99"), ("plus.yearly", "14.99"), ("plus.lifetime", "39.99")] {
             XCTAssertTrue(app.buttons["SuiteOffer.com.blaineam.Embr.\(id)"].waitForLabel("CONTAINS", "$\(price)"), id)
         }
-        for (tier, plans) in [("suite", [("monthly", "9.99"), ("yearly", "79.99")]),
+        for (tier, plans) in [("suite", [("monthly", "14.99"), ("yearly", "119.99")]),
                               ("ultimate", [("monthly", "17.99"), ("yearly", "149.99"), ("lifetime", "499.99")])] {
-            let bundle = app.buttons["SuiteBundle.\(tier)"]
-            for _ in 0..<6 where !bundle.exists || !bundle.isHittable { app.swipeUp(velocity: .slow) }
-            bundle.tap()
+            openBundle(tier)
             for (period, price) in plans {
                 let offer = app.buttons["SuiteOffer.com.blaineam.Embr.suite.\(tier).\(period)"]
                 XCTAssertTrue(offer.waitForLabel("CONTAINS", "$\(price)"), "\(tier) \(period)")
@@ -214,9 +212,7 @@ final class BuyingPlusTests: FreePlanTestCase {
         dashboard.aboutButton.tap()
         app.anyElement("about.seePlans").tap()
         XCTAssertTrue(app.staticTexts["SuiteRenewalLine"].waitForLabel("CONTAINS", "14.99", timeout: 30))
-        let bundle = app.buttons["SuiteBundle.\(tier)"]
-        for _ in 0..<6 where !bundle.exists || !bundle.isHittable { app.swipeUp(velocity: .slow) }
-        bundle.tap()
+        openBundle(tier)
         app.buttons["SuiteOffer.com.blaineam.Embr.suite.\(tier).\(period)"].tap()
         app.buttons["SuiteShowcaseBuy"].tap()
         XCTAssertTrue(app.anyElement("about.plan").waitForLabel("CONTAINS", line, timeout: 30), "\(tier) \(period)")
@@ -239,6 +235,56 @@ final class BuyingPlusTests: FreePlanTestCase {
         app.buttons["SuiteOffer.com.blaineam.Embr.plus.\(plan)"].tap()
         app.buttons["SuiteShowcaseBuy"].tap()
         XCTAssertTrue(app.anyElement("about.plan").waitForLabel("CONTAINS", line, timeout: 30), plan)
+    }
+
+    /// The bundle cards scroll behind the pinned plan tiles, and XCUITest still calls a covered card hittable.
+    private func openBundle(_ tier: String) {
+        let bundle = app.buttons["SuiteBundle.\(tier)"]
+        let pinned = app.buttons["SuiteOffer.com.blaineam.Embr.plus.monthly"]
+        func covered() -> Bool {
+            !bundle.exists || !bundle.isHittable
+                || (bundle.frame.midY > pinned.frame.minY && bundle.frame.midX > pinned.frame.minX)
+        }
+        for _ in 0..<12 where covered() { app.swipeUp(velocity: .slow) }
+        bundle.tap()
+    }
+
+    private func openPlans() {
+        dashboard.aboutButton.tap()
+        app.anyElement("about.seePlans").tap()
+        XCTAssertTrue(app.staticTexts["SuiteRenewalLine"].waitForLabel("CONTAINS", "14.99", timeout: 30))
+    }
+
+    private func tapRestore() {
+        let restore = app.buttons["SuiteShowcaseRestore"]
+        for _ in 0..<8 where !restore.exists || !restore.isHittable { app.swipeUp() }
+        restore.tap()
+    }
+
+    func testRestoreWithNothingBoughtStaysFree() {
+        openPlans()
+        tapRestore()
+        let message = app.staticTexts["SuiteShowcaseMessage"]
+        XCTAssertTrue(message.waitForExistence(timeout: 30))
+        XCTAssertEqual(message.label, "Purchases restored.")
+        app.buttons["SuiteShowcaseClose"].tap()
+        XCTAssertTrue(app.anyElement("about.plan").waitForLabel("CONTAINS", "Free plan", timeout: 15))
+    }
+
+    /// Bought outside this launch, as on another device: open at the next launch, and Restore leaves it so.
+    @MainActor
+    func testAPlanBoughtElsewhereOpensAndRestoreKeepsIt() async throws {
+        app.terminate()
+        _ = try await session.buyProduct(identifier: "com.blaineam.Embr.plus.yearly")
+        app.launch()
+        dashboard.aboutButton.tap()
+        let line = app.anyElement("about.plan")
+        XCTAssertTrue(line.waitForLabel("CONTAINS", "Embr Plus is active", timeout: 30))
+        app.anyElement("about.seePlans").tap()
+        XCTAssertTrue(app.buttons["SuiteShowcaseClose"].waitForExistence(timeout: 15))
+        tapRestore()
+        app.buttons["SuiteShowcaseClose"].tap()
+        XCTAssertTrue(line.waitForLabel("CONTAINS", "Embr Plus is active", timeout: 15))
     }
 
     func testBuyingPlusMonthly() { buyPlus("monthly", says: "Embr Plus is active") }

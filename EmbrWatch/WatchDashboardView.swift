@@ -26,19 +26,22 @@ struct WatchDashboardView: View {
     var body: some View {
         Group {
             if debtTracker.debts.isEmpty {
-                VStack(spacing: 8) {
-                    Image(systemName: "flame")
-                        .font(.title2)
-                        .foregroundStyle(.orange)
-                    Text("No debts yet")
-                        .font(.headline)
-                        .accessibilityIdentifier("watch.empty")
-                    Text("Add debts in Embr on your iPhone. They'll sync here through iCloud.")
-                        .font(.caption2)
-                        .foregroundStyle(.secondary)
-                        .multilineTextAlignment(.center)
+                // Scrollable like the list, so Log Payment can be pulled into view here too.
+                ScrollView {
+                    VStack(spacing: 8) {
+                        Image(systemName: "flame")
+                            .font(.title2)
+                            .foregroundStyle(.orange)
+                        Text("No debts yet")
+                            .font(.headline)
+                            .accessibilityIdentifier("watch.empty")
+                        Text("Add debts in Embr on your iPhone. They'll sync here through iCloud.")
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                            .multilineTextAlignment(.center)
+                    }
+                    .padding()
                 }
-                .padding()
             } else {
                 List {
                     Section {

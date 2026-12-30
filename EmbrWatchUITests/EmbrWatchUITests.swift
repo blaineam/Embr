@@ -81,7 +81,7 @@ final class EmbrWatchUITests: XCTestCase {
         XCTAssertTrue(empty.waitForExistence(timeout: 20))
         XCTAssertEqual(empty.label, "No debts yet")
         XCTAssertTrue(app.staticTexts["Add debts in Embr on your iPhone. They'll sync here through iCloud."].exists)
-        XCTAssertTrue(logPayment.exists)
+        revealLogPayment()
         XCTAssertFalse(logPayment.isEnabled, "nothing to pay")
         XCTAssertFalse(element("watch.totalRing").exists)
     }
