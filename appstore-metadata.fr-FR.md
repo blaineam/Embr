@@ -25,13 +25,20 @@ Téléchargez Embr dès aujourd'hui et prenez enfin les rênes de vos finances !
 
 Un grand merci à mon meilleur ami, Austin Buck, qui a créé les icônes de l'app et les aperçus App Store. Il a également apporté une aide précieuse en matière de contrôle qualité et de conseils de design tout au long du projet.
 
+GRATUIT ET EMBR PLUS
+Embr est gratuit pour deux dettes à la fois, tant que leur total reste inférieur à environ 30 000 dollars américains dans votre devise. Les dettes remboursées ne comptent pas.
+Embr Plus suit toutes vos dettes, quel que soit le total, applique les paiements programmés à vos soldes à l'échéance et fête chaque dette remboursée. Choisissez un abonnement mensuel ou annuel, ou payez une seule fois avec Lifetime. Embr Plus est aussi inclus dans Miller Suite et Miller Ultimate. Les abonnements se renouvellent automatiquement jusqu'à leur résiliation dans les réglages de votre compte Apple.
+Vous avez acheté Embr avant sa gratuité ? Tout reste à vous, sans supplément.
+
 Conditions d’utilisation : https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 
 ## keywords
 boule de neige,remboursement dettes,budget,dettes,échéancier,prévision,graphique,privé
 
 ## whats_new
-Nouveau : un écran Miller Suite facultatif dans « À propos et assistance », avec des formules qui débloquent les fonctions payantes des autres apps et jeux du créateur. Tout fonctionne dans Embr sans elles.
+Embr se télécharge désormais gratuitement. La formule gratuite suit deux dettes à la fois, pour un total inférieur à environ 30 000 dollars américains dans votre devise. Le nouvel Embr Plus les suit toutes, applique les paiements programmés pour vous et fête chaque dette remboursée.
+
+Si vous avez acheté Embr avant cette mise à jour, vous gardez tout, pour toujours. Merci d'avoir été là dès le début.
 
 ## marketing_url
 https://wemiller.com/apps/embr/

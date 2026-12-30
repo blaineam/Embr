@@ -15,6 +15,14 @@ enum CelebrationType {
     case allDebts
 }
 
+/// The quiet line a paid-off debt gets without Embr Plus.
+struct PayoffNote: Equatable, Identifiable {
+    let id = UUID()
+    let debtName: String
+    /// Nothing is owed any more.
+    let isDebtFree: Bool
+}
+
 // Legacy enum kept for backward compatibility with existing extra payment settings
 enum ExtraPaymentSchedule: String, CaseIterable, Codable {
     case monthly = "Monthly"
@@ -68,6 +76,13 @@ class DebtTracker: ObservableObject {
     @Published  var extraPaymentSchedule: ExtraPaymentSchedule = .monthly
     @Published var celebrationMessage: String? = nil
     @Published var showCelebration: Bool = false
+    /// Set instead of the celebration when Embr Plus isn't active.
+    @Published var payoffNote: PayoffNote? = nil
+
+    /// Whether the paid features are open: scheduled payments, the
+    /// celebration, and more debts than the free plan adds (FreePlan.swift).
+    /// The iOS app sets it from the App Store, the watch from iCloud.
+    @Published private(set) var access: PlusAccess
 
     /// The key-value store used for persistence (iCloud or mock for testing)
     private let store: KeyValueStoreProtocol
@@ -103,11 +118,15 @@ class DebtTracker: ObservableObject {
     /// Legacy storage key for unencrypted debt data (for migration)
     private let legacyDebtsKey = "EmbrDebts"
 
+    /// - Parameter access: a fixed starting answer for tests; nil starts from
+    ///   the last one kept.
     /// - Parameter demoMode: `true` only for the screenshot/demo rigs. In demo
     ///   mode `sampleDebts` ARE the data: nothing is loaded from the store and
     ///   no iCloud KVS notification is observed. Callers that inject a test
     ///   double must leave this `false` so the normal persistence path runs.
-    init(_ sampleDebts: [Debt] = [], store: KeyValueStoreProtocol = NSUbiquitousKeyValueStore.default, snapshotStore: WidgetSnapshotStore? = nil, demoMode: Bool = false, encryption: EncryptionManager = .shared, defaults: UserDefaults = .standard) {
+    init(_ sampleDebts: [Debt] = [], store: KeyValueStoreProtocol = NSUbiquitousKeyValueStore.default, snapshotStore: WidgetSnapshotStore? = nil, demoMode: Bool = false, encryption: EncryptionManager = .shared, defaults: UserDefaults = .standard, access: PlusAccess? = nil) {
+        // Only the real store has a kept answer; test doubles start open.
+        self.access = access ?? (store is NSUbiquitousKeyValueStore ? PlusRecord.atLaunch(cloud: store, defaults: defaults) : .unknown)
         self.store = store
         self.snapshotStore = snapshotStore
         self.encryption = encryption
@@ -193,6 +212,38 @@ class DebtTracker: ObservableObject {
 
         // Check for automatic key rotation after loading data
         performKeyRotationIfNeeded()
+    }
+
+    // MARK: - Embr Plus
+
+    /// A new answer from the App Store (iOS). An unknown answer changes nothing.
+    public func apply(access answer: PlusAccess) {
+        guard answer != .unknown else { return }
+        PlusRecord.keep(answer, defaults: defaults, cloud: store)
+        adopt(access: answer)
+    }
+
+    private func adopt(access answer: PlusAccess) {
+        guard answer != access else { return }
+        access = answer
+        // Scheduled payments pick up where they stopped, due date by due date.
+        guard answer == .plus else { return }
+        processAutoPayments()
+        // Someone who chose Plus to celebrate a payoff gets that celebration.
+        if let note = payoffNote {
+            payoffNote = nil
+            celebrate(debtFree: note.isDebtFree)
+        }
+    }
+
+    /// What stands in the way of saving `debt` without Embr Plus, or nil.
+    func freePlanReason(toBlock debt: Debt) -> FreePlan.Reason? {
+        FreePlan.reason(toBlock: debt, among: debts, access: access)
+    }
+
+    /// What stands in the way of adding another debt without Embr Plus, or nil.
+    var freePlanReasonToBlockAdding: FreePlan.Reason? {
+        FreePlan.reasonToBlockAdding(to: debts, access: access)
     }
 
     /// Migrate current debts to encrypted storage and clear legacy unencrypted data
@@ -342,6 +393,9 @@ class DebtTracker: ObservableObject {
             self.extraPayment = self.store.double(forKey: "EmbrMonthlyExtraPayment")
             let scheduleString = self.store.string(forKey: "EmbrExtraPaymentSchedule") ?? ""
             self.extraPaymentSchedule = ExtraPaymentSchedule(rawValue: scheduleString) ?? .monthly
+            #if os(watchOS)
+            self.adopt(access: PlusRecord.last(in: self.store))
+            #endif
             self.refreshWidgetSnapshot()
             Self.dataDidChangeHandler?(self.debts)
             self.objectWillChange.send()
@@ -425,16 +479,25 @@ class DebtTracker: ObservableObject {
                 // Check if all debts are now paid off
                 let allDebtsPayedOff = debts.allSatisfy { $0.balance <= 0.01 }
 
-                if allDebtsPayedOff {
-                    celebrationMessage = String(localized: "You Did It!!! You're Debt Free!!!!")
-                } else {
-                    celebrationMessage = String(localized: "Congratulations on your progress towards debt freedom, keep up the great work!")
+                guard access.isOpen else {
+                    payoffNote = PayoffNote(debtName: validatedDebt.name, isDebtFree: allDebtsPayedOff)
+                    return
                 }
-                showCelebration = true
+
+                celebrate(debtFree: allDebtsPayedOff)
             }
         } else {
-            debts.append(validatedDebt)
+            var added = validatedDebt
+            if added.addedAt == nil { added.addedAt = Date() }
+            debts.append(added)
         }
+    }
+
+    private func celebrate(debtFree: Bool) {
+        celebrationMessage = debtFree
+            ? String(localized: "You Did It!!! You're Debt Free!!!!")
+            : String(localized: "Congratulations on your progress towards debt freedom, keep up the great work!")
+        showCelebration = true
     }
 
     // MARK: - Auto-apply payments
@@ -453,9 +516,12 @@ class DebtTracker: ObservableObject {
     /// Apply every lapsed due date (several months if the app wasn't opened)
     /// to each debt that opted in. Idempotent: the anchor moves forward, so
     /// calling it again applies nothing new. Returns how many payments ran.
+    /// Part of Embr Plus: without it the schedule waits. Each debt keeps its
+    /// setting and its anchor, so nothing is lost if Plus comes back.
     @discardableResult
     public func processAutoPayments(now: Date = Date(), calendar: Calendar = .current) -> Int {
         retryUnreadablePayload()
+        guard access.isOpen else { return 0 }
         var applied = 0
         var anchoredAny = false
         for original in debts where original.autoApplyPayments {

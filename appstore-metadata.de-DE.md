@@ -30,13 +30,20 @@ Lade Embr noch heute und starte in ein selbstbestimmtes Finanzleben!
 
 Ein besonderer Dank geht an meinen besten Freund Austin Buck, der die App-Icons und die App Store Previews gestaltet hat. Er war außerdem eine enorme Hilfe beim Testen dieses Projekts und hat mich mit wertvollen Design-Tipps unterstützt.
 
+KOSTENLOS UND EMBR PLUS
+Embr ist kostenlos für zwei Schulden gleichzeitig, solange sie zusammen unter etwa 30.000 US-Dollar in deiner Währung liegen. Abbezahlte Schulden zählen nicht mit.
+Embr Plus behält alle deine Schulden im Blick, egal wie hoch die Summe ist, verbucht geplante Zahlungen bei Fälligkeit auf deinen Salden und feiert jede abbezahlte Schuld. Wähle ein Monats- oder Jahresabo oder zahle einmalig für Lifetime. Embr Plus ist auch in Miller Suite und Miller Ultimate enthalten. Abos verlängern sich automatisch, bis du sie in den Einstellungen deines Apple Accounts kündigst.
+Du hast Embr gekauft, bevor es kostenlos wurde? Dann bleibt alles deins, ohne Aufpreis.
+
 Nutzungsbedingungen: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 
 ## keywords
 Schuldenplaner,Schulden tilgen,Tilgungsplan,Schuldenabbau,Budget,Prognose,Diagramm,Finanzplaner
 
 ## whats_new
-Neu: ein optionaler Miller-Suite-Bildschirm unter „Info & Support“ mit Plänen, die die kostenpflichtigen Funktionen in den anderen Apps und Spielen des Entwicklers freischalten. Alles in Embr funktioniert auch ohne sie.
+Embr kannst du jetzt kostenlos laden. Der kostenlose Plan umfasst zwei Schulden gleichzeitig, zusammen unter etwa 30.000 US-Dollar in deiner Währung. Das neue Embr Plus behält alle im Blick, verbucht geplante Zahlungen für dich und feiert jede abbezahlte Schuld.
+
+Wenn du Embr vor diesem Update gekauft hast, behältst du alles, für immer. Danke, dass du so früh dabei warst.
 
 ## marketing_url
 https://wemiller.com/apps/embr/

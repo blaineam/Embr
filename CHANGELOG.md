@@ -2,14 +2,23 @@
 
 All notable changes to Embr are documented here.
 
-## [1.5.4] - 2026-12-29
+## [1.6.0] - not released yet
+
+Embr goes free, with Embr Plus. Rules, products and release order: docs/PLANS.md.
 
 ### Added
-- **Miller Suite screen** (About & Support → Miller Suite, iPhone and iPad):
-  the five optional Suite and Ultimate plans with prices from the App Store,
-  restore and offer-code redemption. Embr locks nothing; the plans unlock the
-  paid features in the maker's other apps. The row only shows when the App
-  Store lists the plans or one is owned.
+- **Free plan**: two unpaid debts at a time, adding up to less than $30,000 (or a
+  round amount near it in the device's currency). Everything else is included.
+- **Embr Plus**, monthly, yearly or lifetime, and part of Miller Suite and
+  Ultimate: any number of debts and any total, scheduled payments, and the payoff
+  celebration. Everyone who bought Embr before keeps all of it.
+- A plans screen with artwork drawn from the cards in Embr's icon, reached from
+  About & Support and from the places where a paid feature is used.
+- Debts already in Embr stay visible and editable whatever happens to a plan;
+  scheduled payments pause and catch up when Plus returns.
+
+(1.5.4, a Miller Suite screen for an app that locked nothing, never shipped and
+is part of this release.)
 
 ## [1.5.1] — 2026-12-09
 

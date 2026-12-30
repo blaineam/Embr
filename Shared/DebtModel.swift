@@ -42,6 +42,8 @@ struct Debt: Codable, Identifiable {
     /// The most recent due date already accounted for in `balance` (by the
     /// user or by auto-apply). Auto-apply only replays due dates after it.
     var lastAutoAppliedDate: Date?
+    /// When the debt was first saved. Debts from before 1.6.0 have none.
+    var addedAt: Date?
     
     init() {
         
@@ -77,5 +79,6 @@ struct Debt: Codable, Identifiable {
         nextMonthlyPayment = try container.decodeIfPresent(Double.self, forKey: .nextMonthlyPayment)
         autoApplyPayments = try container.decodeIfPresent(Bool.self, forKey: .autoApplyPayments) ?? false
         lastAutoAppliedDate = try container.decodeIfPresent(Date.self, forKey: .lastAutoAppliedDate)
+        addedAt = try container.decodeIfPresent(Date.self, forKey: .addedAt)
     }
 }

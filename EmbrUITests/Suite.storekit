@@ -13,6 +13,21 @@
   "nonRenewingSubscriptions": [],
   "products": [
     {
+      "displayPrice": "39.99",
+      "familyShareable": false,
+      "internalID": "6800000013",
+      "localizations": [
+        {
+          "description": "Embr Plus, yours for good",
+          "displayName": "Embr Plus Lifetime",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "com.blaineam.Embr.plus.lifetime",
+      "referenceName": "Embr Plus Lifetime",
+      "type": "NonConsumable"
+    },
+    {
       "displayPrice": "499.99",
       "familyShareable": false,
       "internalID": "6800000005",
@@ -35,6 +50,57 @@
     "_storeKitErrors": []
   },
   "subscriptionGroups": [
+    {
+      "id": "21000002",
+      "localizations": [],
+      "name": "Embr Plus",
+      "subscriptions": [
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "1.99",
+          "familyShareable": false,
+          "groupNumber": 1,
+          "internalID": "6800000011",
+          "introductoryOffer": null,
+          "localizations": [
+            {
+              "description": "Every debt, scheduled and celebrated",
+              "displayName": "Embr Plus Monthly",
+              "locale": "en_US"
+            }
+          ],
+          "productID": "com.blaineam.Embr.plus.monthly",
+          "recurringSubscriptionPeriod": "P1M",
+          "referenceName": "Embr Plus Monthly",
+          "subscriptionGroupID": "21000002",
+          "type": "RecurringSubscription",
+          "winbackOffers": []
+        },
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "14.99",
+          "familyShareable": false,
+          "groupNumber": 1,
+          "internalID": "6800000012",
+          "introductoryOffer": null,
+          "localizations": [
+            {
+              "description": "Every debt, scheduled and celebrated",
+              "displayName": "Embr Plus Yearly",
+              "locale": "en_US"
+            }
+          ],
+          "productID": "com.blaineam.Embr.plus.yearly",
+          "recurringSubscriptionPeriod": "P1Y",
+          "referenceName": "Embr Plus Yearly",
+          "subscriptionGroupID": "21000002",
+          "type": "RecurringSubscription",
+          "winbackOffers": []
+        }
+      ]
+    },
     {
       "id": "21000001",
       "localizations": [],

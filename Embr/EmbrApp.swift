@@ -67,13 +67,16 @@ struct EmbrApp: App {
                 ContentView(debtTracker: debtTracker)
                     .task {
                         #if DEBUG
-                        guard !TestingConfiguration.isUITesting else { return }
+                        guard !TestingConfiguration.isUITesting else {
+                            if TestingConfiguration.usesTestStore { SuiteStore.shared.start(for: debtTracker) }
+                            return
+                        }
                         #endif
                         // Donate debts to Spotlight and refresh widget snapshots
                         // with whatever state we launched with.
                         DebtSpotlightIndexer.reindex(DebtTracker.shared.getDebts())
                         DebtTracker.shared.refreshWidgetSnapshot()
-                        SuiteStore.shared.start()
+                        SuiteStore.shared.start(for: DebtTracker.shared)
                     }
             }
         }
@@ -83,6 +86,8 @@ struct EmbrApp: App {
             #endif
             if phase == .active && !AppScreenshotMode.isActive {
                 DebtTracker.shared.processAutoPayments()
+                // A plan can start or end while the app is closed.
+                Task { await SuiteStore.shared.refresh() }
                 // (Re-)register App Shortcuts with Siri every time we come
                 // to the foreground, with retries that outlast linkd's
                 // post-install indexing window.

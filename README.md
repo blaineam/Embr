@@ -11,6 +11,8 @@ It features:
 * An Apple Watch app with payoff rings, a Smart Stack complication, and payment logging from the wrist
 * Available in English, Simplified Chinese, Japanese, German, French, Spanish, Korean, Brazilian Portuguese and Italian — on iPhone, iPad, Apple Watch and in the widgets
 
+Embr is free for two debts at a time; Embr Plus lifts the limits (docs/PLANS.md).
+
 Simple add the details about your debts in the app and instantly see two possible payoff plans to help motivate you to get out of debt fast.
 Want to focus on an individual debt first, drag and reorder the debts around and see the calculations instantly update.
 

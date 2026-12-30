@@ -43,44 +43,76 @@ enum SuiteMembership {
     }()
 }
 
+/// Asks the App Store and the Miller Suite who has Embr Plus, and tells the
+/// debt tracker, which holds the free plan's rules.
 @MainActor
 @Observable
 final class SuiteStore {
     static let shared = SuiteStore()
 
-    /// Embr's five products: Suite monthly and yearly, Ultimate monthly, yearly and lifetime.
-    let plans = SuitePaywallModel(bundleID: SuiteMembership.bundleID, family: .utility)
-    private(set) var standing: SuiteStanding = .free
+    /// Why Plus is open, for the About screen; nil when it isn't, or not yet known.
+    private(set) var source: PlusSource?
 
+    @ObservationIgnored private weak var tracker: DebtTracker?
     @ObservationIgnored private var updates: Task<Void, Never>?
+    @ObservationIgnored private var refreshing: Task<Void, Never>?
 
-    private init() {
-        plans.onPurchased = { [weak self] in await self?.refreshStanding() }
-    }
+    private init() {}
 
-    var showsEntry: Bool { SuiteGate.showsEntry(planCount: plans.plans.count, standing: standing) }
+    /// The unit tests' host app: it never asks the App Store.
+    private static let isUnitTest = ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
 
-    /// Called at launch: finishes purchases that arrive outside a tap (an
-    /// offer code, an approval, a renewal) and keeps the shared record current.
-    func start() {
-        guard updates == nil else { return }
+    /// Called at launch: asks now, and again whenever a purchase changes
+    /// outside a tap (an offer code, an approval, a renewal, another device).
+    func start(for tracker: DebtTracker) {
+        guard updates == nil, !Self.isUnitTest else { return }
+        self.tracker = tracker
         updates = Task { [weak self] in
-            for await update in Transaction.updates {
-                if case .verified(let transaction) = update, SuiteProductID.parse(transaction.productID) != nil {
-                    await transaction.finish()
-                }
-                await self?.refreshStanding()
+            for await update in StoreKit.Transaction.updates {
+                if case .verified(let transaction) = update { await transaction.finish() }
+                await self?.refresh()
             }
         }
-        Task { await refreshStanding() }
+        Task { await refresh() }
     }
 
-    func load() async {
-        await refreshStanding()
-        await plans.load()
+    /// Ask every source again. Calls at the same time share one pass.
+    func refresh() async {
+        guard let tracker else { return }
+        if let refreshing { await refreshing.value; return }
+        let pass = Task {
+            let standing = SuiteGate.standing(for: await SuiteMembership.access?.refresh())
+            let status = EmbrPlus.status(owned: await Self.owned(), standing: standing,
+                                         earlier: await SuiteGrandfather.answer(cutoff: EmbrPlus.earlierBuyers),
+                                         lastKnown: tracker.access)
+            source = status.source
+            tracker.apply(access: status.access)
+        }
+        refreshing = pass
+        await pass.value
+        refreshing = nil
     }
 
-    func refreshStanding() async {
-        standing = SuiteGate.standing(for: await SuiteMembership.access?.refresh())
+    /// Embr's own purchases that count right now. StoreKit lists a
+    /// subscription here through Apple's billing grace too, so its end date
+    /// isn't checked again.
+    private static func owned() async -> Set<String> {
+        var ids: Set<String> = []
+        for await result in StoreKit.Transaction.currentEntitlements {
+            if case .verified(let transaction) = result, transaction.revocationDate == nil { ids.insert(transaction.productID) }
+        }
+        return ids
+    }
+
+    /// The plans to list for this person: Embr Plus and the Miller Suite, or
+    /// the Suite alone once Embr itself has nothing left to sell them.
+    func makePlans() -> SuitePaywallModel {
+        let own = EmbrPlus.offersOwnPlans(to: source)
+        let model = SuitePaywallModel(bundleID: SuiteMembership.bundleID, family: .utility,
+                                      lifetimeProductID: own ? EmbrPlus.lifetimeID : nil,
+                                      ownSubscriptionIDs: own ? EmbrPlus.subscriptionIDs : [],
+                                      ownName: EmbrPlus.name)
+        if own { model.selected = EmbrPlus.yearlyID }
+        return model
     }
 }

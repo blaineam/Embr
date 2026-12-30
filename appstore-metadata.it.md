@@ -25,13 +25,20 @@ Scarica Embr oggi stesso e inizia il tuo percorso verso l'indipendenza finanziar
 
 Un ringraziamento speciale al mio migliore amico, Austin Buck, che ha creato le icone dell'app e le anteprime per l'App Store. Il suo contributo è stato preziosissimo anche per il QA del progetto e per la consulenza generale sul design.
 
+GRATIS ED EMBR PLUS
+Embr è gratis per due debiti alla volta, purché insieme restino sotto circa 30.000 dollari USA nella tua valuta. I debiti saldati non contano.
+Embr Plus segue tutti i tuoi debiti, qualunque sia il totale, applica i pagamenti programmati ai saldi alla scadenza e festeggia ogni debito saldato. Scegli un abbonamento mensile o annuale, oppure paga una sola volta con Lifetime. È incluso anche in Miller Suite e Miller Ultimate. Gli abbonamenti si rinnovano automaticamente finché non li annulli nelle impostazioni del tuo Apple Account.
+Hai acquistato Embr prima che diventasse gratuito? Resta tutto tuo, senza costi aggiuntivi.
+
 Condizioni d’uso: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 
 ## keywords
 piano debiti,estinzione debiti,rimborso,pianificatore,grafico,previsione,privato
 
 ## whats_new
-Novità: una schermata Miller Suite facoltativa in «Info e supporto», con piani che sbloccano le funzioni a pagamento nelle altre app e nei giochi dello sviluppatore. Tutto in Embr funziona anche senza.
+Ora Embr si scarica gratis. Il piano gratuito segue due debiti alla volta, per un totale inferiore a circa 30.000 dollari USA nella tua valuta. Il nuovo Embr Plus li segue tutti, applica i pagamenti programmati per te e festeggia ogni debito saldato.
+
+Se hai acquistato Embr prima di questo aggiornamento, conservi tutto, per sempre. Grazie di esserci dall'inizio.
 
 ## marketing_url
 https://wemiller.com/apps/embr/

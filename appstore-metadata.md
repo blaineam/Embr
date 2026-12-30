@@ -23,6 +23,11 @@ Download Embr today and start your journey to financial empowerment!
 
 Special Thank You to my best friend, Austin Buck who created the App Icons, and App Store Previews. He was also incredibly helpful in providing QA to this project and general design guidance.
 
+FREE AND EMBR PLUS
+Embr is free for two debts at a time, as long as they add up to less than $30,000 (or about that in your currency). Paid-off debts don't count.
+Embr Plus tracks as many debts as you have, whatever they add up to, applies scheduled payments to your balances when they come due, and celebrates every payoff. Choose a monthly or yearly subscription, or pay once for Lifetime. It is also included with Miller Suite and Miller Ultimate. Subscriptions renew automatically until you cancel them in your Apple Account settings.
+Did you buy Embr before it was free? Everything stays yours, at no extra cost.
+
 Terms of Use: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 
 ## keywords
@@ -38,12 +43,22 @@ https://wemiller.com/
 https://wemiller.com/privacy/
 
 ## whats_new
-New: an optional Miller Suite screen in About & Support, with plans that unlock the paid features in the maker's other apps and games. Everything in Embr works without them.
+Embr is now free to download. The free plan tracks two debts at a time, adding up to less than $30,000. The new Embr Plus tracks them all, applies scheduled payments for you and celebrates every payoff.
+
+If you bought Embr before this update, you keep everything, for good. Thank you for being here early.
 
 ## review_notes
-The Miller Suite screen: on the main screen tap the (i) button at the top left (About & Support), then tap "Miller Suite". It lists all five products (Suite monthly and yearly; Ultimate monthly, yearly and lifetime) with Restore purchases, Redeem offer code, Terms of Use and Privacy Policy. The row appears once the App Store returns the products.
+Embr goes from a paid app to a free one with this version. It has three purchases of its own (Embr Plus Monthly, Embr Plus Yearly, Embr Plus Lifetime) and the five Miller Suite ones (Suite Monthly and Yearly; Ultimate Monthly, Yearly and Lifetime). One screen sells all eight, with Restore Purchases, Redeem offer code, Terms of Use and Privacy Policy.
 
-Embr itself locks no feature: everything in the app works without a purchase. Suite unlocks the paid features in the same developer's Miller Suite apps, and Ultimate unlocks those in all of the developer's apps and games; the membership is shared with those apps through a shared keychain group and the developer's iCloud container. No sign-in is needed. iPhone and iPad only; the Apple Watch app sells nothing.
+To open it: tap the (i) button at the top left of the main screen (About & Support), then "See Plans". It also opens where a paid feature is used:
+1. Add two debts, then tap the red plus button to add a third.
+2. Add a debt of $30,000 or more.
+3. Edit a debt and turn on "Auto-apply Payments".
+4. Set a debt's balance to 0, then tap "Celebrate it with Embr Plus".
+
+Free: two unpaid debts at a time that add up to less than $30,000 (a similar round amount in other currencies). Embr Plus: any number and total, scheduled payments, and the payoff celebration. Debts already entered always stay visible and editable without a purchase. People who bought Embr while it cost money keep everything; the app reads that from Apple's own app transaction, which in the review environment always shows a new customer.
+
+Embr never connects to a bank and moves no money; "Auto-apply Payments" only updates the balance shown in the app. Suite and Ultimate also open the paid features in the same developer's other apps, shared through a keychain group and the developer's iCloud container. No sign-in is needed. The Apple Watch app sells nothing.
 
 ## availability
 <!-- Store policy — applied by: rocket territories "Embr" --apply
@@ -56,5 +71,7 @@ exclude:
 new_territories: yes
 
 ## price
+<!-- STAYS 3.99 THROUGH APP REVIEW. It goes to 0 on release day, just before 1.6.0
+     is released by hand: docs/PLANS.md. -->
 <!-- Base-territory (USA) customer price — applied by: rocket price "Embr" --apply -->
 3.99

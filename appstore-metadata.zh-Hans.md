@@ -30,13 +30,20 @@ Embr 深谙真实的理财需求，其算法已经会计师验证，确保准确
 
 特别鸣谢我最好的朋友 Austin Buck，他制作了应用图标与 App Store 预览，并为本项目提供了极大帮助的质量测试与整体设计指导。
 
+免费版与 EMBR PLUS
+Embr 可免费跟踪两笔债务，只要总额低于约 3 万美元（按你的货币折算）。已还清的债务不计算在内。
+Embr Plus 可跟踪你的所有债务，总额不限；到期时自动将计划还款计入余额，并庆祝每一次还清。你可以选择按月或按年订阅，也可以一次性购买终身版。Miller Suite 和 Miller Ultimate 也包含 Embr Plus。订阅会自动续订，直到你在 Apple 账户设置中取消。
+在 Embr 免费之前就已购买？所有功能仍归你所有，无需额外付费。
+
 使用条款：https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 
 ## keywords
 债务雪球,还债计划,负债管理,债务规划,还款计划,记账,预算,理财,债务追踪,提前还款
 
 ## whats_new
-新增：在“关于与支持”中加入可选的 Miller Suite 页面，其中的方案可解锁开发者其他应用和游戏中的付费功能。Embr 的所有功能无需方案即可使用。
+Embr 现在可免费下载。免费版一次可跟踪两笔债务，总额低于约 3 万美元（按你的货币折算）。全新的 Embr Plus 可跟踪所有债务，自动记录计划还款，并庆祝每一次还清。
+
+如果你在此次更新之前购买了 Embr，所有功能将永久归你所有。感谢你一路以来的支持。
 
 ## marketing_url
 https://wemiller.com/apps/embr/

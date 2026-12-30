@@ -18,6 +18,9 @@ struct MutatingDebtView: View {
     @State var interestRate: String = ""
     @StateObject var debtTracker: DebtTracker
     @State private var askIncreaseReason = false
+    @State private var plusMoment: PlusMoment?
+    /// Save was pressed and is waiting for Embr Plus.
+    @State private var savesOncePlus = false
     var body: some View {
         VStack {
             HStack {
@@ -63,6 +66,12 @@ struct MutatingDebtView: View {
                     
                     if debtTracker.balanceIncreaseNeedsReason(for: debt.id, newBalance: debt.balance) {
                         askIncreaseReason = true
+                        return
+                    }
+                    if let reason = debtTracker.freePlanReason(toBlock: debt) {
+                        // The form keeps everything typed so far.
+                        savesOncePlus = true
+                        plusMoment = PlusMoment(reason)
                         return
                     }
                     debtTracker.save(debt)
@@ -150,12 +159,8 @@ struct MutatingDebtView: View {
                             .pickerStyle(SegmentedPickerStyle())
                             .accessibilityIdentifier("form.schedule")
                         }
-                        Section {
-                            Toggle("Auto-apply Payments", isOn: $debt.autoApplyPayments)
-                                .accessibilityIdentifier("form.autoApply")
-                            Text("When a due date passes, Embr applies that payment to the balance for you, including any months you missed. Update the balance any time to correct it.")
-                                .font(.footnote)
-                                .foregroundStyle(.secondary)
+                        AutoApplySection(isOn: $debt.autoApplyPayments, access: debtTracker.access) {
+                            plusMoment = .schedule
                         }
 //                        Section {
 //                            Toggle(isOn: $debt.reminder) {
@@ -216,5 +221,17 @@ struct MutatingDebtView: View {
                 }
             }
         }
+        .sheet(item: $plusMoment, onDismiss: finishSaving) { moment in
+            EmbrPlansSheet(moment: moment, debtTracker: debtTracker)
+        }
+    }
+
+    /// Back from the plans: if Save was waiting and Plus is open now, save.
+    private func finishSaving() {
+        guard savesOncePlus else { return }
+        savesOncePlus = false
+        guard debtTracker.access.isOpen else { return }
+        debtTracker.save(debt)
+        dismiss()
     }
 }

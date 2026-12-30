@@ -30,26 +30,6 @@ final class SuiteGateTests: XCTestCase {
         XCTAssertEqual(SuiteGate.standing(for: entitlement(.playerWon, .monthly), now: now), .free)
     }
 
-    func testEntryNeedsProductsOrOwnership() {
-        XCTAssertFalse(SuiteGate.showsEntry(planCount: 0, standing: .free))
-        XCTAssertTrue(SuiteGate.showsEntry(planCount: 5, standing: .free))
-        XCTAssertTrue(SuiteGate.showsEntry(planCount: 0, standing: .suite))
-    }
-
-    func testLifetimeOwnerIsOfferedNothing() {
-        XCTAssertFalse(SuiteGate.offersPlans(to: .lifetime))
-        for standing in [SuiteStanding.free, .suite, .ultimate] {
-            XCTAssertTrue(SuiteGate.offersPlans(to: standing))
-        }
-    }
-
-    func testRunningSubscriptionWarning() {
-        XCTAssertTrue(SuiteGate.warnsAboutRunningSubscription(standing: .suite, buyingLifetime: true))
-        XCTAssertTrue(SuiteGate.warnsAboutRunningSubscription(standing: .ultimate, buyingLifetime: true))
-        XCTAssertFalse(SuiteGate.warnsAboutRunningSubscription(standing: .suite, buyingLifetime: false))
-        XCTAssertFalse(SuiteGate.warnsAboutRunningSubscription(standing: .free, buyingLifetime: true))
-    }
-
     func testBundledRegistrySellsFiveProducts() throws {
         let catalog = try XCTUnwrap(SuiteMembership.catalog())
         XCTAssertEqual(catalog.family(of: SuiteMembership.bundleID), .utility)

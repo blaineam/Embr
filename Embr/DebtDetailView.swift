@@ -17,6 +17,7 @@ struct DebtDetailView: View {
     @State private var debtPayment: String = ""
     @State private var presentDeleteConfirmation = false
     @State private var pendingIncrease: Debt?
+    @State private var plusMoment: PlusMoment?
     let currency: String = Locale.current.currencySymbol ?? "$"
 
     /// The debt as the tracker has it now. `debt` is the snapshot the sheet
@@ -73,10 +74,14 @@ struct DebtDetailView: View {
                 }.padding().background(Color(uiColor: .secondarySystemBackground)).cornerRadius(10)
                 DebtCardView(cardDebt: debt, debtTracker: debtTracker)
                 if current.autoApplyPayments {
-                    Label("Payments apply automatically on the due date.", systemImage: "arrow.triangle.2.circlepath")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                        .accessibilityIdentifier("detail.autoApplyNote")
+                    if debtTracker.access.isOpen {
+                        Label("Payments apply automatically on the due date.", systemImage: "arrow.triangle.2.circlepath")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                            .accessibilityIdentifier("detail.autoApplyNote")
+                    } else {
+                        AutoApplyPausedNote { plusMoment = .schedule }
+                    }
                 }
                 HStack {
                     Button {
@@ -124,7 +129,12 @@ struct DebtDetailView: View {
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { pendingIncrease = workingDebt }
                 } else {
                     workingDebt.balance = min(workingDebt.startingBalance, entered)
-                    debtTracker.save(workingDebt)
+                    if let reason = debtTracker.freePlanReason(toBlock: workingDebt) {
+                        // After the alert is gone, as for the dialog above.
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { plusMoment = PlusMoment(reason) }
+                    } else {
+                        debtTracker.save(workingDebt)
+                    }
                 }
                 debtPayment = String(format: "%.2f", 0.0)
                 
@@ -170,6 +180,7 @@ struct DebtDetailView: View {
                 MutatingDebtView(debt: debt, debtTracker: debtTracker)
 
             })
+        .modifier(PlusPresentations(moment: $plusMoment, debtTracker: debtTracker))
         .overlay(
             Group {
                 if debtTracker.showCelebration, let message = debtTracker.celebrationMessage {

@@ -25,13 +25,20 @@ Con el plan «Pago adicional» puedes priorizar tus deudas teniendo en cuenta lo
 
 Un agradecimiento especial a mi mejor amigo, Austin Buck, que creó los iconos de la app y las vistas previas para la App Store. También fue de enorme ayuda con el control de calidad de este proyecto y con la orientación general de diseño.
 
+GRATIS Y EMBR PLUS
+Embr es gratis para dos deudas a la vez, siempre que sumen menos de unos 30 000 dólares estadounidenses en tu moneda. Las deudas saldadas no cuentan.
+Embr Plus sigue todas tus deudas, sumen lo que sumen, aplica los pagos programados a tus saldos cuando vencen y celebra cada deuda saldada. Elige una suscripción mensual o anual, o paga una sola vez por Lifetime. También está incluido en Miller Suite y Miller Ultimate. Las suscripciones se renuevan automáticamente hasta que las canceles en los ajustes de tu cuenta de Apple.
+¿Compraste Embr antes de que fuera gratis? Todo sigue siendo tuyo, sin coste adicional.
+
 Términos de uso: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 
 ## keywords
 bola de nieve deudas,pagar deudas,planificador,gráfico,previsión,privado
 
 ## whats_new
-Novedad: una pantalla opcional de Miller Suite en «Información y ayuda», con planes que desbloquean las funciones de pago de las demás apps y juegos del creador. Todo en Embr funciona sin ellos.
+Embr ahora se descarga gratis. El plan gratuito sigue dos deudas a la vez que sumen menos de unos 30 000 dólares estadounidenses en tu moneda. El nuevo Embr Plus las sigue todas, aplica los pagos programados por ti y celebra cada deuda saldada.
+
+Si compraste Embr antes de esta actualización, lo conservas todo para siempre. Gracias por estar aquí desde el principio.
 
 ## marketing_url
 https://wemiller.com/apps/embr/

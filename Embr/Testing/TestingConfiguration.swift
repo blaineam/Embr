@@ -21,6 +21,10 @@ struct TestingConfiguration {
     /// Whether the app is running in UI test mode
     static var isUITesting: Bool { UITestFixtures.isActive }
 
+    /// `-UITestPlan store`: the plan comes from StoreKit's test session, so a
+    /// test can buy one. Any other UI test never asks the App Store.
+    static var usesTestStore: Bool { UITestFixtures.planName == "store" }
+
     /// The hermetic tracker for a UI-test launch (nil otherwise). Also turns
     /// UIKit animations off: XCUITest's wait-for-idle otherwise stalls on
     /// context-menu and sheet transitions.

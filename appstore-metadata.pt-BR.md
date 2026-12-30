@@ -25,13 +25,20 @@ Baixe o Embr hoje mesmo e comece sua jornada rumo à independência financeira!
 
 Um agradecimento especial ao meu melhor amigo, Austin Buck, que criou os ícones do app e as prévias da App Store. Ele também ajudou muito com o QA deste projeto e com orientações gerais de design.
 
+GRÁTIS E EMBR PLUS
+O Embr é grátis para duas dívidas por vez, desde que somem menos do que cerca de 30 mil dólares americanos na sua moeda. Dívidas quitadas não contam.
+O Embr Plus acompanha todas as suas dívidas, seja qual for o total, aplica os pagamentos programados aos saldos no vencimento e comemora cada dívida quitada. Escolha uma assinatura mensal ou anual, ou pague uma única vez pelo Lifetime. Ele também está incluído no Miller Suite e no Miller Ultimate. As assinaturas são renovadas automaticamente até você cancelá-las nos ajustes da sua Conta Apple.
+Comprou o Embr antes de ele ser grátis? Tudo continua sendo seu, sem custo adicional.
+
 Termos de Uso: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 
 ## keywords
 bola de neve,quitar dívidas,pagar dívida,planejador,gráfico,previsão,orçamento,juros
 
 ## whats_new
-Novidade: uma tela opcional do Miller Suite em “Sobre e Suporte”, com planos que liberam os recursos pagos dos outros apps e jogos do criador. Tudo no Embr funciona sem eles.
+Agora o Embr é grátis para baixar. O plano grátis acompanha duas dívidas por vez, somando menos do que cerca de 30 mil dólares americanos na sua moeda. O novo Embr Plus acompanha todas, aplica os pagamentos programados para você e comemora cada dívida quitada.
+
+Se você comprou o Embr antes desta atualização, fica com tudo, para sempre. Agradecemos por estar aqui desde o começo.
 
 ## marketing_url
 https://wemiller.com/apps/embr/

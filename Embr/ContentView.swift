@@ -22,6 +22,7 @@ struct ContentView: View {
     @State private var presentDeleteConfirmation = false
     @State private var showPaidOffDebts = false
     @State private var showAbout = false
+    @State private var plusMoment: PlusMoment?
 
     /// Widget deep links that arrived before their debt was loaded (cold
     /// launch from a widget tap can beat the iCloud KVS sync). Drained from
@@ -72,12 +73,7 @@ struct ContentView: View {
                         .frame(width: 100, height: 30)
                         .accessibilityHidden(true)
                     Spacer()
-                    Button {
-                        focusedDebt = Debt()
-                        #if DEBUG
-                        print("Add Debt Pressed")
-                        #endif
-                    } label: {
+                    Button(action: addDebt) {
                         Image(systemName: "plus.rectangle.fill").imageScale(.large)
                             .foregroundStyle(.tint)
                     }
@@ -114,6 +110,7 @@ struct ContentView: View {
                                 .onMove { indices, newOffset in
                                     debtTracker.move(fromOffsets: indices, toOffset: newOffset)
                                 }
+                                addMoreCard
 
                                 // Paid off debts section (collapsible)
                                 if !paidOffDebts.isEmpty {
@@ -163,6 +160,7 @@ struct ContentView: View {
                             .onMove { indices, newOffset in
                                 debtTracker.move(fromOffsets: indices, toOffset: newOffset)
                             }
+                            addMoreCard
 
                             // Paid off debts section (collapsible)
                             if !paidOffDebts.isEmpty {
@@ -226,9 +224,14 @@ struct ContentView: View {
                         debt.startingBalance = (newBalance - debt.balance) + debt.startingBalance
                     }
                     debt.balance = newBalance
-                    debtTracker.save(debt)
                     debtPayment = String(format: "%.2f", 0.0)
-                    
+                    if let reason = debtTracker.freePlanReason(toBlock: debt) {
+                        // After the alert is gone, as for the dialog above.
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { plusMoment = PlusMoment(reason) }
+                        return
+                    }
+                    debtTracker.save(debt)
+
                 })
                 Button("Cancel", role: .cancel, action: {
                     debtPayment = String(format: "%.2f", 0.0)
@@ -278,8 +281,9 @@ struct ContentView: View {
 
                 })
             .sheet(isPresented: $showAbout) {
-                AboutView()
+                AboutView(debtTracker: debtTracker)
             }
+            .modifier(PlusPresentations(moment: $plusMoment, debtTracker: debtTracker, showsNote: debtDetail == nil))
             .overlay(
                 Group {
                     if debtTracker.showCelebration, let message = debtTracker.celebrationMessage {
@@ -301,6 +305,15 @@ struct ContentView: View {
                     presentDebtDetail(debt)
                 }
             }
+        }
+    }
+
+    /// Open the form for a new debt, or the plans when the free plan is full.
+    private func addDebt() {
+        if let reason = debtTracker.freePlanReasonToBlockAdding {
+            plusMoment = PlusMoment(reason)
+        } else {
+            focusedDebt = Debt()
         }
     }
 
@@ -332,6 +345,15 @@ struct ContentView: View {
     }
 
     // MARK: - Helper Views
+
+    /// Only on a full free plan: where the next debt would go.
+    @ViewBuilder
+    private var addMoreCard: some View {
+        if let reason = debtTracker.freePlanReasonToBlockAdding {
+            AddMoreDebtsCard(reason: reason, action: addDebt)
+                .listRowSeparator(.hidden)
+        }
+    }
 
     @ViewBuilder
     private func debtCardView(for debt: Debt) -> some View {

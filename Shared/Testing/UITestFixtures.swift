@@ -22,6 +22,11 @@
 //    extra     sample + a saved $250 monthly extra payment
 //    autoapply  "Auto Card" $1,000/$1,000 at $100/mo due the 15th with auto-apply on,
 //               last applied 3 due dates ago (launch catches up to $700)
+//
+//  Plan: `-UITestPlan <name>`, one of
+//    plus      Embr Plus (default, so every flow is reachable)
+//    free      the free plan
+//    store     starts free, then follows StoreKit's test session
 //  The legacy flags still work: `--preload-sample-data` means `sample`.
 //  (`--reset-state` is now implied — every launch is a fresh in-memory store.)
 //
@@ -46,6 +51,15 @@ enum UITestFixtures {
             return args[flag + 1]
         }
         return args.contains("--preload-sample-data") ? "sample" : "empty"
+    }
+
+    static let planArgument = "-UITestPlan"
+
+    /// The requested plan (see the file header).
+    static var planName: String {
+        let args = ProcessInfo.processInfo.arguments
+        guard let flag = args.firstIndex(of: planArgument), args.indices.contains(flag + 1) else { return "plus" }
+        return args[flag + 1]
     }
 
     // Fixed identities so tests can open widget deep links (embr://debt/<uuid>)
@@ -102,7 +116,8 @@ enum UITestFixtures {
         let suite = "com.blaineam.Embr.uitests"
         let defaults = UserDefaults(suiteName: suite) ?? .standard
         defaults.removePersistentDomain(forName: suite)
-        return DebtTracker([], store: store, snapshotStore: nil, demoMode: false, encryption: encryption, defaults: defaults)
+        return DebtTracker([], store: store, snapshotStore: nil, demoMode: false, encryption: encryption, defaults: defaults,
+                           access: planName == "plus" ? .plus : .free)
     }
 }
 

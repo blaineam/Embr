@@ -28,6 +28,16 @@ enum Fixture: String {
     case autoapply
 }
 
+/// The plan the app runs on (Shared/Testing/UITestFixtures).
+enum Plan: String {
+    /// Embr Plus: every flow is open.
+    case plus
+    /// The free plan.
+    case free
+    /// Starts free, then follows StoreKit's test session.
+    case store
+}
+
 /// Fixed fixture identities (match UITestFixtures).
 enum FixtureID {
     static let creditCard = "E3B0C442-98FC-1C14-9AFB-F4C8996FB924"
@@ -41,10 +51,11 @@ extension XCUIApplication {
 
     /// Launch into UI-test mode with a fixture, pinned to US English so
     /// labels and currency formatting are stable.
-    func launch(fixture: Fixture) {
+    func launch(fixture: Fixture, plan: Plan = .plus) {
         launchArguments = [
             "--uitesting",
             "-UITestFixture", fixture.rawValue,
+            "-UITestPlan", plan.rawValue,
             "-AppleLanguages", "(en)",
             "-AppleLocale", "en_US",
         ]
@@ -135,11 +146,14 @@ class EmbrUITestCase: XCTestCase {
     /// The fixture each test in the class launches with.
     var fixture: Fixture { .sample }
 
+    /// The plan each test in the class runs on.
+    var plan: Plan { .plus }
+
     override func setUpWithError() throws {
         continueAfterFailure = false
         XCUIDevice.shared.orientation = .portrait
         app = XCUIApplication()
-        app.launch(fixture: fixture)
+        app.launch(fixture: fixture, plan: plan)
         dashboard = DashboardPage(app)
         form = DebtFormPage(app)
         detail = DetailPage(app)
