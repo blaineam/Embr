@@ -36,7 +36,12 @@ https://wemiller.com/
 https://wemiller.com/privacy/
 
 ## whats_new
-Security: Embr now protects your encryption key more carefully. A locked or briefly unavailable keychain can no longer cause Embr to replace your key, which could have made data on your other devices unreadable.
+New: an optional Miller Suite screen in About & Support, with plans that unlock the paid features in the maker's other apps and games. Everything in Embr works without them.
+
+## review_notes
+The Miller Suite screen: on the main screen tap the (i) button at the top left (About & Support), then tap "Miller Suite". It lists all five products (Suite monthly and yearly; Ultimate monthly, yearly and lifetime) with Restore purchases, Redeem offer code, Terms of Use and Privacy Policy. The row appears once the App Store returns the products.
+
+Embr itself locks no feature: everything in the app works without a purchase. Suite unlocks the paid features in the same developer's Miller Suite apps, and Ultimate unlocks those in all of the developer's apps and games; the membership is shared with those apps through a shared keychain group and the developer's iCloud container. No sign-in is needed. iPhone and iPad only; the Apple Watch app sells nothing.
 
 ## availability
 <!-- Store policy — applied by: rocket territories "Embr" --apply

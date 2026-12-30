@@ -29,7 +29,7 @@ Un agradecimiento especial a mi mejor amigo, Austin Buck, que creó los iconos d
 bola de nieve deudas,pagar deudas,planificador,gráfico,previsión,privado
 
 ## whats_new
-Seguridad: Embr ahora protege con más cuidado tu clave de cifrado. Un llavero bloqueado o no disponible por un momento ya no puede hacer que Embr sustituya tu clave, lo que podía dejar ilegibles los datos de tus otros dispositivos.
+Novedad: una pantalla opcional de Miller Suite en «Información y ayuda», con planes que desbloquean las funciones de pago de las demás apps y juegos del creador. Todo en Embr funciona sin ellos.
 
 ## marketing_url
 https://wemiller.com/apps/embr/

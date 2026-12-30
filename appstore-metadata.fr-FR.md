@@ -29,7 +29,7 @@ Un grand merci à mon meilleur ami, Austin Buck, qui a créé les icônes de l'a
 boule de neige,remboursement dettes,budget,dettes,échéancier,prévision,graphique,privé
 
 ## whats_new
-Sécurité : Embr protège désormais plus soigneusement votre clé de chiffrement. Un trousseau verrouillé ou momentanément indisponible ne peut plus pousser Embr à remplacer votre clé, ce qui pouvait rendre illisibles les données de vos autres appareils.
+Nouveau : un écran Miller Suite facultatif dans « À propos et assistance », avec des formules qui débloquent les fonctions payantes des autres apps et jeux du créateur. Tout fonctionne dans Embr sans elles.
 
 ## marketing_url
 https://wemiller.com/apps/embr/

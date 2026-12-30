@@ -29,7 +29,7 @@ Um agradecimento especial ao meu melhor amigo, Austin Buck, que criou os ícones
 bola de neve,quitar dívidas,pagar dívida,planejador,gráfico,previsão,orçamento,juros
 
 ## whats_new
-Segurança: o Embr agora protege sua chave de criptografia com mais cuidado. Um chaveiro bloqueado ou temporariamente indisponível não pode mais fazer o Embr substituir sua chave, o que poderia deixar ilegíveis os dados de seus outros dispositivos.
+Novidade: uma tela opcional do Miller Suite em “Sobre e Suporte”, com planos que liberam os recursos pagos dos outros apps e jogos do criador. Tudo no Embr funciona sem eles.
 
 ## marketing_url
 https://wemiller.com/apps/embr/

@@ -73,6 +73,7 @@ struct EmbrApp: App {
                         // with whatever state we launched with.
                         DebtSpotlightIndexer.reindex(DebtTracker.shared.getDebts())
                         DebtTracker.shared.refreshWidgetSnapshot()
+                        SuiteStore.shared.start()
                     }
             }
         }

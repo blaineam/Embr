@@ -34,7 +34,7 @@ Ein besonderer Dank geht an meinen besten Freund Austin Buck, der die App-Icons 
 Schuldenplaner,Schulden tilgen,Tilgungsplan,Schuldenabbau,Budget,Prognose,Diagramm,Finanzplaner
 
 ## whats_new
-Sicherheit: Embr schützt deinen Verschlüsselungsschlüssel jetzt sorgfältiger. Ein gesperrter oder kurzzeitig nicht verfügbarer Schlüsselbund kann Embr nicht mehr dazu bringen, deinen Schlüssel zu ersetzen, wodurch Daten auf deinen anderen Geräten unlesbar werden konnten.
+Neu: ein optionaler Miller-Suite-Bildschirm unter „Info & Support“ mit Plänen, die die kostenpflichtigen Funktionen in den anderen Apps und Spielen des Entwicklers freischalten. Alles in Embr funktioniert auch ohne sie.
 
 ## marketing_url
 https://wemiller.com/apps/embr/

@@ -2,6 +2,15 @@
 
 All notable changes to Embr are documented here.
 
+## [1.5.4] - 2026-12-29
+
+### Added
+- **Miller Suite screen** (About & Support → Miller Suite, iPhone and iPad):
+  the five optional Suite and Ultimate plans with prices from the App Store,
+  restore and offer-code redemption. Embr locks nothing; the plans unlock the
+  paid features in the maker's other apps. The row only shows when the App
+  Store lists the plans or one is owned.
+
 ## [1.5.1] — 2026-12-09
 
 ### Security

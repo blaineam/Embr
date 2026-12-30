@@ -16,6 +16,7 @@ import MillerKit
 
 struct AboutView: View {
     @Environment(\.dismiss) private var dismiss
+    private var suite: SuiteStore { .shared }
 
     var body: some View {
         NavigationStack {
@@ -27,9 +28,21 @@ struct AboutView: View {
             // eight languages Embr ships.
             Form {
                 AboutSection(app: .embr)
+                // Only when the App Store lists the plans or one is owned.
+                if suite.showsEntry {
+                    Section {
+                        NavigationLink {
+                            SuitePlansView(store: suite)
+                        } label: {
+                            Label("Miller Suite", systemImage: "square.grid.2x2")
+                        }
+                        .accessibilityIdentifier("about.suite")
+                    }
+                }
                 SupportSection(app: .embr)
                 LoveThisAppSection(app: .embr)
             }
+            .task { await suite.load() }
             .navigationTitle("About & Support")
             #if !os(macOS)
             .navigationBarTitleDisplayMode(.inline)

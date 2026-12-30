@@ -29,7 +29,7 @@ Un ringraziamento speciale al mio migliore amico, Austin Buck, che ha creato le 
 piano debiti,estinzione debiti,rimborso,pianificatore,grafico,previsione,privato
 
 ## whats_new
-Sicurezza: Embr ora protegge con più cura la tua chiave di crittografia. Un portachiavi bloccato o momentaneamente non disponibile non può più indurre Embr a sostituire la chiave, cosa che poteva rendere illeggibili i dati sugli altri tuoi dispositivi.
+Novità: una schermata Miller Suite facoltativa in «Info e supporto», con piani che sbloccano le funzioni a pagamento nelle altre app e nei giochi dello sviluppatore. Tutto in Embr funziona anche senza.
 
 ## marketing_url
 https://wemiller.com/apps/embr/
