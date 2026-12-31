@@ -42,6 +42,7 @@ final class FullFreePlanTests: FreePlanTestCase {
         picture("plans-button")
         XCUIDevice.shared.appearance = .dark
         defer { XCUIDevice.shared.appearance = .light }
+        Thread.sleep(forTimeInterval: 3)   // the screen takes a moment to turn dark
         picture("plans-button-dark")
         button.tap()
         XCTAssertTrue(plansScreen("Every debt, all the way to zero").waitForExistence(timeout: 15))
