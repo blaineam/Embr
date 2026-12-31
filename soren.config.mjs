@@ -65,13 +65,21 @@ function dedicatedSimulator(name, deviceType, platform = 'iOS') {
       .filter((r) => r.platform === platform && r.isAvailable)
       .sort((x, y) => x.version.localeCompare(y.version, undefined, { numeric: true }))
       .pop();
-    if (runtime) {
-      const udid = execFileSync('xcrun', ['simctl', 'create', name, deviceType, runtime.identifier], { encoding: 'utf8' }).trim();
-      return `platform=${platform} Simulator,id=${udid}`;
+    // The first device type the newest runtime accepts.
+    for (const type of runtime ? [deviceType].flat() : []) {
+      try {
+        const udid = execFileSync('xcrun', ['simctl', 'create', name, type, runtime.identifier], { encoding: 'utf8' }).trim();
+        return `platform=${platform} Simulator,id=${udid}`;
+      } catch { /* this runtime has no such device — try the next */ }
     }
   } catch { /* no simctl on this host — fall through */ }
   return null;
 }
+
+const PRO_MAX = [
+  'com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro-Max',
+  'com.apple.CoreSimulator.SimDeviceType.iPhone-18-Pro-Max',
+];
 
 // SIMULATOR OVERRIDES. A loaded machine (or an agent lane told to boot at most
 // one simulator) can pin every suite to a device it already has booted instead
@@ -111,7 +119,9 @@ export default {
       buildGroup: 'ios',
       project: 'Embr.xcodeproj',
       scheme: 'Embr',
-      destination: pinned('EMBR_IOS_SIM_UDID', 'iOS') ?? 'platform=iOS Simulator,name=iPhone 17 Pro Max,OS=latest',
+      destination: pinned('EMBR_IOS_SIM_UDID', 'iOS')
+        ?? dedicatedSimulator('Embr UI iPhone Pro Max', PRO_MAX)
+        ?? 'platform=iOS Simulator,name=iPhone 18 Pro Max,OS=latest',
       signing: { team: '8ZVSPZYSVF' },
       extraArgs: ['-only-testing:EmbrTests', '-parallel-testing-enabled', 'NO'],
       description: 'EmbrTests — payoff math, encryption, KVS sync, widgets, watch VM',
@@ -167,8 +177,8 @@ export default {
       project: 'Embr.xcodeproj',
       scheme: 'Embr',
       destination: pinned('EMBR_IOS_SIM_UDID', 'iOS')
-        ?? dedicatedSimulator('Embr UI iPhone 17 Pro Max', 'com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro-Max')
-        ?? 'platform=iOS Simulator,name=iPhone 17 Pro Max,OS=latest',
+        ?? dedicatedSimulator('Embr UI iPhone Pro Max', PRO_MAX)
+        ?? 'platform=iOS Simulator,name=iPhone 18 Pro Max,OS=latest',
       shutdownSimulator: true,
       signing: { team: '8ZVSPZYSVF' },
       extraArgs: ['-only-testing:EmbrTests', '-only-testing:EmbrUITests', '-parallel-testing-enabled', 'NO'],
