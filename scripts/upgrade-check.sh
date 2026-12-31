@@ -49,7 +49,11 @@ for side in old new; do cat "$TMP/check.swift" >> "$TMP/$side/EmbrUITests/Flows/
 RUNTIME="$(xcrun simctl list runtimes available -j | python3 -I -c 'import json,sys
 r=[x for x in json.load(sys.stdin)["runtimes"] if x["platform"]=="iOS"]
 print(max(r,key=lambda x:[int(n) for n in x["version"].split(".")])["identifier"])')"
-SIM="$(xcrun simctl create 'Embr Upgrade iPhone' com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro "$RUNTIME")"
+# The first of these the newest runtime accepts (GitHub's has no iPhone 17 Pro).
+for type in iPhone-17-Pro iPhone-18-Pro; do
+    SIM="$(xcrun simctl create 'Embr Upgrade iPhone' "com.apple.CoreSimulator.SimDeviceType.$type" "$RUNTIME" 2>/dev/null)" && break
+done
+[ -n "$SIM" ] || { echo "no iPhone simulator could be created"; exit 1; }
 
 if [ "${SOREN_ADHOC_SIGN:-0}" = 1 ]; then
     SIGN=(CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=YES)
