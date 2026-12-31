@@ -105,6 +105,7 @@ enum SettingIntentError: Error, CustomLocalizedStringResourceConvertible {
 // MARK: - Get
 
 struct GetSettingIntent: AppIntent {
+    static let authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
     static var title: LocalizedStringResource = "Get Embr Setting"
     static var description = IntentDescription(
         "Reads one of Embr's settings, like the extra payment amount.",
@@ -139,6 +140,7 @@ struct GetSettingIntent: AppIntent {
 // MARK: - Set
 
 struct SetSettingIntent: AppIntent {
+    static let authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
     static var title: LocalizedStringResource = "Set Embr Setting"
     static var description = IntentDescription(
         "Updates one of Embr's settings, like the extra payment amount.",

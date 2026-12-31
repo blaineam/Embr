@@ -6,6 +6,9 @@
 //  payoff dates, total debt, and list debts. All values are returned so they
 //  can be chained in Shortcuts.
 //
+//  Siri can run an intent from a locked device, so every one of them asks
+//  for the device to be unlocked first (authenticationPolicy).
+//
 
 import AppIntents
 import Foundation
@@ -13,6 +16,7 @@ import Foundation
 // MARK: - Log a payment
 
 struct AddPaymentIntent: AppIntent {
+    static let authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
     static var title: LocalizedStringResource = "Log a Payment"
     static var description = IntentDescription(
         "Logs a payment toward one of your debts and updates its balance.",
@@ -89,6 +93,7 @@ enum AddPaymentError: Error, CustomLocalizedStringResourceConvertible {
 // MARK: - Read balance
 
 struct GetBalanceIntent: AppIntent {
+    static let authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
     static var title: LocalizedStringResource = "Get Debt Balance"
     static var description = IntentDescription(
         "Returns the current balance of a debt.",
@@ -118,6 +123,7 @@ struct GetBalanceIntent: AppIntent {
 // MARK: - Payoff date
 
 struct GetPayoffDateIntent: AppIntent {
+    static let authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
     static var title: LocalizedStringResource = "Get Payoff Date"
     static var description = IntentDescription(
         "Returns the projected payoff date for a debt based on your current payment plan.",
@@ -178,6 +184,7 @@ enum GetPayoffDateError: Error, CustomLocalizedStringResourceConvertible {
 // MARK: - Total debt
 
 struct GetTotalDebtIntent: AppIntent {
+    static let authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
     static var title: LocalizedStringResource = "Get Total Debt"
     static var description = IntentDescription(
         "Returns the combined balance across all of your debts.",
@@ -205,6 +212,7 @@ struct GetTotalDebtIntent: AppIntent {
 // MARK: - List debts
 
 struct ListDebtsIntent: AppIntent {
+    static let authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
     static var title: LocalizedStringResource = "List Debts"
     static var description = IntentDescription(
         "Returns all of your debts so they can be used in other Shortcuts actions.",
