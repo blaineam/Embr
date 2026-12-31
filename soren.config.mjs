@@ -108,6 +108,7 @@ export default {
     //    absent.)
     unit: {
       type: 'xcodebuild-test',
+      buildGroup: 'ios',
       project: 'Embr.xcodeproj',
       scheme: 'Embr',
       destination: pinned('EMBR_IOS_SIM_UDID', 'iOS') ?? 'platform=iOS Simulator,name=iPhone 17 Pro Max,OS=latest',
@@ -162,6 +163,7 @@ export default {
     //    to do with the code under test.
     ui: {
       type: 'xcodebuild-test',
+      buildGroup: 'ios',
       project: 'Embr.xcodeproj',
       scheme: 'Embr',
       destination: pinned('EMBR_IOS_SIM_UDID', 'iOS')
@@ -179,6 +181,7 @@ export default {
     //    iPad size. Dedicated simulator for the same reason as `ui`.
     'ui-ipad': {
       type: 'xcodebuild-test',
+      buildGroup: 'ios',
       project: 'Embr.xcodeproj',
       scheme: 'Embr',
       destination: pinned('EMBR_IPAD_SIM_UDID', 'iOS')
@@ -197,6 +200,7 @@ export default {
     //    simulator, shut down afterwards.
     'ui-watch': {
       type: 'xcodebuild-test',
+      buildGroup: 'watch',
       project: 'Embr.xcodeproj',
       scheme: 'EmbrWatch',
       destination: pinned('EMBR_WATCH_SIM_UDID', 'watchOS')
@@ -220,12 +224,20 @@ export default {
     //    Signed for the same keychain reason as `unit`.
     watch: {
       type: 'xcodebuild-test',
+      buildGroup: 'watch',
       project: 'Embr.xcodeproj',
       scheme: 'EmbrWatch',
       destination: pinned('EMBR_WATCH_SIM_UDID', 'watchOS') ?? watchDestination(),
       signing: { team: '8ZVSPZYSVF' },
       extraArgs: ['-only-testing:EmbrWatchTests', '-parallel-testing-enabled', 'NO'],
       description: 'EmbrWatchTests — watchOS-native shared logic + watch VM + build-7 guard',
+    },
+
+    // ── The last release writes debts, this build reads them (installed over it).
+    upgrade: {
+      type: 'cmd',
+      cmd: './scripts/upgrade-check.sh',
+      description: 'data saved by the last release shows in this build',
     },
 
     // ── Localization gate: every catalog key translated (state `translated`)
@@ -256,5 +268,5 @@ export default {
   // LegacyMigrationTests, EncryptionManagerTests) live in EmbrTests.
   migration: ['unit'],
 
-  release: { requireGreen: ['unit', 'ui', 'coverage', 'watch', 'l10n'] },
+  release: { requireGreen: ['unit', 'ui', 'coverage', 'upgrade', 'watch', 'l10n'] },
 };

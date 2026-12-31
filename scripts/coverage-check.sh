@@ -124,12 +124,19 @@ echo "  simulator: $SIM_LABEL — $SIM_UDID"
 # failures above — same contract as the no-simulator skip, so an archive-only
 # Xcode Cloud workflow stays green.
 SIGN_TEAM="${SIGN_TEAM:-8ZVSPZYSVF}"
-if ! security find-identity -v -p codesigning 2>/dev/null \
+# A GitHub runner has no identity and says so with SOREN_ADHOC_SIGN=1: a
+# simulator only needs the entitlements embedded, which ad-hoc signing does.
+if [ "${SOREN_ADHOC_SIGN:-0}" = 1 ]; then
+    SIGN_ARGS=(CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=YES)
+    echo "  signing: ad hoc"
+elif ! security find-identity -v -p codesigning 2>/dev/null \
         | grep -qE '^ +[0-9]+\) [0-9A-F]{40} '; then
     echo "  no codesigning identity available → skipping coverage gate (exit 0)."
     exit 0
+else
+    SIGN_ARGS=(-allowProvisioningUpdates DEVELOPMENT_TEAM="$SIGN_TEAM" CODE_SIGN_STYLE=Automatic)
+    echo "  signing: automatic, team $SIGN_TEAM"
 fi
-echo "  signing: automatic, team $SIGN_TEAM"
 
 rm -rf "$XCRESULT"
 cd "$ROOT"
@@ -143,8 +150,7 @@ if ! xcodebuild test \
         -parallel-testing-enabled NO \
         -derivedDataPath "$DD" \
         -resultBundlePath "$XCRESULT" \
-        -allowProvisioningUpdates \
-        DEVELOPMENT_TEAM="$SIGN_TEAM" CODE_SIGN_STYLE=Automatic \
+        "${SIGN_ARGS[@]}" \
         > "$LOG" 2>&1; then
     echo "  UNIT TESTS FAILED — log: $LOG"
     tail -30 "$LOG"

@@ -1,0 +1,27 @@
+{
+  "app": "Embr",
+  "builds": { "ios": { "suite": "unit" }, "watch": { "suite": "watch" } },
+  "lint": [{ "name": "strings", "suites": ["l10n"], "on": "linux", "timeout": 10 }],
+  "unit": [
+    { "name": "iphone", "suites": ["unit"], "build": "ios" },
+    { "name": "watch", "suites": ["watch"], "build": "watch" }
+  ],
+  "qa": [
+    { "name": "coverage", "suites": ["coverage"] },
+    { "name": "upgrade", "suites": ["upgrade"] }
+  ],
+  "e2e": [
+    { "name": "iphone", "suites": ["ui"], "build": "ios" },
+    { "name": "ipad", "suites": ["ui-ipad"], "build": "ios" },
+    { "name": "watch", "suites": ["ui-watch"], "build": "watch" }
+  ],
+  "cross-device": "the watch and iPhone meet only through iCloud, which a simulator runner can't sign in to",
+  "changes": [
+    { "paths": ["*.md", "LICENSE", "docs/**", "screenshots/**", ".local-ci.conf", ".local-screenshots.conf", "knox.config.mjs", "semgrep.yml", ".github/workflows/semgrep.yml"], "jobs": [] },
+    { "paths": ["EmbrUITests/**"], "jobs": ["e2e/iphone", "e2e/ipad"] },
+    { "paths": ["EmbrWatchUITests/**"], "jobs": ["e2e/watch"] },
+    { "paths": ["EmbrTests/Suite/**"], "jobs": ["unit/iphone", "qa/coverage"] },
+    { "paths": ["scripts/coverage-check.sh"], "jobs": ["qa/coverage"] },
+    { "paths": ["scripts/upgrade-check.sh"], "jobs": ["qa/upgrade"] }
+  ]
+}
