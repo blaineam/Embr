@@ -64,6 +64,7 @@ print(max(r,key=lambda x:[int(n) for n in x["version"].split(".")])["identifier"
     SIM="$(xcrun simctl create 'Embr Upgrade iPhone' "$type" "$RUNTIME" | grep -Eo '[0-9A-F]{8}(-[0-9A-F]{4}){3}-[0-9A-F]{12}' | tail -1)" && break
 done
 [ -n "$SIM" ] || { echo "no iPhone simulator could be created"; exit 1; }
+xcrun simctl bootstatus "$SIM" -b >/dev/null   # a new simulator settles while Xcode builds; before that, launching the app timed out
 
 if [ "${SOREN_ADHOC_SIGN:-0}" = 1 ]; then
     SIGN=(CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=YES)
