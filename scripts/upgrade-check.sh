@@ -27,9 +27,17 @@ final class UpgradeCheckTests: XCTestCase {
             XCTAssertTrue(form.waitUntilShown())
             form.fill(name: name, balance: "20000", starting: "20000", payment: "300")
             form.save()
-            XCTAssertTrue(dashboard.card(named: name).waitForExistence(timeout: 30), name)
+            XCTAssertTrue(find(dashboard.card(named: name), in: app), name)
+            for _ in 0..<6 where !dashboard.addButton.isHittable { app.swipeDown() }
         }
         sleep(5)
+    }
+    /// A card can be below or above what's on screen.
+    private func find(_ card: XCUIElement, in app: XCUIApplication) -> Bool {
+        if card.waitForExistence(timeout: 10) { return true }
+        for _ in 0..<4 { app.swipeUp(); if card.waitForExistence(timeout: 4) { return true } }
+        for _ in 0..<8 { app.swipeDown(); if card.waitForExistence(timeout: 4) { return true } }
+        return false
     }
     func testRead() {
         continueAfterFailure = false
@@ -37,8 +45,7 @@ final class UpgradeCheckTests: XCTestCase {
         let dashboard = DashboardPage(app)
         for name in names {
             let card = dashboard.card(named: name)
-            for _ in 0..<4 where !card.waitForExistence(timeout: 8) { app.swipeUp() }
-            XCTAssertTrue(card.exists, name)
+            XCTAssertTrue(find(card, in: app), name)
             XCTAssertEqual(dashboard.balance(of: card).label, "Balance $20,000.00")
         }
     }
