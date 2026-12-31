@@ -46,12 +46,15 @@ final class UpgradeCheckTests: XCTestCase {
 SWIFT
 for side in old new; do cat "$TMP/check.swift" >> "$TMP/$side/EmbrUITests/Flows/AddDebtFlowTests.swift"; done
 
-RUNTIME="$(xcrun simctl list runtimes available -j | python3 -I -c 'import json,sys
-r=[x for x in json.load(sys.stdin)["runtimes"] if x["platform"]=="iOS"]
-print(max(r,key=lambda x:[int(n) for n in x["version"].split(".")])["identifier"])')"
-# The first of these the newest runtime accepts (GitHub's has no iPhone 17 Pro).
+# The first of these that the newest iOS runs. A runtime made for one model only is in the list too, and simctl
+# may explain its choice before the new id, so take a runtime that names the model, and only the id.
 for type in iPhone-17-Pro iPhone-18-Pro; do
-    SIM="$(xcrun simctl create 'Embr Upgrade iPhone' "com.apple.CoreSimulator.SimDeviceType.$type" "$RUNTIME" 2>/dev/null)" && break
+    type="com.apple.CoreSimulator.SimDeviceType.$type"
+    RUNTIME="$(xcrun simctl list runtimes available -j | python3 -I -c 'import json,sys
+r=[x for x in json.load(sys.stdin)["runtimes"] if x["platform"]=="iOS" and any(d["identifier"]==sys.argv[1] for d in x.get("supportedDeviceTypes",[]))]
+print(max(r,key=lambda x:[int(n) for n in x["version"].split(".")])["identifier"] if r else "")' "$type")"
+    [ -n "$RUNTIME" ] || continue
+    SIM="$(xcrun simctl create 'Embr Upgrade iPhone' "$type" "$RUNTIME" | grep -Eo '[0-9A-F]{8}(-[0-9A-F]{4}){3}-[0-9A-F]{12}' | tail -1)" && break
 done
 [ -n "$SIM" ] || { echo "no iPhone simulator could be created"; exit 1; }
 

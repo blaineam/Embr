@@ -61,15 +61,18 @@ function dedicatedSimulator(name, deviceType, platform = 'iOS') {
       const hit = devs.find((d) => d.name === name && d.isAvailable);
       if (hit) return `platform=${platform} Simulator,id=${hit.udid}`;
     }
-    const runtime = list('runtimes').runtimes
+    const runtimes = list('runtimes').runtimes
       .filter((r) => r.platform === platform && r.isAvailable)
-      .sort((x, y) => x.version.localeCompare(y.version, undefined, { numeric: true }))
-      .pop();
-    // The first device type the newest runtime accepts.
-    for (const type of runtime ? [deviceType].flat() : []) {
+      .sort((x, y) => y.version.localeCompare(x.version, undefined, { numeric: true }));
+    // The first device type a runtime accepts, on the newest that does. Some runtimes are for one model only.
+    for (const type of [deviceType].flat()) {
+      const runtime = runtimes.find((r) => (r.supportedDeviceTypes ?? []).some((d) => d.identifier === type));
+      if (!runtime) continue;
       try {
-        const udid = execFileSync('xcrun', ['simctl', 'create', name, type, runtime.identifier], { encoding: 'utf8' }).trim();
-        return `platform=${platform} Simulator,id=${udid}`;
+        // simctl may explain its choice before the new id.
+        const udid = execFileSync('xcrun', ['simctl', 'create', name, type, runtime.identifier], { encoding: 'utf8' })
+          .match(/[0-9A-F]{8}(-[0-9A-F]{4}){3}-[0-9A-F]{12}/g)?.pop();
+        if (udid) return `platform=${platform} Simulator,id=${udid}`;
       } catch { /* this runtime has no such device — try the next */ }
     }
   } catch { /* no simctl on this host — fall through */ }
@@ -214,7 +217,7 @@ export default {
       project: 'Embr.xcodeproj',
       scheme: 'EmbrWatch',
       destination: pinned('EMBR_WATCH_SIM_UDID', 'watchOS')
-        ?? dedicatedSimulator('Embr UI Watch S11 46mm', 'com.apple.CoreSimulator.SimDeviceType.Apple-Watch-Series-11-46mm', 'watchOS')
+        ?? dedicatedSimulator('Embr UI Watch S11 46mm', ['com.apple.CoreSimulator.SimDeviceType.Apple-Watch-Series-11-46mm', 'com.apple.CoreSimulator.SimDeviceType.Apple-Watch-Series-12-46mm'], 'watchOS')
         ?? watchDestination(),
       shutdownSimulator: true,
       signing: { team: '8ZVSPZYSVF' },
