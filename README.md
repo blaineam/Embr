@@ -1,60 +1,65 @@
-# Embr - Burn Down Debts
+<p align="center">
+  <a href="https://wemiller.com/apps/embr/"><img src="docs/readme/icon.png" width="128" height="128" alt="Embr's app icon"></a>
+</p>
 
-Embr is a debt payoff planning app for iPhone, iPad, and Apple Watch.
-It features:
-* A clean interface
-* fast calculations
-* Privacy Centered with zero data collection
-* Automatic iCloud Sync across your Apple Devices
-* Siri & Shortcuts support — log payments and look up balances hands-free
-* Home screen and lock screen widgets for payoff progress and the next payment due — Ember Glow themed, with tappable per-debt rows that deep link straight to each debt's details
-* An Apple Watch app with payoff rings, a Smart Stack complication, and payment logging from the wrist
-* Available in English, Simplified Chinese, Japanese, German, French, Spanish, Korean, Brazilian Portuguese and Italian — on iPhone, iPad, Apple Watch and in the widgets
+<h1 align="center">Embr</h1>
 
-Simple add the details about your debts in the app and instantly see two possible payoff plans to help motivate you to get out of debt fast.
-Want to focus on an individual debt first, drag and reorder the debts around and see the calculations instantly update.
+<p align="center"><b>Plan your path to debt freedom.</b></p>
 
-Embr is developed from the inherent need for a good app in the space and the math was approved by a CPA.
+<p align="center">
+  <a href="https://apps.apple.com/app/id6727006089"><img src="docs/readme/app-store.png" height="44" alt="Get Embr on the App Store"></a>&nbsp;
+  <a href="https://wemiller.com/apps/embr/"><img src="docs/readme/website.png" height="44" alt="See more on the website"></a>
+</p>
 
-The "Paying Extra" plan uses the order of your debts and carries the minnimum monthly amount over to the next debt, factoring in interest and a configured monthly extra payment towards debt.
+<p align="center">
+  <img src="docs/readme/hero.webp" width="100%" alt="Embr on two iPhones and an Apple Watch: two payoff plans drawn as lines, the details of one debt, and a ring showing how much is paid">
+</p>
 
-## Project layout
+Debt weighs more when you can't see the end of it. So Embr draws you the end: a line that goes down, a date where it stops, and how much sooner that could be if you can add a little extra.
 
-| Folder | Target | Notes |
-| --- | --- | --- |
-| `Embr/` | iOS app | SwiftUI app, App Intents in `Embr/Intents/` |
-| `Shared/` | all | Models, DebtTracker, encryption, widget snapshot + payment logic shared across every target |
-| `EmbrWidgets/` | iOS widget extension | Payoff Progress + Next Payment Due (system + lock screen families) |
-| `EmbrWatch/` | watchOS app | Progress rings + Digital Crown payment flow |
-| `EmbrWatchWidgets/` | watchOS widget extension | Smart Stack / complication families |
-| `EmbrTests/`, `EmbrUITests/` | tests | Run with `xcodebuild test -scheme Embr` (parallel testing off) |
-| `EmbrWatchTests/` | watchOS tests | Hosted by EmbrWatch; also compiles the shared `EmbrTests` logic suites. Run with `xcodebuild test -scheme EmbrWatch -only-testing:EmbrWatchTests` on a watchOS simulator (by UDID) |
+It works on iPhone, iPad and Apple Watch. There's no lecture inside and no judgment, just your numbers, lined up and pointing somewhere better.
 
-Localization: one String Catalog, `Embr/Localizable.xcstrings`, is a member of
-all four targets (app, widgets, watch app, watch widgets) — a bundle without it
-renders English. Values persisted as English identifiers (payment schedules,
-chart series) are shown through `Shared/LocalizedDisplay.swift`, never via
-`rawValue`.
+## How it helps
 
-App Store screenshots: `./scripts/update-screenshots.sh --no-upload` runs both
-capture rigs (watch, then iPhone + iPad) and captures the complete scene set in
-every listing language (`screenshots/<device>/<locale>/`). Point the rigs at
-dedicated simulators with `EMBR_WATCH_UDID`, `EMBR_IPHONE_UDID` and
-`EMBR_IPAD_UDID`.
+- **Two plans, side by side.** See your payoff with minimum payments, and with something extra each month.
+- **Your order.** Drag the debt you want gone first to the top, and every date is worked out again on the spot.
+- **Quick updates.** Type in a new balance when you have one. If you'd rather not, Embr can count your regular payments for you.
+- **A nudge where you need it.** Widgets keep the next payment in sight, and Siri can log one for you.
+- **Progress on your wrist.** Each debt has a ring on Apple Watch. Turn the crown to log a payment and watch it fill.
+- **A small party.** When a debt is paid off, there's confetti. You earned it.
 
-Data flow: debts are AES-GCM encrypted and synced through iCloud Key-Value
-Storage; the encryption key lives in iCloud Keychain (shared with the watch
-via a keychain access group). Widgets read an unencrypted-on-device snapshot
-written to the `group.com.blaineam.Embr` App Group container.
+An accountant checked the math, and it counts interest and extra payments. Real balances move around, so treat the dates as a plan to aim for.
 
-> Release note: the App Group (`group.com.blaineam.Embr`) and the new
-> watch/widget bundle ids need to exist in the developer portal before
-> device/archive builds; automatic signing in Xcode will register them on
-> first device build.
+## Your numbers are yours
+
+Embr collects nothing. There's no account, no tracking and no Embr server. Your debts stay in step across your devices through your own iCloud.
+
+## Get it
+
+[Embr is on the App Store](https://apps.apple.com/app/id6727006089) for iPhone and iPad, with iOS or iPadOS 18 or later, and for Apple Watch with watchOS 11 or later. You buy it once, everything is included, and there's no subscription.
+
+## Build it yourself
+
+You need a Mac with a current version of Xcode.
+
+```sh
+git clone https://github.com/blaineam/Embr.git
+cd Embr
+open Embr.xcodeproj
+```
+
+Pick a simulator and press Run. For your own iPhone, choose your own team, bundle identifiers and app group under Signing first.
+
+Want to check the math yourself, or see how the watch and widgets keep up? [How Embr works](docs/HOW-IT-WORKS.md) shows where everything lives.
+
+## Pitch in
+
+Bugs, ideas and pull requests are all welcome. [Open an issue](https://github.com/blaineam/Embr/issues), or read [how to contribute](CONTRIBUTING.md) first. Please leave real balances out of screenshots. We keep things friendly here, and the [code of conduct](CODE_OF_CONDUCT.md) says how. For a security problem, please use **Report a vulnerability** on the Security tab.
 
 ## License
 
-Embr is free software under the [GNU AGPL, version 3 or later](LICENSE). Copyright (C) Blaine Miller.
-The name, icon and artwork are not part of that license: see [TRADEMARKS.md](TRADEMARKS.md).
-Third-party parts keep their own licenses: see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
-Outside contributions need the [contributor agreement](CLA.md).
+Embr's code is free software under the [GNU AGPL, version 3 or later](LICENSE). Read it, learn from it, change it and share it, as long as you pass the same freedoms on.
+
+The name, icon and artwork stay with Embr, and [TRADEMARKS.md](TRADEMARKS.md) explains what that means for a fork. Parts made by other people keep [their own licenses](THIRD-PARTY-NOTICES.md).
+
+<p align="center"><sub>Made by <a href="https://wemiller.com">Blaine Miller</a>, along with <a href="https://wemiller.com/apps/">a whole family of apps</a>.</sub></p>
