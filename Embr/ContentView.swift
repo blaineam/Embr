@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import MillerSuite
 import MillerKit
 import Charts
 
@@ -47,24 +48,9 @@ struct ContentView: View {
         
         GeometryReader { proxy in
             VStack {
-                HStack(alignment: .center) {
-                    // Was a 30×30 clear spacer, there only to keep the logo
-                    // centered. It's now the way into About & Support: the
-                    // header is the one piece of chrome on screen in every
-                    // state (empty, portrait, landscape), so support and the
-                    // rating ask stop depending on having debts and scrolling
-                    // past all of them.
-                    Button {
-                        showAbout = true
-                    } label: {
-                        Image(systemName: "info.circle")
-                            .imageScale(.large)
-                            .foregroundStyle(.tint)
-                    }
-                    .frame(width: 30, height: 30)
-                    .accessibilityLabel("About & Support")
-                    .accessibilityIdentifier("info.circle")
-                    Spacer()
+                // The logo is centred on its own, so the buttons beside it never
+                // push it off centre.
+                ZStack {
                     Image("logo")
                         .resizable()
                         .renderingMode(.template)
@@ -72,13 +58,37 @@ struct ContentView: View {
                         .aspectRatio(contentMode: .fit)
                         .frame(width: 100, height: 30)
                         .accessibilityHidden(true)
-                    Spacer()
-                    Button(action: addDebt) {
-                        Image(systemName: "plus.rectangle.fill").imageScale(.large)
-                            .foregroundStyle(.tint)
+                    HStack(alignment: .center) {
+                        // Was a 30×30 clear spacer, there only to keep the logo
+                        // centered. It's now the way into About & Support: the
+                        // header is the one piece of chrome on screen in every
+                        // state (empty, portrait, landscape), so support and the
+                        // rating ask stop depending on having debts and scrolling
+                        // past all of them.
+                        Button {
+                            showAbout = true
+                        } label: {
+                            Image(systemName: "info.circle")
+                                .imageScale(.large)
+                                .foregroundStyle(.tint)
+                        }
+                        .frame(width: 30, height: 30)
+                        .accessibilityLabel("About & Support")
+                        .accessibilityIdentifier("info.circle")
+                        Spacer()
+                        // Quiet once Embr Plus is theirs, and until the App Store has answered.
+                        SuitePlansButton(owned: debtTracker.access != .free,
+                                         colors: [EmbrPalette.buttonStart, EmbrPalette.buttonEnd], compact: true) {
+                            plusMoment = .browse
+                        }
+                        .accessibilityIdentifier("dashboard.plans")
+                        Button(action: addDebt) {
+                            Image(systemName: "plus.rectangle.fill").imageScale(.large)
+                                .foregroundStyle(.tint)
+                        }
+                        .accessibilityLabel("Add Debt")
+                        .accessibilityIdentifier("plus.rectangle.fill")
                     }
-                    .accessibilityLabel("Add Debt")
-                    .accessibilityIdentifier("plus.rectangle.fill")
                 }.padding()
                 if debtTracker.debts.isEmpty {
                     Spacer()

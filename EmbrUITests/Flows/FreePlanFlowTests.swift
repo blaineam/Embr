@@ -36,6 +36,15 @@ class FreePlanTestCase: EmbrUITestCase {
 /// The sample fixture is exactly the free plan's two debts.
 final class FullFreePlanTests: FreePlanTestCase {
 
+    func testThePlansButtonOnTheMainScreenOpensThePlans() {
+        let button = app.anyElement("dashboard.plans")
+        XCTAssertTrue(button.waitForExistence(timeout: 10))
+        picture("plans-button")
+        button.tap()
+        XCTAssertTrue(plansScreen("Every debt, all the way to zero").waitForExistence(timeout: 15))
+        closePlans("Every debt, all the way to zero")
+    }
+
     func testAThirdDebtOpensThePlansAndTheDebtsStay() {
         dashboard.addButton.tap()
         XCTAssertTrue(plansScreen("Room for every debt").waitForExistence(timeout: 15))

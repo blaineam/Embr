@@ -18,6 +18,7 @@ Embr goes free, with Embr Plus. Rules, products and release order: docs/PLANS.md
   scheduled payments pause and catch up when Plus returns.
 
 ### Changed
+- A button on the main screen opens the plans.
 - Sturdier handling of the encryption key.
 
 (1.5.4, a Miller Suite screen for an app that locked nothing, never shipped and

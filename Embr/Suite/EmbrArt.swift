@@ -20,6 +20,10 @@ enum EmbrPalette {
     static let violet = Color(red: 0.56, green: 0.36, blue: 0.95)
     static let sky = Color(red: 0.25, green: 0.63, blue: 0.96)
 
+    /// The plans button on the main screen: white reads on both.
+    static let buttonStart = Color(red: 0.85, green: 0.17, blue: 0.11)
+    static let buttonEnd = Color(red: 0.82, green: 0.07, blue: 0.22)
+
     static let confetti = [red, orange, pink, violet]
 }
 
