@@ -31,8 +31,7 @@ struct EmbrApp: App {
             }
             #endif
 
-            // Initialize encryption (generates key on first launch if needed)
-            _ = EncryptionManager.shared.getOrCreateKey()
+            // The first save makes the encryption key (see EncryptionManager).
 
             // Track app launch for rating prompt
             AppStoreRatingManager.shared.incrementLaunchCount()

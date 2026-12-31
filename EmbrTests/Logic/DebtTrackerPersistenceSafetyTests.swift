@@ -124,6 +124,83 @@ final class DebtTrackerPersistenceSafetyTests: XCTestCase {
         XCTAssertEqual(keychain.currentKey, key)
     }
 
+    // MARK: - Fresh device with a stored list
+
+    /// The list as another device stored it, and that device's key.
+    private func otherDevice(_ debts: [Debt] = DebtFixtures.typicalPortfolio) throws -> (payload: Data, key: Data) {
+        let (encryption, keychain) = makeIsolatedEncryption()
+        return (try encryption.encrypt(debts), try XCTUnwrap(keychain.currentKey))
+    }
+
+    func testFreshDevice_StoredListWithoutItsKey_WritesNothingToTheKeychain() throws {
+        let (payload, realKey) = try otherDevice()
+        let store = MockKeyValueStore()
+        store.set(payload, forKey: debtsKey)
+        let (encryption, keychain) = makeIsolatedEncryption()
+
+        let tracker = DebtTracker([], store: store, encryption: encryption)
+        XCTAssertFalse(tracker.canPersist)
+        XCTAssertFalse(tracker.save(DebtFixtures.simpleDebt(name: "Added too early")))
+        tracker.processAutoPayments()
+        tracker.retryUnreadablePayload()
+        tracker.performKeyRotationIfNeeded()
+        let reloaded = expectation(description: "notification handled")
+        DebtTracker.dataDidChangeHandler = { _ in reloaded.fulfill() }
+        defer { DebtTracker.dataDidChangeHandler = nil }
+        tracker.notificationFromCloud(notification: NSNotification(name: NSUbiquitousKeyValueStore.didChangeExternallyNotification, object: nil))
+        wait(for: [reloaded], timeout: 5)
+
+        XCTAssertEqual(keychain.setCount, 0, "no key, no timestamp")
+        XCTAssertEqual(store.data(forKey: debtsKey), payload)
+
+        // The key arrives.
+        keychain.setData(realKey, forKey: KeychainManager.encryptionKeyIdentifier)
+        tracker.retryUnreadablePayload()
+        XCTAssertEqual(tracker.debts.count, DebtFixtures.typicalPortfolio.count + 1, "their debts, and the one added meanwhile")
+        XCTAssertEqual(keychain.currentKey, realKey)
+        XCTAssertTrue(tracker.canPersist)
+    }
+
+    func testFreshDevice_ListArrivesWhileOpen_SavingMakesNoKey() throws {
+        let store = MockKeyValueStore()
+        let (encryption, keychain) = makeIsolatedEncryption()
+        let tracker = DebtTracker([], store: store, encryption: encryption)
+        // iCloud delivers the list; its notification has not been handled yet and the key is not here.
+        let (payload, _) = try otherDevice()
+        store.set(payload, forKey: debtsKey)
+
+        XCTAssertFalse(tracker.canPersist)
+        XCTAssertFalse(tracker.save(DebtFixtures.simpleDebt(name: "Added too early")))
+
+        XCTAssertEqual(keychain.setCount, 0)
+        XCTAssertEqual(store.data(forKey: debtsKey), payload)
+    }
+
+    func testBrandNewUser_FirstSaveMakesTheKey() throws {
+        let store = MockKeyValueStore()
+        let (encryption, keychain) = makeIsolatedEncryption()
+        let tracker = DebtTracker([], store: store, encryption: encryption)
+        XCTAssertEqual(keychain.setCount, 0, "opening the app makes no key")
+
+        XCTAssertTrue(tracker.save(DebtFixtures.creditCard))
+
+        XCTAssertNotNil(keychain.currentKey)
+        XCTAssertEqual(DebtTracker([], store: store, encryption: encryption).debts.count, 1)
+    }
+
+    func testDifferentCurrentKey_KeptCopyStillOpensAndSaves() throws {
+        let store = MockKeyValueStore()
+        let (encryption, keychain) = makeIsolatedEncryption()
+        DebtTracker([], store: store, encryption: encryption).save(DebtFixtures.creditCard)
+        let (_, wrongKey) = try otherDevice()
+        keychain.setData(wrongKey, forKey: KeychainManager.encryptionKeyIdentifier)
+
+        let relaunched = DebtTracker([], store: store, encryption: EncryptionManager(keychain: keychain))
+        XCTAssertEqual(relaunched.debts.map(\.name), [DebtFixtures.creditCard.name])
+        XCTAssertTrue(relaunched.save(DebtFixtures.carLoan))
+        XCTAssertEqual(DebtTracker([], store: store, encryption: EncryptionManager(keychain: keychain)).debts.count, 2)
+    }
+
     // MARK: - Legacy migration must not lose the plaintext copy
 
     func testLegacyMigration_KeyUnavailable_KeepsPlaintextCopy() throws {

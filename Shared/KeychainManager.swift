@@ -22,6 +22,8 @@ protocol KeychainStoring: AnyObject {
     /// keychain that cannot answer right now (locked, interaction not allowed,
     /// missing entitlement). Callers that mint keys must only do so on `.absent`.
     func read(forKey key: String) -> KeychainReadResult
+    /// The names of the items that start with `prefix`, in a fixed order; empty when the keychain cannot answer.
+    func keys(withPrefix prefix: String) -> [String]
 }
 
 enum KeychainReadResult: Equatable {
@@ -36,6 +38,8 @@ extension KeychainStoring {
         if let data = getData(forKey: key) { return .found(data) }
         return .absent
     }
+
+    func keys(withPrefix prefix: String) -> [String] { [] }
 }
 
 /// Manages secure storage in iCloud Keychain
@@ -134,6 +138,20 @@ public final class KeychainManager: KeychainStoring {
 
         if let data = result as? Data { return .found(data) }
         return .unavailable
+    }
+
+    func keys(withPrefix prefix: String) -> [String] {
+        let query: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: service,
+            kSecReturnAttributes as String: true,
+            kSecMatchLimit as String: kSecMatchLimitAll,
+            kSecAttrSynchronizable as String: kSecAttrSynchronizableAny
+        ]
+        var result: AnyObject?
+        guard SecItemCopyMatching(query as CFDictionary, &result) == errSecSuccess,
+              let items = result as? [[String: Any]] else { return [] }
+        return Set(items.compactMap { $0[kSecAttrAccount as String] as? String }.filter { $0.hasPrefix(prefix) }).sorted()
     }
 
     /// Delete an item from iCloud Keychain

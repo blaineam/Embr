@@ -108,8 +108,16 @@ class DebtTracker: ObservableObject {
 
     /// Whether a save would actually reach the store right now.
     var canPersist: Bool {
-        if unreadablePayload { recoverUnreadablePayload() }
+        checkStoredPayload()
         return !unreadablePayload && encryption.canEncrypt
+    }
+
+    /// Before anything is saved: make sure the stored payload has been read.
+    private func checkStoredPayload() {
+        if !unreadablePayload, encryption.hasNoKeyYet, let data = store.data(forKey: debtsKey), encryption.isEncrypted(data) {
+            unreadablePayload = true
+        }
+        if unreadablePayload { recoverUnreadablePayload() }
     }
 
     /// Storage key for encrypted debt data
@@ -278,7 +286,7 @@ class DebtTracker: ObservableObject {
     /// Save debts with encryption
     @discardableResult
     private func saveDebtsEncrypted() -> Bool {
-        if unreadablePayload { recoverUnreadablePayload() }
+        checkStoredPayload()
         // Still unreadable: leave the store (and widgets) exactly as they are.
         guard !unreadablePayload else { return false }
 

@@ -17,6 +17,9 @@ Embr goes free, with Embr Plus. Rules, products and release order: docs/PLANS.md
 - Debts already in Embr stay visible and editable whatever happens to a plan;
   scheduled payments pause and catch up when Plus returns.
 
+### Changed
+- Sturdier handling of the encryption key.
+
 (1.5.4, a Miller Suite screen for an app that locked nothing, never shipped and
 is part of this release.)
 

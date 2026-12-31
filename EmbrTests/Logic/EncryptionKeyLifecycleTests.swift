@@ -62,6 +62,35 @@ final class EncryptionKeyLifecycleTests: XCTestCase {
         XCTAssertThrowsError(try manager.decrypt(Data(count: 40)))
     }
 
+    func testDecrypt_WithNoKey_ThrowsAndWritesNothing() throws {
+        let (elsewhere, _) = makeIsolatedEncryption()
+        let ciphertext = try elsewhere.encrypt(Data("x".utf8))
+        let (manager, keychain) = makeIsolatedEncryption()
+
+        XCTAssertThrowsError(try manager.decrypt(ciphertext)) {
+            XCTAssertEqual($0 as? EncryptionError, .keyUnavailable)
+        }
+        XCTAssertNil(manager.tryDecrypt(ciphertext))
+        XCTAssertFalse(manager.needsKeyRotation())
+        XCTAssertEqual(keychain.setCount, 0, "reading writes nothing")
+    }
+
+    func testEncrypt_CurrentKeyStillSyncing_SavesWithTheKeyThatOpenedTheData() throws {
+        // Only the previous key is on this device.
+        let (elsewhere, elsewhereKeychain) = makeIsolatedEncryption()
+        let ciphertext = try elsewhere.encrypt(Data("x".utf8))
+        elsewhere.forceKeyRotation {}
+        let keychain = InMemoryKeychain()
+        keychain.setData(try XCTUnwrap(elsewhereKeychain.previousKey), forKey: EncryptionManager.previousKeyIdentifier)
+        let manager = EncryptionManager(keychain: keychain)
+
+        XCTAssertEqual(try manager.decrypt(ciphertext), Data("x".utf8))
+        let saved = try manager.encrypt(Data("y".utf8))
+
+        XCTAssertNil(keychain.currentKey, "no second current key")
+        XCTAssertEqual(try elsewhere.decrypt(saved), Data("y".utf8), "the other device can read it")
+    }
+
     func testEncrypt_NewKeyCannotBePersisted_Throws() {
         let (manager, keychain) = makeIsolatedEncryption()
         keychain.failWrites = true

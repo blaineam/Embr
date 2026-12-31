@@ -70,6 +70,12 @@ final class InMemoryKeychain: KeychainStoring {
         return items[key] != nil
     }
 
+    func keys(withPrefix prefix: String) -> [String] {
+        readCount += 1
+        guard !failReads else { return [] }
+        return items.keys.filter { $0.hasPrefix(prefix) }.sorted()
+    }
+
     // MARK: - Test helpers
 
     func storeTimestamp(_ date: Date) {

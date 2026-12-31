@@ -3,7 +3,8 @@
 //  Embr
 //
 //  Handles encryption/decryption of financial data using AES-256-GCM.
-//  The encryption key is auto-generated on first launch and stored in iCloud Keychain.
+//  The encryption key is made the first time something is saved and stored in iCloud Keychain.
+//  Reading only reads. A copy of each key is also kept under a name of its own.
 //  Key automatically rolls every 90 days with transparent re-encryption.
 //
 
@@ -33,6 +34,12 @@ public final class EncryptionManager {
     /// Keychain key for storing the previous key (used during rotation)
     static let previousKeyIdentifier = "embr-encryption-key-previous"
 
+    /// Every key in use is also stored under this prefix plus an id made from the key itself.
+    static let keptKeyPrefix = "embr-data-encryption-key."
+
+    /// The key that last opened the stored data, for saving while the current one is still on its way.
+    private var lastOpened: SymmetricKey?
+
     /// Where the key, its timestamp and the previous key live. Production is
     /// always `KeychainManager.shared`; tests inject an in-memory keychain so
     /// the key lifecycle (locked reads, aged keys, rotation) is provable
@@ -58,8 +65,14 @@ public final class EncryptionManager {
         resolveKey() ?? SymmetricKey(size: .bits256)
     }
 
-    /// The persisted key, minting one only when the keychain positively
+    /// Whether saving now would make a new key.
+    var hasNoKeyYet: Bool {
+        lastOpened == nil && keychain.read(forKey: KeychainManager.encryptionKeyIdentifier) == .absent
+    }
+
+    /// The key to save with, minting one only when the keychain positively
     /// reports none exists. nil means the keychain cannot answer right now.
+    /// Never call this to read: see `readingKeys`.
     private func resolveKey() -> SymmetricKey? {
         switch keychain.read(forKey: KeychainManager.encryptionKeyIdentifier) {
         case .found(let keyData):
@@ -67,6 +80,8 @@ public final class EncryptionManager {
         case .unavailable:
             return nil
         case .absent:
+            // Keep using the key that opened the data.
+            if let lastOpened { return lastOpened }
             // If the new key cannot be persisted, nothing may be encrypted
             // with it: ciphertext under a key that is never stored is
             // unrecoverable (the next launch would mint yet another key).
@@ -90,8 +105,27 @@ public final class EncryptionManager {
         // Store key creation timestamp
         let timestampData = withUnsafeBytes(of: now().timeIntervalSince1970) { Data($0) }
         keychain.setData(timestampData, forKey: Self.keyTimestampIdentifier)
+        keepCopy(of: newKey)
 
         return newKey
+    }
+
+    /// The name a key is kept under: a digest, which says nothing about the key.
+    private static func keptIdentifier(for key: SymmetricKey) -> String {
+        let digest = SHA256.hash(data: key.withUnsafeBytes { Data($0) })
+        return keptKeyPrefix + digest.prefix(8).map { String(format: "%02x", $0) }.joined()
+    }
+
+    private func keepCopy(of key: SymmetricKey) {
+        let identifier = Self.keptIdentifier(for: key)
+        guard keychain.read(forKey: identifier) == .absent else { return }
+        keychain.setData(key.withUnsafeBytes { Data($0) }, forKey: identifier)
+    }
+
+    /// Every key here that may open the stored data, likeliest first. Reads only.
+    private func readingKeys() -> [SymmetricKey] {
+        ([KeychainManager.encryptionKeyIdentifier, Self.previousKeyIdentifier] + keychain.keys(withPrefix: Self.keptKeyPrefix))
+            .compactMap { keychain.getData(forKey: $0) }.map { SymmetricKey(data: $0) }
     }
 
     /// Whether `encrypt` can succeed right now (key readable, or minted and
@@ -106,6 +140,8 @@ public final class EncryptionManager {
     /// Check if the key needs rotation
     public func needsKeyRotation() -> Bool {
         let stored = keychain.read(forKey: Self.keyTimestampIdentifier)
+        // No key and no timestamp: nothing to rotate.
+        if stored == .absent, !hasKey() { return false }
         // A keychain that cannot answer right now says nothing about the key's
         // age: never rewrite the timestamp (that would postpone rotation).
         if stored == .unavailable { return false }
@@ -123,14 +159,6 @@ public final class EncryptionManager {
         return keyAge >= keyRotationInterval
     }
 
-    /// Get the previous key (used during decryption fallback)
-    private func getPreviousKey() -> SymmetricKey? {
-        guard let keyData = keychain.getData(forKey: Self.previousKeyIdentifier) else {
-            return nil
-        }
-        return SymmetricKey(data: keyData)
-    }
-
     // MARK: - Encryption
 
     /// Encrypt data using AES-256-GCM
@@ -142,6 +170,7 @@ public final class EncryptionManager {
             guard let combined = sealedBox.combined else {
                 throw EncryptionError.encryptionFailed
             }
+            keepCopy(of: key)
             return combined
         } catch {
             #if DEBUG
@@ -152,33 +181,23 @@ public final class EncryptionManager {
     }
 
     /// Decrypt data using AES-256-GCM
-    /// Falls back to previous key if current key fails (handles cross-device key rotation sync)
+    /// Tries the current key, then the previous one (cross-device key rotation sync), then every kept copy.
+    /// Never writes the current key: with none here it throws `keyUnavailable`, and the caller tries again later.
     public func decrypt(_ data: Data) throws -> Data {
-        guard let key = resolveKey() else { throw EncryptionError.keyUnavailable }
+        let keys = readingKeys()
+        guard !keys.isEmpty else { throw EncryptionError.keyUnavailable }
+        guard let sealedBox = try? AES.GCM.SealedBox(combined: data) else { throw EncryptionError.decryptionFailed }
 
-        do {
-            let sealedBox = try AES.GCM.SealedBox(combined: data)
-            let decryptedData = try AES.GCM.open(sealedBox, using: key)
-            return decryptedData
-        } catch {
-            // Try previous key if available (handles case where data was encrypted with old key)
-            if let previousKey = getPreviousKey() {
-                do {
-                    let sealedBox = try AES.GCM.SealedBox(combined: data)
-                    let decryptedData = try AES.GCM.open(sealedBox, using: previousKey)
-                    #if DEBUG
-                    print("[EncryptionManager] Decrypted using previous key")
-                    #endif
-                    return decryptedData
-                } catch {
-                    // Previous key also failed
-                }
-            }
-            #if DEBUG
-            print("[EncryptionManager] Decryption failed: \(error)")
-            #endif
-            throw EncryptionError.decryptionFailed
+        for key in keys {
+            guard let opened = try? AES.GCM.open(sealedBox, using: key) else { continue }
+            lastOpened = key
+            keepCopy(of: key)
+            return opened
         }
+        #if DEBUG
+        print("[EncryptionManager] Decryption failed: none of \(keys.count) keys opens the data")
+        #endif
+        throw EncryptionError.decryptionFailed
     }
 
     // MARK: - Convenience Methods for Codable Types
@@ -228,7 +247,7 @@ public final class EncryptionManager {
         }
 
         // Generate new key (a failed write leaves the old key in place)
-        guard generateNewKey() != nil else { return false }
+        guard let newKey = generateNewKey() else { return false }
         #if DEBUG
         print("[EncryptionManager] Key rotation: generated new key")
         #endif
@@ -239,6 +258,10 @@ public final class EncryptionManager {
             #if DEBUG
             print("[EncryptionManager] Key rotation: re-encrypted all data")
             #endif
+
+            // The retired key stays in the previous-key slot only.
+            keychain.delete(forKey: Self.keptIdentifier(for: SymmetricKey(data: currentKeyData)))
+            lastOpened = newKey
 
             // Clean up previous key after successful re-encryption
             // Keep it for a grace period to handle cross-device sync
@@ -253,6 +276,7 @@ public final class EncryptionManager {
             #endif
             // Rollback: restore previous key as current key
             keychain.setData(currentKeyData, forKey: KeychainManager.encryptionKeyIdentifier)
+            keychain.delete(forKey: Self.keptIdentifier(for: newKey))
             #if DEBUG
             print("[EncryptionManager] Key rotation: rolled back to previous key")
             #endif
@@ -277,6 +301,8 @@ public final class EncryptionManager {
         keychain.delete(forKey: KeychainManager.encryptionKeyIdentifier)
         keychain.delete(forKey: Self.keyTimestampIdentifier)
         keychain.delete(forKey: Self.previousKeyIdentifier)
+        for kept in keychain.keys(withPrefix: Self.keptKeyPrefix) { keychain.delete(forKey: kept) }
+        lastOpened = nil
         _ = getOrCreateKey() // Generate new key
         #if DEBUG
         print("[EncryptionManager] Encryption key has been reset")
