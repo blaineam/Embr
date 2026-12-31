@@ -76,12 +76,9 @@ struct ContentView: View {
                         .accessibilityLabel("About & Support")
                         .accessibilityIdentifier("info.circle")
                         Spacer()
-                        // Quiet once Embr Plus is theirs, and until the App Store has answered.
-                        SuitePlansButton(owned: debtTracker.access != .free,
-                                         colors: [EmbrPalette.buttonStart, EmbrPalette.buttonEnd], compact: true) {
-                            plusMoment = .browse
-                        }
-                        .accessibilityIdentifier("dashboard.plans")
+                        // In the app's accent, like the buttons beside it. Quiet once Embr Plus
+                        // is theirs, and until the App Store has answered.
+                        SuitePlansButton(owned: debtTracker.access != .free) { plusMoment = .browse }
                         Button(action: addDebt) {
                             Image(systemName: "plus.rectangle.fill").imageScale(.large)
                                 .foregroundStyle(.tint)

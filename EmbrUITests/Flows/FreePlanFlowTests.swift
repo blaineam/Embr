@@ -37,9 +37,12 @@ class FreePlanTestCase: EmbrUITestCase {
 final class FullFreePlanTests: FreePlanTestCase {
 
     func testThePlansButtonOnTheMainScreenOpensThePlans() {
-        let button = app.anyElement("dashboard.plans")
+        let button = app.buttons["SuitePlansButton"]
         XCTAssertTrue(button.waitForExistence(timeout: 10))
         picture("plans-button")
+        XCUIDevice.shared.appearance = .dark
+        defer { XCUIDevice.shared.appearance = .light }
+        picture("plans-button-dark")
         button.tap()
         XCTAssertTrue(plansScreen("Every debt, all the way to zero").waitForExistence(timeout: 15))
         closePlans("Every debt, all the way to zero")
