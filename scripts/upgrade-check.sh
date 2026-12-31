@@ -7,7 +7,7 @@ OLD_REF=4a2c36184f03c52d241401a25199e4d344bf57bd   # 1.5.2 (14). Move this up af
 cd "$ROOT"
 git cat-file -e "$OLD_REF^{commit}" 2>/dev/null || git fetch -q --depth 1 origin "$OLD_REF"
 TMP="$(mktemp -d)"; SIM=""
-trap '[ -n "$SIM" ] && { xcrun simctl shutdown "$SIM" 2>/dev/null; xcrun simctl delete "$SIM"; }; rm -rf "$TMP"' EXIT
+trap '[ -n "$SIM" ] && { xcrun simctl shutdown "$SIM" 2>/dev/null || true; xcrun simctl delete "$SIM" || true; }; rm -rf "$TMP"' EXIT
 mkdir "$TMP/old" "$TMP/new"
 git archive "$OLD_REF" | tar -x -C "$TMP/old"
 git archive HEAD | tar -x -C "$TMP/new"
