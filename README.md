@@ -30,6 +30,9 @@ The "Paying Extra" plan uses the order of your debts and carries the minnimum mo
 | `EmbrTests/`, `EmbrUITests/` | tests | Run with `xcodebuild test -scheme Embr` (parallel testing off) |
 | `EmbrWatchTests/` | watchOS tests | Hosted by EmbrWatch; also compiles the shared `EmbrTests` logic suites. Run with `xcodebuild test -scheme EmbrWatch -only-testing:EmbrWatchTests` on a watchOS simulator (by UDID) |
 
+GitHub runs lint, build, unit, qa and e2e on its Macs (`.github/pipeline.json`). The same stages by hand on a Mac:
+`node ../../_shared/ci/pipeline/pipeline.mjs run [stage] [--full | --skip-tests]`.
+
 Localization: one String Catalog, `Embr/Localizable.xcstrings`, is a member of
 all four targets (app, widgets, watch app, watch widgets) — a bundle without it
 renders English. Values persisted as English identifiers (payment schedules,

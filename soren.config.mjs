@@ -84,6 +84,8 @@ const pinned = (env, platform) => (process.env[env] ? `platform=${platform} Simu
 
 export default {
   name: 'Embr',
+  // GitHub's free Macs run the same suites (.github/pipeline.json); `soren pull` brings the results to the QA page.
+  github: { repo: 'blaineam/Embr', workflow: 'pipeline.yml' },
   root: fileURLToPath(new URL('.', import.meta.url)),
 
   suites: {

@@ -1,0 +1,25 @@
+{
+  "app": "Embr",
+  "builds": {"ios": {"suite": "unit"}, "watch": {"suite": "ui-watch"}},
+  "lint": [{"name": "strings", "suites": ["l10n"], "on": "linux", "timeout": 10}],
+  "unit": [
+    { "name": "iphone", "suites": ["unit"], "build": "ios" },
+    { "name": "watch", "suites": ["watch"], "build": "watch" }
+  ],
+  "qa": [{"name": "coverage", "suites": ["coverage"]}],
+  "e2e": [
+    { "name": "iphone", "suites": ["ui"], "build": "ios" },
+    { "name": "ipad", "suites": ["ui-ipad"], "build": "ios" },
+    { "name": "watch", "suites": ["ui-watch"], "build": "watch" }
+  ],
+  "cross-device": "Embr's devices only meet through iCloud, which a test machine can't sign in to. The sync rules are in the unit stage",
+  "changes": [
+    { "paths": ["*.md", "LICENSE", "docs/**", "appstore-creative/**", ".local-ci.conf", ".local-screenshots.conf", "knox.config.mjs", ".github/workflows/semgrep.yml", "screenshots/**", "scripts/capture_*.sh", "scripts/update-screenshots.sh", "scripts/local-ci-archive.sh"], "jobs": [] },
+    { "paths": ["EmbrUITests/**"], "jobs": ["e2e/iphone", "e2e/ipad"] },
+    { "paths": ["EmbrWatchUITests/**"], "jobs": ["e2e/watch"] },
+    { "paths": ["EmbrWatchTests/**"], "jobs": ["unit/watch"] },
+    { "paths": ["EmbrTests/**"], "jobs": ["unit/*", "qa/coverage"] },
+    { "paths": ["EmbrWatch/**", "EmbrWatchWidgets/**"], "jobs": ["unit/*", "e2e/watch"] },
+    { "paths": ["scripts/coverage-check.sh"], "jobs": ["qa/coverage"] }
+  ]
+}
