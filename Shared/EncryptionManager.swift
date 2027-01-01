@@ -28,6 +28,9 @@ public final class EncryptionManager {
     /// Key rotation interval in seconds (90 days)
     let keyRotationInterval: TimeInterval = 90 * 24 * 60 * 60
 
+    /// How long the previous key stays after a rotation, so a device that was offline can still hand over what it saved with it.
+    let previousKeyLife: TimeInterval = 30 * 24 * 60 * 60
+
     /// Keychain key for storing key creation timestamp
     static let keyTimestampIdentifier = "embr-encryption-key-timestamp"
 
@@ -222,6 +225,7 @@ public final class EncryptionManager {
     @discardableResult
     public func rotateKeyIfNeeded(reEncryptBlock: () throws -> Void) -> Bool {
         guard needsKeyRotation() else {
+            removePreviousKeyIfDue()
             return false
         }
 
@@ -263,12 +267,7 @@ public final class EncryptionManager {
             keychain.delete(forKey: Self.keptIdentifier(for: SymmetricKey(data: currentKeyData)))
             lastOpened = newKey
 
-            // Clean up previous key after successful re-encryption
-            // Keep it for a grace period to handle cross-device sync
-            DispatchQueue.main.asyncAfter(deadline: .now() + 60 * 60 * 24 * 7) { [weak self] in
-                self?.cleanupPreviousKey()
-            }
-
+            // The previous key stays for a while to handle cross-device sync: see `removePreviousKeyIfDue`.
             return true
         } catch {
             #if DEBUG
@@ -284,8 +283,13 @@ public final class EncryptionManager {
         }
     }
 
-    /// Clean up the previous key after rotation grace period
-    private func cleanupPreviousKey() {
+    /// Clean up the previous key once its time is over, checked at every launch. The current key's timestamp is the day of the rotation.
+    /// Only when the stored data was just opened with another key: whatever still needs the previous one keeps it.
+    private func removePreviousKeyIfDue() {
+        guard let opened = lastOpened?.withUnsafeBytes({ Data($0) }),
+              case .found(let previous) = keychain.read(forKey: Self.previousKeyIdentifier), previous != opened,
+              case .found(let rotated) = keychain.read(forKey: Self.keyTimestampIdentifier), rotated.count == MemoryLayout<TimeInterval>.size,
+              now().timeIntervalSince1970 - rotated.withUnsafeBytes({ $0.loadUnaligned(as: TimeInterval.self) }) >= previousKeyLife else { return }
         keychain.delete(forKey: Self.previousKeyIdentifier)
         #if DEBUG
         print("[EncryptionManager] Cleaned up previous encryption key")

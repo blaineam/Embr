@@ -24,6 +24,11 @@ Embr goes free, with Embr Plus. Rules, products and release order: docs/PLANS.md
 (1.5.4, a Miller Suite screen for an app that locked nothing, never shipped and
 is part of this release.)
 
+### Fixed
+- Purchases shared between the developer's apps are checked more strictly, and a refunded subscription stops unlocking in the other apps too.
+- After Embr changes its encryption key, the old key is removed on schedule.
+- The privacy manifest now lists every system API the app and its extensions use.
+
 ## [1.5.1] — 2026-12-09
 
 ### Security

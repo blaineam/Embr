@@ -215,6 +215,45 @@ final class EncryptionKeyLifecycleTests: XCTestCase {
                        "data from before the rotation stays readable via the previous key")
     }
 
+    func testPreviousKey_GoesAtALaterLaunchOnceItsTimeIsOver() throws {
+        var now = Date(timeIntervalSince1970: 1_800_000_000)
+        let (manager, keychain) = makeIsolatedEncryption(now: { now })
+        _ = manager.getOrCreateKey()
+        now = now.addingTimeInterval(91 * day)
+        XCTAssertTrue(manager.rotateKeyIfNeeded {})
+        let ciphertext = try manager.encrypt(Data("after rotation".utf8))
+
+        now = now.addingTimeInterval(29 * day)
+        let sooner = EncryptionManager(keychain: keychain, now: { now })
+        _ = try sooner.decrypt(ciphertext)
+        XCTAssertFalse(sooner.rotateKeyIfNeeded {})
+        XCTAssertNotNil(keychain.previousKey)
+
+        now = now.addingTimeInterval(2 * day)
+        let later = EncryptionManager(keychain: keychain, now: { now })
+        XCTAssertFalse(later.rotateKeyIfNeeded {})
+        XCTAssertNotNil(keychain.previousKey, "nothing was opened yet, so nothing shows that it can go")
+        _ = try later.decrypt(ciphertext)
+        XCTAssertFalse(later.rotateKeyIfNeeded {})
+        XCTAssertNil(keychain.previousKey)
+        XCTAssertEqual(try later.decrypt(ciphertext), Data("after rotation".utf8))
+    }
+
+    func testPreviousKey_StaysWhileTheStoredDataNeedsIt() throws {
+        var now = Date(timeIntervalSince1970: 1_800_000_000)
+        let (manager, keychain) = makeIsolatedEncryption(now: { now })
+        let ciphertext = try manager.encrypt(Data("from a device that was offline".utf8))
+        now = now.addingTimeInterval(91 * day)
+        XCTAssertTrue(manager.rotateKeyIfNeeded {})
+
+        now = now.addingTimeInterval(60 * day)
+        let later = EncryptionManager(keychain: keychain, now: { now })
+        _ = try later.decrypt(ciphertext)
+        XCTAssertFalse(later.rotateKeyIfNeeded {})
+        XCTAssertNotNil(keychain.previousKey)
+        XCTAssertEqual(try later.decrypt(ciphertext), Data("from a device that was offline".utf8))
+    }
+
     func testRotation_ReEncryptFailure_RollsBackToPreviousKey() {
         var now = Date(timeIntervalSince1970: 1_800_000_000)
         let (manager, keychain) = makeIsolatedEncryption(now: { now })
